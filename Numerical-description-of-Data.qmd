@@ -9,28 +9,28 @@ library("mosaic")
 library("MASS")
 ```
 
-::: {.callout-note}
+::: callout-note
 ## Chapter 3 Objectives
 
 By the end of Chapter 3, you should be able to:
 
-- Use Rguroo to find the mean and median (including a weighted mean), and choose the more appropriate measure of center based on the shape of the distribution and the presence of extreme values.
-- Use Rguroo to find the range, variance, and standard deviation, and interpret the standard deviation in the context of the data, using correct notation to distinguish sample statistics($\bar{x}$, $s$) from population parameters ($\mu$, $\sigma$).
-- Apply the Empirical Rule and $z$-scores to describe where data values fall relative to the mean and to decide whether a value is common or unusual.
-- Interpret percentiles, find the five-number summary and interquartile range (IQR), and use the $1.5 \times IQR$ rule to identify potential outliers.
-- Create and interpret boxplots in Rguroo to describe and compare the shape, center, spread, and outliers of one or more groups.
+-   Use Rguroo to find the mean and median (including a weighted mean), and choose the more appropriate measure of center based on the shape of the distribution and the presence of extreme values.
+-   Use Rguroo to find the range, variance, and standard deviation, and interpret the standard deviation in the context of the data, using correct notation to distinguish sample statistics($\bar{x}$, $s$) from population parameters ($\mu$, $\sigma$).
+-   Apply the Empirical Rule and $z$-scores to describe where data values fall relative to the mean and to decide whether a value is common or unusual.
+-   Interpret percentiles, find the five-number summary and interquartile range (IQR), and use the $1.5 \times IQR$ rule to identify potential outliers.
+-   Create and interpret boxplots in Rguroo to describe and compare the shape, center, spread, and outliers of one or more groups.
 :::
 
 **Before you begin, Click to expand the box below to review the process for importing a dataset.**
 
 ::: {#Importing-cats-to-Rguroo .callout-note appearance="simple" collapse="true" icon="none" title="![](Rguroo_Icons/R_circle_logo.svg){width=22px style='vertical-align:middle;'}  Importing Data to Rguroo"}
-1. Open the **Data** toolbox in Rguroo.
-2. From the [Data Import]{.dpd} dropdown, select [Dataset Repository]{.fun}.
-3. In the [Quick Filter]{.des} textbox, type [stats with rguroo]{.typein}, followed by a space. Then begin typing the dataset name. The results update as you type, so you can stop typing as soon as the dataset appears in the results panel.
-4. Select the dataset from the results panel.
-5. Click [Import]{.button} to import the dataset into your Rguroo account.
-6. Click [Close]{.button} to exit the dialog.
-7. To view the dataset, double-click its name in the **Data** toolbox list.
+1.  Open the **Data** toolbox in Rguroo.
+2.  From the [Data Import]{.dpd} dropdown, select [Dataset Repository]{.fun}.
+3.  In the [Quick Filter]{.des} textbox, type [stats with rguroo]{.typein}, followed by a space. Then begin typing the dataset name. The results update as you type, so you can stop typing as soon as the dataset appears in the results panel.
+4.  Select the dataset from the results panel.
+5.  Click [Import]{.button} to import the dataset into your Rguroo account.
+6.  Click [Close]{.button} to exit the dialog.
+7.  To view the dataset, double-click its name in the **Data** toolbox list.
 :::
 
 Chapter 1 discussed what a population, sample, parameter, and statistic are, as well as how to take different types of samples. Chapter 2 discussed ways to graphically display data. There was also a discussion of important characteristics: center, variations, distribution, outliers, and changing characteristics of the data over time. Distributions and outliers can be identified using graphical means. Finding the center and variation can be done using numerical methods that will be discussed in this chapter. Both graphical and numerical methods are part of a branch of statistics known as **descriptive statistics**. Later, descriptive statistics will be used to make decisions and/or estimate population parameters using methods that are part of the branch called **inferential statistics**.
@@ -88,7 +88,7 @@ Looking at the dataset for cats weights, @tbl-Cats, you see that there are sever
 **References:** Venables, W. N. and Ripley, B. D. (2002) Modern Applied Statistics with S. Fourth edition. Springer.
 :::
 
-::::{.callout-tip .solution-callout collapse="true" icon=false}
+::::: {.callout-tip .solution-callout collapse="true" icon="false"}
 ## 🔎 Solution
 
 Before starting any mathematics problem, it is always a good idea to define the unknown in the problem. In statistics, you want to define the variable. The symbol for the variable is $x$.
@@ -128,7 +128,7 @@ The mean weight is 2.72 kg.
 ```
 
 The median weight is 2.7 kg also. It appears the average weight of all cats in this dataset is 2.7 kg.
-::::
+:::::
 
 ::: {#exm-mean-median-cats-factor}
 ## Finding Mean and Median with Factor
@@ -137,7 +137,8 @@ Suppose you want to know if male cats weigh more than female cats. Looking at th
 
 ![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this example is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [cats]{.data}. @tbl-Cats displays the first six rows of the dataset. A complete description of the variables is provided in the [dataset code book](#code-book-cats) that follows.
 :::
-::::{.callout-tip .solution-callout collapse="true" icon=false}
+
+::::: {.callout-tip .solution-callout collapse="true" icon="false"}
 ## 🔎 Solution
 
 Click to expand the box below to see how to calculate the mean and median, separated by sex, in Rguroo.
@@ -172,7 +173,7 @@ knitr::include_graphics("Rguroo_outputs/Numerical_Description/cat_wt_sex_output.
 ```
 
 Notice that the female cats' mean weight is 2.36 kg and the male cats' mean weight is 2.9 kg. The median weight of female cats is 2.3 kg and for males it is 2.9 kg. So it does appear that male cats weigh a bit more than the female cats.
-::::
+:::::
 
 There are many different summary statistics that can be found. An example is the minimum and maximum value. In the next example, you will see how to find the min and max values and then filter them out of a dataset to see what effect they have on the mean and median.
 
@@ -184,7 +185,7 @@ Find the minimum and maximum values of cats weights.
 ![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this example is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [cats]{.data}. @tbl-Cats displays the first six rows of the dataset. A complete description of the variables is provided in the [dataset code book](#code-book-cats) that follows.
 :::
 
-::::{.callout-tip .solution-callout collapse="true" icon=false}
+::::: {.callout-tip .solution-callout collapse="true" icon="false"}
 ## 🔎 Solution
 
 To find the effect of extreme values on the mean and median, we first need to identify the maximum and minimum values. The steps to find the minimum and the maximum in Rguroo are similar to finding the mean and median described in [Calculating the Mean and Median](#Calculating-summary-stats-in-Rguroo). In the **Statistics** section of the dialog, select the checkbox for [Minimum]{.des} and [Maximum]{.des}.
@@ -251,7 +252,7 @@ The mean without the maximum value is 2.70 kg, and the median is 2.7 kg.
 The mean without the minimum value is 2.75 kg, and the median is 2.7 kg.
 
 The mean of the [cats]{.data} dataset with all the values is 2.72 kg, while the median is 2.7 kg. Notice that when the maximum value was excluded from the dataset, the mean decreased slightly but the median did not change, and when the minimum value was excluded from the dataset, the mean increased a little but the median did not change. This shows that the mean is affected by extreme values, while the median is not. We say the median is a resistant measure of center because it is not affected by extreme values as much.
-::::
+:::::
 
 An **extreme value** is a data value that is much higher or much lower than the rest of the data. When extreme values are present, the median is generally a better measure of center than the mean because the median is not pulled by those values. When there are no extreme values, the mean and median tend to be similar, and the mean is commonly used. This is because the mean is **not resistant** to outliers — it is affected by extreme values, which can pull it higher or lower. The median, on the other hand, is **resistant** — it remains stable even when extreme values are present in the data.
 
@@ -292,7 +293,7 @@ where $x$ represents each data value and $w$ represents the weight (or importanc
 In your biology class, your final grade is based on several components: a lab score, scores on two major tests, and your score on the final exam. Each component is graded out of 100 points. The lab score is worth 15% of the course grade, the two exams are worth 25% each, and the final exam is worth 35% of the course. Suppose you earned scores of 95 on the labs, 83 and 76 on the two exams, and 84 on the final exam. Compute your weighted average for the course.
 :::
 
-::::{.callout-tip .solution-callout collapse="true" icon=false}
+::::: {.callout-tip .solution-callout collapse="true" icon="false"}
 ## 🔎 Solution
 
 Variable: $x$ = score
@@ -330,21 +331,21 @@ knitr::include_graphics(c("Rguroo_dialogs/Numerical_description/summary_stat_dia
 ```
 
 Your weighted mean in the biology class is 83.4%. Using the traditional grading scale, you have a B in the class.
-::::
+:::::
 
 ::: {#exm-weighted-average-faculty-ratings}
 ## Calculating Weighted Averages
 
 The faculty evaluation process at John Jingle University rates a faculty member on the following activities: teaching, publishing, committee service, community service, and submitting paperwork in a timely manner. The process involves reviewing student evaluations, peer evaluations, and supervisor evaluation for each teacher and awarding him/her a score on a scale from 1 to 10 (with 10 being the best). The weights for each activity are 20 for teaching, 18 for publishing, 6 for committee service, 4 for community service, and 2 for paperwork.
 
-a. One faculty member had the following ratings: 8 for teaching, 9 for publishing, 2 for committee work, 1 for community service, and 8 for paperwork. Compute the weighted average of the evaluation.
+a.  One faculty member had the following ratings: 8 for teaching, 9 for publishing, 2 for committee work, 1 for community service, and 8 for paperwork. Compute the weighted average of the evaluation.
 
-b. Another faculty member had ratings of 6 for teaching, 8 for publishing, 9 for committee work, 10 for community service, and 10 for paperwork. Compute the weighted average of the evaluation.
+b.  Another faculty member had ratings of 6 for teaching, 8 for publishing, 9 for committee work, 10 for community service, and 10 for paperwork. Compute the weighted average of the evaluation.
 
-c. Which faculty member had the higher average evaluation?
+c.  Which faculty member had the higher average evaluation?
 :::
 
-::::{.callout-tip .solution-callout collapse="true" icon=false}
+::: {.callout-tip .solution-callout collapse="true" icon="false"}
 ## 🔎 Solution
 
 a\. Variable: $x$ = rating, $w$ = weight
@@ -397,7 +398,7 @@ The weighted average for this employee is 7.56.
 c\. Which faculty member had the higher average evaluation?
 
 The second faculty member has a higher average evaluation.
-::::
+:::
 
 ### Homework for @sec-measures-of-center
 
@@ -499,9 +500,9 @@ References Lee, A. (1994). Data analysis: An introduction based on r. Auckland.
     References John Matic (2013)
     :::
 
-    a. Find the mean and median.
+    a.  Find the mean and median.
 
-    b. Find the mean and median with the CEOs salaries removed. Hint: You can filter the dataset to remove the CEOs' salaries either by using the Rguroo [Subset]{.fun} function following similar [instructions for subsetting a dataset](#Subsetting-Data-in-Rguroo) or more simply using the dataset editor as shown below.
+    b.  Find the mean and median with the CEOs salaries removed. Hint: You can filter the dataset to remove the CEOs' salaries either by using the Rguroo [Subset]{.fun} function following similar [instructions for subsetting a dataset](#Subsetting-Data-in-Rguroo) or more simply using the dataset editor as shown below.
 
     :::: {#filter-in-editor .callout-note appearance="simple" collapse="true" icon="none" title="![](Rguroo_Icons/R_circle_logo.svg){width=22px style='vertical-align:middle;'} Filtering the pay Dataset in the Dataset Editor"}
     **Before you begin:** Make sure you have already imported the [pay]{.data} dataset into your **Data** Toolbox.
@@ -518,11 +519,11 @@ References Lee, A. (1994). Data analysis: An introduction based on r. Auckland.
     :::
     ::::
 
-    c. What happened to the mean and median when the CEO's salary was removed? Why?
+    c.  What happened to the mean and median when the CEO's salary was removed? Why?
 
-    d. If you were the CEO, who is answering concerns from the union that employees are underpaid, which average (mean or median) of the complete dataset would you prefer? Why?
+    d.  If you were the CEO, who is answering concerns from the union that employees are underpaid, which average (mean or median) of the complete dataset would you prefer? Why?
 
-    e. If you were a platen worker, who believes that the employees need a raise, which average (mean or median) using the complete dataset would you prefer? Why?
+    e.  If you were a platen worker, who believes that the employees need a raise, which average (mean or median) using the complete dataset would you prefer? Why?
 
 <!-- -->
 
@@ -556,15 +557,15 @@ References Lee, A. (1994). Data analysis: An introduction based on r. Auckland.
     References John Matic (2013)
     :::
 
-    a. Find the mean and median.
+    a.  Find the mean and median.
 
-    b. Find the mean and median with the bank charges removed.
+    b.  Find the mean and median with the bank charges removed.
 
-    c. What happened to the mean and median when the bank charges were removed? Why?
+    c.  What happened to the mean and median when the bank charges were removed? Why?
 
-    d. If it is your job to oversee the fixed costs, which average (mean or median) using the complete dataset would you prefer to use when submitting a report to administration to show that costs are low? Why?
+    d.  If it is your job to oversee the fixed costs, which average (mean or median) using the complete dataset would you prefer to use when submitting a report to administration to show that costs are low? Why?
 
-    e. If it is your job to find places in the budget to reduce costs, which average (mean or median) using the complete dataset would you prefer to use when submitting a report to administration to show that fixed costs need to be reduced? Why?
+    e.  If it is your job to find places in the budget to reduce costs, which average (mean or median) using the complete dataset would you prefer to use when submitting a report to administration to show that fixed costs need to be reduced? Why?
 
 <!-- -->
 
@@ -608,7 +609,7 @@ Calculate the range of the body weight of cats.
 ![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this example is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [cats]{.data}. @tbl-Cats displays the first six rows of the dataset. A complete description of the variables is provided in the [dataset code book](#code-book-cats) that follows.
 :::
 
-:::{.callout-tip .solution-callout collapse="true" icon=false}
+::: {.callout-tip .solution-callout collapse="true" icon="false"}
 ## 🔎 Solution
 
 From the effect of extreme values [example](#exm-effect-extreme-values), the maximum weight of a cat was 3.9 kg and the minimum was 2 kg. So the range is $3.9-2=1.9$ kg. But what does that tell you? You don't know if the weights are really spread out, or if they are close together.
@@ -666,7 +667,7 @@ For the dataset [cats]{.data} find the variance and standard deviation for weigh
 ![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this example is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [cats]{.data}. @tbl-Cats displays the first six rows of the dataset. A complete description of the variables is provided in the [dataset code book](#code-book-cats) that follows.
 :::
 
-::::{.callout-tip .solution-callout collapse="true" icon=false}
+::: {.callout-tip .solution-callout collapse="true" icon="false"}
 ## 🔎 Solution
 
 When using Rguroo, you would perform similar steps as described in calculation mean and median [example](#Calculating-summary-stats-in-Rguroo), and select [standard deviation]{.def} and [variance]{.def}, as shown in the figure @fig-sd-dialog.
@@ -706,7 +707,7 @@ knitr::include_graphics(c("Rguroo_dialogs/Numerical_description/cat_sex_sdvarmea
 ```
 
 You can see that the mean weight of females cats is 2.36 kg, the variance is 0.075 kg$^2$, and the standard deviation is 0.27 kg. For males cats, the mean is 2.9 kg, the variance is 0.22 kg$^2$, and the standard deviation is 0.47 kg. This means that female cats weigh less than males and since the variance and standard deviations are much less for female cats than males cats, female cats' weights are more consistent than male cats.
-::::
+:::
 
 ### Interpreting Variance and Standard Deviation
 
@@ -752,7 +753,7 @@ In the dataset [Tornado_OK]{.data}, the U.S. Weather Service has provided inform
 #| tbl-alt: "Table showing first 6 rows of Tornado dataset"
 #| label: tbl-Tornado
 #| tbl-cap: "Monthly/Annual Number of tornadoes in Oklahoma"
-Tornado<-read.csv("https://krkozak.github.io/MAT160/Tornado_OK.csv") 
+Tornado<-read.csv('FJK_datasets/Tornado_OK.csv') 
 knitr::kable(head(Tornado))
 ```
 
@@ -774,7 +775,7 @@ This dataset contains the following columns:
 References The data was supplied by The U.S. Weather Service
 :::
 
-::::{.callout-tip .solution-callout collapse="true" icon=false}
+::: {.callout-tip .solution-callout collapse="true" icon="false"}
 ## 🔎 Solution
 
 Import the [Tornado_OK]{.data} dataset from the [Intro to Statistics using Rguroo]{.repo} repository into your Data toolbox on Rguroo using these [directions](#Importing-cats-to-Rguroo).
@@ -798,7 +799,7 @@ knitr::include_graphics(c("Rguroo_dialogs/Numerical_description/tornado_dialog.p
 The mean is $\bar{x}=56$ tornadoes and the standard deviation is $s=27.6$ tornadoes. From the empiricical rule, 95% of data falls within two standard deviations of the mean. The interval will be $\bar{x}\pm2\times s=56\pm(2 \times 27.6) = (56-2\times 27.6, 56+ 2 \times  27.6 )=(0.8,111.2)$
 
 Therefore, we can say that about 95% of the years have between 0.8 or 1 and 111 tornadoes in Oklahoma.
-::::
+:::
 
 ### Identifying Unusual Values with Standard Deviation
 
@@ -829,14 +830,14 @@ While this sample-based $z$-score provides a good approximation, keep in mind th
 
 Using the tornado dataset from the previous [example](#exm-empirical-rule), where the mean number of annual tornadoes in Oklahoma is 56 and the standard deviation is 27.6, determine whether each of the following values is unusual by calculating its $z$-score.
 
-a. In 1974, there were 45 tornadoes in Oklahoma. Is this value unusual? Why or why not?
+a.  In 1974, there were 45 tornadoes in Oklahoma. Is this value unusual? Why or why not?
 
-b. In 1999, there were 145 tornadoes in the Oklahoma. Is this value unusual? Why or why not?
+b.  In 1999, there were 145 tornadoes in the Oklahoma. Is this value unusual? Why or why not?
 
 ![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this example is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [Tornado_OK]{.data}. @tbl-Tornado displays the first six rows of the dataset. A complete description of the variables is provided in the [dataset code book](#code-book-tornado) that follows.
 :::
 
-::::{.callout-tip .solution-callout collapse="true" icon=false}
+::: {.callout-tip .solution-callout collapse="true" icon="false"}
 ## 🔎 Solution
 
 a\. Variable: $x$ = number of tornadoes in Oklahoma
@@ -850,7 +851,7 @@ b\. Variable: $x$ = number of tornadoes in Oklahoma
 For this question the $x = 145$, $z=\frac{145-56}{27.6}=3.22$
 
 Since the $z$ value is more than 2, then it would be considered unusual to have 145 tornadoes in a year in Oklahoma.
-::::
+:::
 
 ### Comparing Values Using z-Scores
 
@@ -859,7 +860,7 @@ A $z$-score does more than tell you whether a single value is common or unusual.
 Suppose you want to know whether you did better on a statistics exam or a history exam. Comparing the raw scores does not tell you much, because the two exams may have had different class averages and different amounts of spread. A score of 80 might be excellent on a difficult exam where most students scored in the 60s, but only average on an easy exam where most students scored in the 80s. Converting each score to a $z$-score puts both values on the same scale so they can be compared fairly.
 
 ::: {.callout-note appearance="simple" icon="false"}
-**Key Concept.** To compare values from different groups or different scales, convert each value to a $z$-score using the mean and standard deviation of its own group. 
+**Key Concept.** To compare values from different groups or different scales, convert each value to a $z$-score using the mean and standard deviation of its own group.
 :::
 
 When comparing values with $z$-scores, follow these steps:
@@ -875,7 +876,7 @@ When comparing values with $z$-scores, follow these steps:
 Jordan ran a 5K race in 22 minutes. The mean finishing time for runners in Jordan's age group was 28 minutes with a standard deviation of 4 minutes. Priya swam a 400-meter race in 6.5 minutes. The mean finishing time for swimmers in Priya's age group was 8 minutes with a standard deviation of 1.2 minutes. Relative to their own events, who had the better performance?
 :::
 
-::::{.callout-tip .solution-callout collapse="true" icon=false}
+::: {.callout-tip .solution-callout collapse="true" icon="false"}
 ## 🔎 Solution
 
 Variable: $x_1$ = 5K running time (minutes)
@@ -891,7 +892,7 @@ For Priya: $z=\frac{6.5-8}{1.2}=\frac{-1.5}{1.2}=-1.25$
 Both $z$-scores are negative, which means both athletes finished faster than the average for their event. In a race, a *lower* time is better, so the more negative $z$-score represents the better performance. Jordan's time is 1.50 standard deviations below the mean, while Priya's time is 1.25 standard deviations below the mean. Relative to their own events, Jordan had the better performance.
 
 Notice that neither $z$-score is less than $-2$, so neither time is unusual. Both athletes performed well, but not unusually well.
-::::
+:::
 
 The next example shows how comparing $z$-scores can lead to a different conclusion than comparing the raw values.
 
@@ -900,16 +901,16 @@ The next example shows how comparing $z$-scores can lead to a different conclusi
 
 In the [example](#exm-standard-deviation) on calculating the standard deviation, you used Rguroo to find the mean and standard deviation of cat body weights separated by sex (@fig-spread-sex). The heaviest female cat in the dataset weighs 3.0 kg. Consider a male cat that weighs 3.5 kg.
 
-a. Which cat weighs more?
+a.  Which cat weighs more?
 
-b. Which cat is heavier relative to other cats of the same sex?
+b.  Which cat is heavier relative to other cats of the same sex?
 
-c. Is either cat's weight unusual for its sex?
+c.  Is either cat's weight unusual for its sex?
 
 ![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this example is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [cats]{.data}. @tbl-Cats displays the first six rows of the dataset. A complete description of the variables is provided in the [dataset code book](#code-book-cats).
 :::
 
-::::{.callout-tip .solution-callout collapse="true" icon=false}
+::: {.callout-tip .solution-callout collapse="true" icon="false"}
 ## 🔎 Solution
 
 Variable: $x_1$ = body weight of a female cat (kg)
@@ -931,7 +932,7 @@ The female cat's weight is 2.37 standard deviations above the mean for female ca
 c\. The female cat's $z$-score of 2.37 is greater than 2, so her weight is unusual for a female cat. The male cat's $z$-score of 1.28 is between $-2$ and 2, so his weight is common for a male cat.
 
 This example shows why $z$-scores are useful. Comparing the raw weights suggests the male cat stands out more, but comparing the $z$-scores shows that the female cat is the one who is unusually heavy for her group.
-::::
+:::
 
 ### Homework for @sec-measures-of-spread
 
@@ -1100,15 +1101,13 @@ knitr::kable(head(Males))
     knitr::kable(head(Newreiki))
     ```
 
-    a. Create a new dataset called [Newreiki]{.data} that adds a column for the difference between the before and after VAS scores. Name this new variable [vas.diff]{.var}. Then find the mean and standard deviation of [vas.diff]{.var}.
+    a.  Create a new dataset called [Newreiki]{.data} that adds a column for the difference between the before and after VAS scores. Name this new variable [vas.diff]{.var}. Then find the mean and standard deviation of [vas.diff]{.var}.
 
-    b. Using the same approach, create a variable called [likert.diff]{.var} for the difference between the before and after Likert scores. Find the mean and standard deviation of [likert.diff]{.var}.
+    b.  Using the same approach, create a variable called [likert.diff]{.var} for the difference between the before and after Likert scores. Find the mean and standard deviation of [likert.diff]{.var}.
 
-    c. Compare the results from Part (a) and Part (b). What do the mean differences tell you about the effectiveness of the Reiki treatment? Do the VAS and Likert scales give similar conclusions?
+    c.  Compare the results from Part (a) and Part (b). What do the mean differences tell you about the effectiveness of the Reiki treatment? Do the VAS and Likert scales give similar conclusions?
 
-8.  **Sydney Rainfall** Yearly rainfall amounts (in millimeters) in Sydney, Australia, are in @tbl-Rainfall (Annual maximums of, 2013). 
-
-
+8.  **Sydney Rainfall** Yearly rainfall amounts (in millimeters) in Sydney, Australia, are in @tbl-Rainfall (Annual maximums of, 2013).
 
     ::: {tabindex="0" style="width:85%; margin:auto;"}
     ![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [rainfall]{.data}.
@@ -1136,31 +1135,31 @@ knitr::kable(head(Males))
     References Rayner J.C.W. and Best D.J. (1989) Smooth tests of goodness of fit. Oxford: Oxford University Press. Hand D.J., Daly F., Lunn A.D., McConway K.J., Ostrowski E. (1994). A Handbook of Small datasets. London: Chapman & Hall. dataset 157. Thanks to Jim Irish of the University of Technology, Sydney, for assistance in identifying the correct units for this data.
     :::
 
-    a. Calculate the mean and standard deviation.
+    a.  Calculate the mean and standard deviation.
 
-    b. Suppose Sydney, Australia received 300 mm of rainfall in a year. Would this be unusual?
+    b.  Suppose Sydney, Australia received 300 mm of rainfall in a year. Would this be unusual?
 
 9.  **Phoenix and Anchorage Temperatures** Suppose the mean high temperature in Phoenix, Arizona, in July is 106°F with a standard deviation of 3°F, and the mean high temperature in Anchorage, Alaska, in July is 65°F with a standard deviation of 5°F. On one July day, Phoenix reached 112°F and Anchorage reached 78°F.
 
-    a. Find the $z$-score for each temperature.
+    a.  Find the $z$-score for each temperature.
 
-    b. Which city's temperature was more unusual for that city? Explain.
+    b.  Which city's temperature was more unusual for that city? Explain.
 
-    c. Is either temperature unusual based on the rule that values with $z$-scores less than $-2$ or greater than 2 are unusual?
+    c.  Is either temperature unusual based on the rule that values with $z$-scores less than $-2$ or greater than 2 are unusual?
 
 10. **ACT and SAT Scores** Suppose Marcus and Elena are both applying to the same nursing program. Marcus scored 29 on the ACT, where the mean score was 21 and the standard deviation was 5. Elena scored 1320 on the SAT, where the mean score was 1050 and the standard deviation was 200.
 
-    a. Find the $z$-score for each student's test score.
+    a.  Find the $z$-score for each student's test score.
 
-    b. Which student performed better relative to other test takers? Explain.
+    b.  Which student performed better relative to other test takers? Explain.
 
 11. **Pulse Rates After Running or Sitting** The dataset [pulse]{.data} (@tbl-Pulse) contains pulse rates for students who either ran in place or sat for one minute. A student who ran had a pulse rate after the activity ([pulse_after]{.var}) of 130 bpm, and a student who sat had a pulse rate after the activity of 90 bpm.
 
-    a. Use Rguroo to find the mean and standard deviation of [pulse_after]{.var} using [ran]{.var} as the factor.
+    a.  Use Rguroo to find the mean and standard deviation of [pulse_after]{.var} using [ran]{.var} as the factor.
 
-    b. Find the $z$-score for each student using the mean and standard deviation of their own group.
+    b.  Find the $z$-score for each student using the mean and standard deviation of their own group.
 
-    c. Which student's pulse rate was higher relative to their own group? Is either pulse rate unusual? Explain.
+    c.  Which student's pulse rate was higher relative to their own group? Is either pulse rate unusual? Explain.
 
 ::: {tabindex="0" style="width:85%; margin:auto;"}
 ![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [pulse]{.data}.
@@ -1236,18 +1235,18 @@ Any data value below the lower fence or above the upper fence is considered a po
 
 A **boxplot** (also called a box-and-whisker plot) provides a visual representation of the five-number summary and makes it easy to see the distribution of data at a glance. Here's how to read a boxplot:
 
-**Basic boxplot structure:** 
+**Basic boxplot structure:**
 
-- A rectangular **box** extends from Q1 to Q3, containing the middle 50% of the data 
-- A line inside the box marks the **median** 
-- **Whiskers** (lines) extend from the box to the minimum and maximum values 
-- The horizontal axis shows the scale of the variable being measured
+-   A rectangular **box** extends from Q1 to Q3, containing the middle 50% of the data
+-   A line inside the box marks the **median**
+-   **Whiskers** (lines) extend from the box to the minimum and maximum values
+-   The horizontal axis shows the scale of the variable being measured
 
-**Modified boxplot (more common):** In a modified boxplot, the whiskers are shortened to show only the data within the fences: 
+**Modified boxplot (more common):** In a modified boxplot, the whiskers are shortened to show only the data within the fences:
 
-- The left whisker extends to the smallest value that is still above the lower fence 
-- The right whisker extends to the largest value that is still below the upper fence 
-- **Outliers** beyond the fences are shown as individual points (dots, circles, or asterisks)
+-   The left whisker extends to the smallest value that is still above the lower fence
+-   The right whisker extends to the largest value that is still below the upper fence
+-   **Outliers** beyond the fences are shown as individual points (dots, circles, or asterisks)
 
 This modified version makes it easier to spot outliers and see the typical range of the data.
 
@@ -1267,21 +1266,21 @@ Boxplots also reveal information about the shape of the distribution. @fig-boxpl
 knitr::include_graphics(c("images/boxplot_comparison.png","images/boxplot_histogram_comparison.png"))
 ```
 
-**Symmetric distribution:** 
+**Symmetric distribution:**
 
-- The box appears balanced around the median 
-- Both whiskers are approximately the same length 
-- The median line is near the center of the box
+-   The box appears balanced around the median
+-   Both whiskers are approximately the same length
+-   The median line is near the center of the box
 
 **Skewed left:**
 
-- The left whisker is noticeably longer than the right 
-- The median is shifted toward the right side of the box (toward Q3)
+-   The left whisker is noticeably longer than the right
+-   The median is shifted toward the right side of the box (toward Q3)
 
-**Skewed right:** 
+**Skewed right:**
 
-- The right whisker is noticeably longer than the left 
-- The median is shifted toward the left side of the box (toward Q1)
+-   The right whisker is noticeably longer than the left
+-   The median is shifted toward the left side of the box (toward Q1)
 
 If a boxplot is symmetric with long whiskers relative to the size of the box, the distribution may have a bell shape with data concentrated near the center and thin tails. However, a symmetric boxplot alone is not sufficient to confirm a bell-shaped distribution.
 
@@ -1293,7 +1292,7 @@ Find the five-number summary, the interquartile range ($IQR$), and draw a box-an
 ![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this example is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [cats]{.data}. @tbl-Cats displays the first six rows of the dataset. A complete description of the variables is provided in the [dataset code book](#code-book-cats) that follows.
 :::
 
-::::{.callout-tip .solution-callout collapse="true" icon=false}
+:::::: {.callout-tip .solution-callout collapse="true" icon="false"}
 ## 🔎 Solution
 
 Variable: $x$ = weight of cats
@@ -1350,7 +1349,7 @@ This is a modified boxplot which shows the outliers in the data.
 :::
 
 There are no outliers since there are no dots outside of the fences.
-::::
+::::::
 
 ::: {#exm-boxplots-factor}
 ## Separating Based on a Factor
@@ -1360,7 +1359,7 @@ Find the five-number summary of the weights of cats separated by the sex of the 
 ![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this example is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [cats]{.data}. @tbl-Cats displays the first six rows of the dataset. A complete description of the variables is provided in the [dataset code book](#code-book-cats) that follows.
 :::
 
-::::{.callout-tip .solution-callout collapse="true" icon=false}
+::::: {.callout-tip .solution-callout collapse="true" icon="false"}
 ## 🔎 Solution
 
 Variable: $x_1$ = weight of female cat
@@ -1408,7 +1407,7 @@ To create a side-by-side boxplot separated by the sex factor, move the [sex]{.va
 :::
 
 Notice that the weights of female cats has a median less than male cats, and in fact it can be seen that the $Q1$ to $Q3$ of the female cats is less than the $Q1$ to $Q3$ of the male cats.
-::::
+:::::
 
 ::: {#exm-putting-it-together}
 ## Putting It All Together
@@ -1427,16 +1426,16 @@ knitr::kable(head(Nerve))
 
 Using the [nerve]{.data} dataset:
 
-a. Create a density plot of the [time]{.var} variable. Describe the shape of the distribution.
+a.  Create a density plot of the [time]{.var} variable. Describe the shape of the distribution.
 
-b. Find the mean, median, standard deviation, and five-number summary.
+b.  Find the mean, median, standard deviation, and five-number summary.
 
-c. Based on the shape of the distribution, which measure of center is more appropriate — the mean or the median? Explain your reasoning.
+c.  Based on the shape of the distribution, which measure of center is more appropriate — the mean or the median? Explain your reasoning.
 
-d. Create a boxplot of the [time]{.var} variable. Are there any outliers? How does the boxplot support your answer to part (c)?
+d.  Create a boxplot of the [time]{.var} variable. Are there any outliers? How does the boxplot support your answer to part (c)?
 :::
 
-::::{.callout-tip .solution-callout collapse="true" icon=false}
+:::::: {.callout-tip .solution-callout collapse="true" icon="false"}
 ## 🔎 Solution
 
 a\. First, create a density plot to visualize the distribution.
@@ -1493,7 +1492,7 @@ knitr::include_graphics("Rguroo_outputs/Numerical_Description/nerve_boxplot_outp
 ```
 
 The boxplot reveals multiple high outliers above the upper fence. The IQR is Q3 − Q1 = 15 − 3.5 = 11.5 (1/50 seconds), indicating substantial variability. The outliers and the right skew visible in both the density plot and the boxplot confirm that the median is the better measure of center for this dataset — the extreme values pull the mean higher but do not affect the median.
-::::
+::::::
 
 ### Homework for @sec-ranking
 

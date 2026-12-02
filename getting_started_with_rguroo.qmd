@@ -398,7 +398,9 @@ knitr::include_graphics("Rguroo_outputs/Chapter_0/dataset_quick_filter.png")
 
 If you are not searching for a specific dataset, feel free to browse the dataset repository. You can still enter key words in the *Quick Filter* search box to narrow down your search.
 
+<!---
 <span style="background-color: yellow;">Need video</span>
+-->
 
 **Computer or External File**
 
@@ -426,8 +428,9 @@ knitr::include_graphics("Rguroo_outputs/Chapter_0/dialog_file_import.png")
 ```
 
 4.  Click *Upload* and your dataset will now be available in your Data toolbox.
-
+<!---
 <span style="background-color: yellow;">Need video</span>
+-->
 
 **My Groups**
 
@@ -475,7 +478,9 @@ knitr::include_graphics("Rguroo_outputs/Chapter_0/mygroup_show_group.png")
 knitr::include_graphics("Rguroo_outputs/Chapter_0/dialog_import_group.png")
 ```
 
+<!---
 <span style="background-color: yellow;">Need video</span>
+-->
 
 ### 0.4.5 Practice: Try It Yourself
 
@@ -546,7 +551,7 @@ Data was collected for two semesters in a statistics class on students’ transp
 #| tbl-alt: "Table showing first 6 rows of statistics class survey dataset"
 #| label: tbl-class-survey
 #| tbl-cap: "Class Survey"
-Class <- read.csv("https://krkozak.github.io/MAT160/class_survey.csv")
+Class <- read.csv('FJK_datasets/class_survey.csv')
 knitr::kable(head(Class))
 ```
 
@@ -624,7 +629,7 @@ A sleep study collected information from college students about their sleep habi
 #| tbl-alt: "Table showing first 6 rows of SleepStudy"
 #| label: tbl-sleep-gs
 #| tbl-cap: "Sleep Study"
-SleepStudy <- read.csv("https://krkozak.github.io/MAT160/SleepStudy.csv")
+SleepStudy <- read.csv('FJK_datasets/SleepStudy.csv')
 knitr::kable(head(SleepStudy))
 ```
 
@@ -835,7 +840,9 @@ knitr::include_graphics("Rguroo_outputs/Chapter_0/dialog-search.png")
 ⚠️ You cannot undo cells that you replace using the [Search and Replace]{.fun} dialog.
 :::
 
+<!---
 <span style="background-color: yellow;">Need video</span>
+-->
 
 [Walkthrough Example: Search a Dataset]{style="color: blue; font-weight: bold;"}
 
