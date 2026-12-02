@@ -1,0 +1,2266 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.5.57">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>8&nbsp; Foundations of Statistical Inference – Introductory Statistics: A Conceptual Approach Using Rguroo</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./proportion inference.html" rel="next">
+<link href="./Sampling Distributions.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<!--
+  math-speech.html  (included in the page <head>, before MathJax loads)
+  Makes formulas readable by VoiceOver and other screen readers.
+  MathJax normally exposes each formula as hidden MathML, which Safari +
+  VoiceOver often skip. Here MathJax's speech engine (SRE) writes a spoken
+  version of each formula in ClearSpeak style, e.g. "x over 2 is less than or
+  equal to x bar"; "|" is read as "given" and A^c as "A complement".
+  The spoken words are placed in the sentence as hidden text and the drawn
+  formula is hidden from screen readers, so VoiceOver reads the formula as
+  part of the sentence (not as a separate "image"). Punctuation inside a
+  formula becomes a pause rather than the words "comma"/"period".
+  Formulas are also removed from the Tab order (MathJax made every formula a
+  Tab stop, about 450 per chapter); right-click still opens MathJax's menu.
+-->
+<script>
+window.MathJax = {
+  loader: { load: ["a11y/semantic-enrich"] },   // brings in the speech engine
+  options: { enableEnrichment: false },         // keep MathJax's own output unchanged
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(labelMath);
+    }
+  }
+};
+
+function labelMath() {
+  var containers = document.querySelectorAll("mjx-container");
+  containers.forEach(function (c) { c.removeAttribute("tabindex"); });
+
+  var sre = MathJax._ && MathJax._.a11y && MathJax._.a11y.sre && MathJax._.a11y.sre.Sre;
+  if (!sre) return;
+  // ClearSpeak, reading "|" as "given" (P(A | B) = "P of A given B").
+  return sre.setupEngine({ domain: "clearspeak", style: "VerticalLine_Given", locale: "en" })
+    .then(function () { return sre.sreReady(); })
+    .then(function () {
+      containers.forEach(function (c) {
+        if (c.hasAttribute("data-spoken")) return;
+        var math = c.querySelector("mjx-assistive-mml math");
+        if (!math) return;
+        var spoken;
+        try { spoken = sre.toSpeech(math.outerHTML); } catch (e) { return; }
+        if (!spoken) {
+          var raw = math.textContent.trim();
+          if (raw === "$") spoken = "dollar";            // prices written as \$1
+          else if (raw === "") {                          // spacing such as \quad
+            c.setAttribute("aria-hidden", "true");
+            return;
+          } else return;
+        }
+        spoken = spoken
+          .replace(/ sub 0\b/g, " zero")                    // p_0 -> "p zero", H_0 -> "H zero"
+          .replace(/ tilde /g, " is distributed as ")      // X ~ N(mu, sigma)
+          .replace(/ to the c-th power/g, " complement")   // A^c is the complement of A
+          .replace(/the c-th power of (\S+)/g, "$1 complement")   // same, short form
+          .replace(/percent sign/g, "percent")
+          .replace(/\b([pP]) minus values?\b/g, function (m, p) {     // \text{p-value}
+            return /values$/.test(m) ? p + "-values" : p + "-value"; })
+          // Punctuation inside a formula: pause instead of saying "comma"/"period".
+          .replace(/ comma\b/g, ",")
+          .replace(/ period\b/g, ".")
+          .replace(/ colon\b/g, ":")
+          .replace(/ semicolon\b/g, ";");
+        // Put the spoken words in the sentence as hidden text and hide the
+        // drawn formula from screen readers, so it is read in line with the
+        // surrounding text (not announced as a separate "image").
+        var say = document.createElement("span");
+        say.className = "visually-hidden math-speech";
+        say.textContent = spoken;
+        c.parentNode.insertBefore(say, c);
+        c.setAttribute("aria-hidden", "true");
+        c.setAttribute("data-spoken", "");
+      });
+    })
+    .catch(function () { /* if speech fails, MathJax's own MathML is still there */ });
+}
+</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./foundations_of_inference.html"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Foundations of Statistical Inference</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Introductory Statistics: A Conceptual Approach Using Rguroo</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Cover</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./preface.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./getting_started_with_rguroo.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Getting Started with Rguroo</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Statistical Basics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Statistical Basics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Graphical_Description_of_Data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Tabular and Graphical Description of Data</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Numerical-description-of-Data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Numerical Description of Data</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Probability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Probability</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Discrete Probability Distribution.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Discrete Probability Distribution</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Continuous Probability Distribution.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Continuous Probability Distribution</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Sampling Distributions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Sampling Distributions and the Central Limit Theorem</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./foundations_of_inference.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Foundations of Statistical Inference</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./proportion inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Inference for Population Proportions</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./mean inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Inference for Population Means</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Regression</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./chi_square_inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Chi-Square Tests for Categorical Data</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./anova.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Comparing Several Means: One-Way ANOVA</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./References.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">References</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./accessibility.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Accessibility Guide</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active" data-toc-expanded="3">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-foundations-populations" id="toc-sec-foundations-populations" class="nav-link active" data-scroll-target="#sec-foundations-populations"><span class="header-section-number">8.1</span> Populations, Parameters, and Sampling Variability</a></li>
+  <li><a href="#sec-foundations-core-idea" id="toc-sec-foundations-core-idea" class="nav-link" data-scroll-target="#sec-foundations-core-idea"><span class="header-section-number">8.2</span> Hypothesis Testing: The Core Idea</a></li>
+  <li><a href="#sec-foundations-hypotheses" id="toc-sec-foundations-hypotheses" class="nav-link" data-scroll-target="#sec-foundations-hypotheses"><span class="header-section-number">8.3</span> Null and Alternative Hypotheses</a>
+  <ul class="collapse">
+  <li><a href="#sec-foundations-three-forms" id="toc-sec-foundations-three-forms" class="nav-link" data-scroll-target="#sec-foundations-three-forms"><span class="header-section-number">8.3.1</span> The Three Forms of the Hypotheses</a></li>
+  <li><a href="#sec-foundations-boundary" id="toc-sec-foundations-boundary" class="nav-link" data-scroll-target="#sec-foundations-boundary"><span class="header-section-number">8.3.2</span> Why the Boundary Value Matters</a></li>
+  <li><a href="#sec-foundations-mean-vs-prop" id="toc-sec-foundations-mean-vs-prop" class="nav-link" data-scroll-target="#sec-foundations-mean-vs-prop"><span class="header-section-number">8.3.3</span> Is the Parameter a Mean or a Proportion?</a></li>
+  </ul></li>
+  <li><a href="#sec-foundations-decision" id="toc-sec-foundations-decision" class="nav-link" data-scroll-target="#sec-foundations-decision"><span class="header-section-number">8.4</span> Making a Decision in a Hypothesis Test</a>
+  <ul class="collapse">
+  <li><a href="#sec-foundations-errors" id="toc-sec-foundations-errors" class="nav-link" data-scroll-target="#sec-foundations-errors"><span class="header-section-number">8.4.1</span> The Two Types of Error</a></li>
+  <li><a href="#sec-foundations-tradeoff" id="toc-sec-foundations-tradeoff" class="nav-link" data-scroll-target="#sec-foundations-tradeoff"><span class="header-section-number">8.4.2</span> The Trade-Off Between the Two Errors</a></li>
+  <li><a href="#sec-foundations-hyp-error-hw" id="toc-sec-foundations-hyp-error-hw" class="nav-link" data-scroll-target="#sec-foundations-hyp-error-hw"><span class="header-section-number">8.4.3</span> Homework for Sections <span>8.3</span> and <span>8.4</span></a></li>
+  </ul></li>
+  <li><a href="#sec-foundations-pvalue" id="toc-sec-foundations-pvalue" class="nav-link" data-scroll-target="#sec-foundations-pvalue"><span class="header-section-number">8.5</span> Making a Decision: The p-Value Approach</a></li>
+  <li><a href="#sec-foundations-critical-region" id="toc-sec-foundations-critical-region" class="nav-link" data-scroll-target="#sec-foundations-critical-region"><span class="header-section-number">8.6</span> Making a Decision: The Critical Region Approach</a>
+  <ul class="collapse">
+  <li><a href="#sec-foundations-equivalence" id="toc-sec-foundations-equivalence" class="nav-link" data-scroll-target="#sec-foundations-equivalence"><span class="header-section-number">8.6.1</span> The Two Approaches Always Agree</a></li>
+  </ul></li>
+  <li><a href="#sec-foundations-confidence-intervals" id="toc-sec-foundations-confidence-intervals" class="nav-link" data-scroll-target="#sec-foundations-confidence-intervals"><span class="header-section-number">8.7</span> From Hypothesis Tests to Confidence Intervals</a>
+  <ul class="collapse">
+  <li><a href="#sec-foundations-decision-hw" id="toc-sec-foundations-decision-hw" class="nav-link" data-scroll-target="#sec-foundations-decision-hw"><span class="header-section-number">8.7.1</span> Homework for Sections <span>8.5</span>, <span>8.6</span>, and <span>8.7</span></a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+<!--
+  skip-to-content.html
+  1. Adds skip buttons as the very first things on every page: to the main
+     content, to the right-hand "On this page" contents, and to the Chapters list.
+     They are hidden until a keyboard user presses Tab, then appear at the top-left.
+     They are buttons, not links, because Safari's Tab key skips links unless
+     "Press Tab to highlight each item on a webpage" is turned on.
+  2. Makes in-page links (the table of contents, the skip link, cross-references)
+     move keyboard and screen-reader focus to where they point, not just scroll.
+     Focus lands on the section's heading, so VoiceOver/NVDA announce it and
+     continue reading from there. Without this, Safari + VoiceOver stay stuck
+     in the table of contents after choosing an entry.
+-->
+<style>
+  .skip-link {
+    position: absolute;
+    font: inherit;
+    cursor: pointer;
+    left: -9999px;
+    top: 0;
+    z-index: 10000;
+    padding: 0.6rem 1rem;
+    background: #ffffff;
+    color: #0b3d91;
+    border: 3px solid #0072B2;
+    border-radius: 4px;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+  .skip-link:focus {
+    left: 0.5rem;
+    top: 0.5rem;
+  }
+  /* Keep headings clear of the fixed header when we land on them. */
+  #quarto-document-content :is(h1, h2, h3, h4, h5, h6, section, div) {
+    scroll-margin-top: 4rem;
+  }
+  /* Headings that receive focus from a link: no box around mouse clicks,
+     a clear outline for keyboard users. */
+  .focus-target:focus { outline: none; }
+  .focus-target:focus-visible { outline: 3px solid #0072B2; outline-offset: 4px; }
+</style>
+<div class="skip-links">
+  <button type="button" class="skip-link" data-target="quarto-document-content">Skip to main content</button>
+  <button type="button" class="skip-link" data-target="TOC">Skip to "On this page" (table of contents)</button>
+  <button type="button" class="skip-link" data-target="quarto-sidebar">Skip to Chapters</button>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var skips = document.querySelector(".skip-links");
+  var main = document.getElementById("quarto-document-content");
+  if (!skips || !main) return;
+
+  // Quarto places this include inside the main area, after the menus,
+  // so move the skip links to be the first thing in the page.
+  document.body.prepend(skips);
+
+  // Offer a skip button only when its target is on screen (the side menus
+  // are hidden on narrow windows and on the cover page).
+  function updateSkipLinks() {
+    skips.querySelectorAll(".skip-link").forEach(function (b) {
+      var t = document.getElementById(b.dataset.target);
+      b.hidden = !t || t.getClientRects().length === 0;
+    });
+  }
+  updateSkipLinks();
+  window.addEventListener("resize", updateSkipLinks);
+
+  // Quarto marks the right-hand contents as role="doc-toc", which Safari and
+  // VoiceOver do not list as a landmark; make it a standard navigation landmark.
+  var toc = document.getElementById("TOC");
+  if (toc) toc.setAttribute("role", "navigation");
+
+  // Give each menu a name, so screen readers list them distinctly
+  // (VoiceOver Rotor > Landmarks) instead of several plain "navigation"s.
+  [["#quarto-sidebar", "Chapters"],
+   ["#TOC", "On this page"],
+   [".quarto-secondary-nav", "Menu bar"],
+   ["nav.page-navigation", "Previous and next chapter"]
+  ].forEach(function (pair) {
+    var el = document.querySelector(pair[0]);
+    if (el && !el.hasAttribute("aria-label")) el.setAttribute("aria-label", pair[1]);
+  });
+
+  // The element that should receive focus for a link target:
+  // the heading of a section, or the element itself.
+  function focusTargetFor(el) {
+    if (el.tagName === "NAV") {
+      // A menu: land on the current entry, or else the first one.
+      return el.querySelector("a.active[href]") || el.querySelector("a[href]") || el;
+    }
+    if (el === main) {
+      // First heading that is actually shown (the cover page hides its titles).
+      var shown = Array.prototype.find.call(main.querySelectorAll("h1, h2"),
+        function (h) { return h.getClientRects().length > 0; });
+      return shown || main;
+    }
+    if (/^H[1-6]$/.test(el.tagName)) return el;
+    var first = el.firstElementChild;
+    if (first && /^H[1-6]$/.test(first.tagName)) return first;
+    return el;
+  }
+
+  function moveFocusTo(el) {
+    var target = focusTargetFor(el);
+    if (!target.hasAttribute("tabindex")) {
+      target.setAttribute("tabindex", "-1");
+      target.classList.add("focus-target");
+    }
+    target.scrollIntoView({ block: "start" });
+    target.focus({ preventScroll: true });
+  }
+
+  // Skip buttons.
+  skips.addEventListener("click", function (e) {
+    var b = e.target.closest(".skip-link");
+    var el = b && document.getElementById(b.dataset.target);
+    if (el) moveFocusTo(el);
+  });
+
+  // Quarto shows a preview popup of a figure/table when its cross-reference
+  // link is hovered OR focused. On focus, VoiceOver reads the whole preview
+  // while you are only moving past the link. Keep the mouse preview, drop the
+  // keyboard trigger: keyboard and screen-reader users press Enter to go to
+  // the figure itself (focus moves there, see below) when they want it.
+  window.addEventListener("load", function () {
+    document.querySelectorAll("a").forEach(function (a) {
+      if (a._tippy) a._tippy.setProps({ trigger: "mouseenter" });
+    });
+  });
+
+  // Any link to a spot on this same page: table of contents,
+  // cross-references to sections, figures, tables and examples.
+  document.addEventListener("click", function (e) {
+    var link = e.target.closest && e.target.closest("a[href*='#']");
+    if (!link) return;
+    var url = new URL(link.href, window.location.href);
+    if (url.origin !== window.location.origin || url.pathname !== window.location.pathname) return;
+    var id = decodeURIComponent(url.hash.slice(1));
+    var el = id && document.getElementById(id);
+    if (!el) return;
+    e.preventDefault();
+    if (window.location.hash !== url.hash) {
+      history.pushState(null, "", url.hash);   // keep Back and shareable links working
+    }
+    moveFocusTo(el);
+  });
+});
+</script>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Foundations of Statistical Inference</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Chapter 8 Objectives
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>By the end of Chapter 8, you should be able to:</p>
+<ul>
+<li>Distinguish between a population parameter and a sample statistic, use the standard notation for each, and explain how sampling variability affects conclusions about population parameters.</li>
+<li>Explain the reasoning behind a hypothesis test, including why a result that is consistent with a claim does not necessarily provide strong evidence in support of it.</li>
+<li>Identify whether a research question concerns a population mean or a population proportion, and write the null and alternative hypotheses in the appropriate right-tailed, left-tailed, or two-sided form.</li>
+<li>Describe Type I and Type II errors in the context of a problem, explain the trade-off between them, and interpret the significance level as the probability of a Type I error.</li>
+<li>Make and interpret a decision in a hypothesis test using both the p-value approach and the critical region approach, and explain why the two approaches lead to the same decision when the same significance level is used.</li>
+<li>Explain why failing to reject the null hypothesis does not mean that the null hypothesis is true.</li>
+<li>Interpret confidence intervals and confidence levels, and explain the relationship between a confidence interval and the corresponding two-sided hypothesis test.</li>
+</ul>
+</div>
+</div>
+<p>In the previous chapters we learned how probability distributions describe the variability of random outcomes. We are now ready to put those ideas to work for <strong>statistical inference</strong>, where we use information from a sample to draw conclusions about a population.</p>
+<p>This chapter develops the core <em>ideas</em> of inference. The focus is on understanding the main ideas and reasoning behind inference. We will introduce the vocabulary and the reasoning that all inference methods share — research questions, null and alternative hypotheses, the two kinds of mistakes we can make, the two equivalent ways of reaching a conclusion, and the idea of a confidence interval — without performing any computations. The calculations, along with the distributions and software needed to carry them out, are introduced in the chapters that follow: one for inference about a population proportion and one for inference about a population mean.</p>
+<p>We draw our examples from both of those settings. A central message of this chapter is that the logic of inference does not depend on <em>which</em> parameter we happen to be studying. Whether the question concerns a proportion <span class="math inline">\(p\)</span> (the fraction of a population with some characteristic), a mean <span class="math inline">\(\mu\)</span> (the average value of some measurement), or other parameters, the framework is the same. By seeing the same ideas play out in two different settings, you will come to recognize the parts of inference that do not change, so that when the computational details arrive in later chapters, they fit into a framework you already understand.</p>
+<section id="sec-foundations-populations" class="level2" data-number="8.1">
+<h2 data-number="8.1" class="anchored" data-anchor-id="sec-foundations-populations"><span class="header-section-number">8.1</span> Populations, Parameters, and Sampling Variability</h2>
+<p>Every inference problem begins with a <strong>population</strong> — the entire collection of individuals or objects we want to learn about — and a numerical characteristic of that population called a <strong>parameter</strong>. A parameter is a fixed but typically unknown number. Throughout this and the following chapters, two parameters will recur:</p>
+<ul>
+<li>The <strong>population proportion</strong> <span class="math inline">\(p\)</span>: the fraction of the population that falls into a category of interest. For example, the proportion of students at a university who prefer online classes.</li>
+<li>The <strong>population mean</strong> <span class="math inline">\(\mu\)</span>: the average value of a numerical measurement across the population. For example, the mean nightly sleep, in hours, of all students at a university.</li>
+</ul>
+<p>Because we can rarely examine an entire population, we collect a <strong>sample</strong>: a smaller, randomly chosen subset of the population. From the sample we compute a <strong>statistic</strong>, a number that estimates the parameter.</p>
+<p>For a proportion, the natural starting point is a <strong>count</strong>. Before the sample is collected, let <span class="math inline">\(X\)</span> denote the number of sampled individuals who will fall into the category of interest. Because the sample is random, <span class="math inline">\(X\)</span> is a random variable. After the sample is collected, its observed value is denoted <span class="math inline">\(x_{\text{obs}}\)</span>. Dividing <span class="math inline">\(X\)</span> by the sample size gives the <strong>sample proportion</strong> <span class="math inline">\(\hat{p}=X/n\)</span>, our estimate of <span class="math inline">\(p\)</span>, and after sampling its observed value is denoted <span class="math inline">\(\hat{p}_{\text{obs}}=x_{\text{obs}}/n\)</span>. Both <span class="math inline">\(X\)</span> and <span class="math inline">\(\hat{p}\)</span> carry the same information, but it will be convenient to work with <span class="math inline">\(X\)</span> when we describe the sampling distribution in the proportion chapter, because <span class="math inline">\(X\)</span> is the quantity whose distribution we know directly. For a mean, the statistic is the <strong>sample mean</strong> <span class="math inline">\(\bar{X}\)</span>, our estimate of <span class="math inline">\(\mu\)</span>, and its observed value after sampling is denoted <span class="math inline">\(\bar{x}_{\text{obs}}\)</span>.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Notation for Parameters and Statistics
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 18%">
+<col style="width: 22%">
+<col style="width: 22%">
+<col style="width: 16%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Setting</th>
+<th>Parameter</th>
+<th>Statistic</th>
+<th>Random</th>
+<th>Observed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Proportion</td>
+<td><span class="math inline">\(p\)</span></td>
+<td>count</td>
+<td><span class="math inline">\(X\)</span></td>
+<td><span class="math inline">\(x_{\text{obs}}\)</span></td>
+</tr>
+<tr class="even">
+<td>Proportion</td>
+<td><span class="math inline">\(p\)</span></td>
+<td>sample proportion</td>
+<td><span class="math inline">\(\hat{p} = X/n\)</span></td>
+<td><span class="math inline">\(\hat{p}_{\text{obs}}\)</span></td>
+</tr>
+<tr class="odd">
+<td>Mean</td>
+<td><span class="math inline">\(\mu\)</span></td>
+<td>sample mean</td>
+<td><span class="math inline">\(\bar{X}\)</span></td>
+<td><span class="math inline">\(\bar{x}_{\text{obs}}\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Here we meet the central difficulty of inference. A statistic is computed from a random sample, so its value depends on <em>which</em> individuals happen to be selected. Draw a different sample and you will generally get a different value, even when nothing about the population has changed. This sample-to-sample variation is called <strong>sampling variability</strong>, and it is unavoidable whenever we study a population through a sample.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Sampling Variability
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Different random samples generally contain different individuals, so statistics such as <span class="math inline">\(X\)</span>, <span class="math inline">\(\hat{p}\)</span>, or <span class="math inline">\(\bar{X}\)</span> will usually take different values from one sample to another. A single observed statistic is therefore only an estimate of the parameter, and it will rarely equal the parameter exactly.</p>
+</div>
+</div>
+<p>Sampling variability is what makes inference more complicated than simply comparing a sample statistic to an assumed population value. If a sample statistic differs from an assumed population value, we cannot immediately conclude that the claim is wrong, because some difference is expected purely by chance. Even if the the value we believe is true, different random samples will naturally produce somewhat different statistics. The entire apparatus of inference is built to answer one question: <em>is the difference we observe larger than what sampling variability alone would reasonably produce by chance?</em> The probability distributions from earlier chapters give us a way to answer this question, because they describe how a statistic behaves across all possible samples.</p>
+<p>We use two complementary tools to draw conclusions about a parameter: <strong>hypothesis tests</strong> and <strong>confidence intervals</strong>. A hypothesis test weighs two competing claims about the parameter — a <em>null hypothesis</em>, which represents no effect or no change, and an <em>alternative hypothesis</em>, which is the claim the investigator is looking to support — and asks whether the sample provides enough evidence to favor the alternative over the null. A confidence interval instead reports a whole range of values for the parameter that are consistent with the observed data. We develop hypothesis testing first, and then show that confidence intervals arise naturally from it.</p>
+</section>
+<section id="sec-foundations-core-idea" class="level2" data-number="8.2">
+<h2 data-number="8.2" class="anchored" data-anchor-id="sec-foundations-core-idea"><span class="header-section-number">8.2</span> Hypothesis Testing: The Core Idea</h2>
+<p>A <strong>hypothesis test</strong> is a structured way of deciding whether sample evidence supports a particular claim about a population parameter. To see why structure is needed, consider two motivating questions, one about a proportion and one about a mean.</p>
+<p>Suppose a school district claims that <em>more than 70%</em> of its students use YouTube daily. A random sample of <span class="math inline">\(n = 20\)</span> students is surveyed, and the observed count of daily users turns out to be <span class="math inline">\(x_{\text{obs}} = 17\)</span>. This corresponds to an observed sample proportion of <span class="math inline">\(\hat{p}_{\text{obs}} = 17/20 = 0.85\)</span>, which is larger than 0.70, so at first glance the claim seems supported. But if the true population proportion were really 0.70 or smaller, could random sampling variability alone produce a sample proportion as large as 0.85 just by chance? That is exactly the kind of question a hypothesis test is built to answer.</p>
+<p>Now suppose we wish to know whether the mean math SAT score of incoming freshmen at a university is <em>higher than</em> the national mean of 508 points. A random sample of freshmen gives an observed sample mean of <span class="math inline">\(\bar{x}_{\text{obs}} = 542\)</span> points. Again the observed value points in the direction of the claim — 542 is above 508 — but we should ask whether a sample mean this large could plausibly occur even if the true mean were 508 or less.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Consistent With a Claim Is Not the Same as Strong Evidence
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A sample result that points in the direction of a claim does not by itself establish the claim. Because of <em>sampling variability</em>, such a result can <em>occur by chance</em> even when the claim is false. The goal of statistical inference is to determine whether the observed result is unlikely to have occurred by chance alone.</p>
+</div>
+</div>
+<p>The reasoning behind a hypothesis test follows the same general steps whether we are testing a population parameter, a population mean, or any other population parameter:</p>
+<ol type="1">
+<li>State two competing claims about the population parameter: the <strong>null hypothesis</strong> and the <strong>alternative hypothesis</strong>.</li>
+<li>Assume, for the sake of argument, that <strong>the null hypothesis is true</strong>, and determine how the sample statistic would behave from sample to sample under that assumption.</li>
+<li>Compare the observed sample statistic to this expected behavior. If the observed value would be unlikely when the null hypothesis is true, take this as evidence against the null hypothesis.</li>
+<li>Reach a conclusion (decision): either <strong>reject</strong> the null hypothesis in favor of the alternative hypothesis, or <strong>fail to reject</strong> the null hypothesis.</li>
+</ol>
+<p>The rest of this chapter unpacks each of these steps. We begin with the two hypotheses.</p>
+</section>
+<section id="sec-foundations-hypotheses" class="level2" data-number="8.3">
+<h2 data-number="8.3" class="anchored" data-anchor-id="sec-foundations-hypotheses"><span class="header-section-number">8.3</span> Null and Alternative Hypotheses</h2>
+<p>Every hypothesis test begins with two competing claims about a population parameter.</p>
+<p>The claim we are trying to find evidence <em>for</em> — the new effect, the difference, the departure from the status quo — is called the <strong>research hypothesis</strong>, more commonly the <strong>alternative hypothesis</strong>, denoted <span class="math inline">\(H_a\)</span>. It is the statement the investigator suspects may be true and hopes to support with data.</p>
+<p>Its counterpart is the <strong>null hypothesis</strong>, denoted <span class="math inline">\(H_0\)</span>. The null hypothesis represents the absence of the effect described by <span class="math inline">\(H_a\)</span> — the status quo, no change, or no difference. The null hypothesis is the claim we temporarily assume is true unless the data provide strong enough evidence against it.</p>
+<p>Two principles govern how these hypotheses are used, and both are worth stating explicitly because they shape everything that follows.</p>
+<p>First, hypotheses are always statements about the <strong>population parameter</strong>, never about the sample. They are written in terms of <span class="math inline">\(p\)</span> or <span class="math inline">\(\mu\)</span>, not in terms of <span class="math inline">\(\hat{p}_{\text{obs}}\)</span> or <span class="math inline">\(\bar{x}_{\text{obs}}\)</span>. The sample is the evidence we use to decide between the hypotheses; it is not the subject of the hypotheses themselves.</p>
+<p>Second, the null hypothesis is the <strong>default assumption</strong>. We do not begin by assuming the alternative is true and look for reasons to doubt it; we begin by assuming the null is true and ask whether the data give us strong enough reason to reject it. The burden of proof lies on the alternative.</p>
+<section id="sec-foundations-three-forms" class="level3" data-number="8.3.1">
+<h3 data-number="8.3.1" class="anchored" data-anchor-id="sec-foundations-three-forms"><span class="header-section-number">8.3.1</span> The Three Forms of the Hypotheses</h3>
+<p>Whatever the parameter, the pair of hypotheses always takes one of three forms, depending on the direction of the research question. We denote the value that separates the null hypothesisfrom the alternative hypothesis by <span class="math inline">\(p_0\)</span> for a population proportion and <span class="math inline">\(\mu_0\)</span> for a population mean. We call this value the <strong>boundary value</strong> (sometimes the <em>hypothesized value</em>).</p>
+<p>The three possible forms are the same for proportions and means; only the symbol for the parameter changes:</p>
+<p><span class="math display">\[
+\textbf{Proportion:}\quad
+\underbrace{\begin{cases} H_0: p \leq p_0 \\ H_a: p &gt; p_0 \end{cases}}_{\text{Case 1}}
+\qquad
+\underbrace{\begin{cases} H_0: p \geq p_0 \\ H_a: p &lt; p_0 \end{cases}}_{\text{Case 2}}
+\qquad
+\underbrace{\begin{cases} H_0: p = p_0 \\ H_a: p \neq p_0 \end{cases}}_{\text{Case 3}}
+\]</span></p>
+<p><span class="math display">\[
+\textbf{Mean:}\quad
+\underbrace{\begin{cases} H_0: \mu \leq \mu_0 \\ H_a: \mu &gt; \mu_0 \end{cases}}_{\text{Case 1}}
+\qquad
+\underbrace{\begin{cases} H_0: \mu \geq \mu_0 \\ H_a: \mu &lt; \mu_0 \end{cases}}_{\text{Case 2}}
+\qquad
+\underbrace{\begin{cases} H_0: \mu = \mu_0 \\ H_a: \mu \neq \mu_0 \end{cases}}_{\text{Case 3}}
+\]</span></p>
+<p>In Cases 1 and 2 the alternative hypothesis specifies a <strong>direction</strong>. It claims that the population parameter is either <strong>greater than</strong> <span class="math inline">\((&gt;)\)</span> or <strong>less than</strong> <span class="math inline">\((&lt;)\)</span> the boundary value. These are <strong>one-sided</strong> (or <strong>one-tailed</strong>) hypotheses. Specifically, Case 1 is a <strong>right-tailed</strong>, and Case 2 is a <strong>left-tailed</strong> hypothesis.</p>
+<p>In Case 3 the alternative hypothesis states only that the parameter is <strong>different from</strong> <span class="math inline">\((\neq)\)</span> from the boundary value. It does not specify whether the parameter is smaller or larger. This is called a <strong>two-sided</strong> (or <strong>two-tailed</strong>) hypothesis.</p>
+<p>The form of the hypotheses is dictated by the research question, not by the data. The phrase “more than,” “increased,” or “exceeds” signals a Case 1 alternative <span class="math inline">\((&gt;)\)</span>; “less than,” “fewer,” or “decreased” signals Case 2 <span class="math inline">\((&lt;)\)</span>; and “differs from,” “changed,” or “is not equal to” signals a two-sided Case 3 alternative <span class="math inline">\((\neq)\)</span>.</p>
+<div id="exm-right-tailed-proportion" class="theorem example">
+<p><span class="theorem-title"><strong>Example 8.1 (Right-Tailed Test for a Population Proportion)</strong></span> A recent survey found that approximately <strong>70%</strong> of college students use YouTube every day. A researcher believes that the percentage at her university is <strong>higher</strong> than 70%.</p>
+<p>Identify the population parameter and write the null and alternative hypotheses.</p>
+</div>
+<div class="solution-callout callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+🔎 Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The population parameter is</p>
+<p><span class="math inline">\(p=\)</span> the proportion of all students at the university who use YouTube every day.</p>
+<p>The hypotheses are</p>
+<p><span class="math display">\[
+\begin{aligned}
+H_0 &amp;: p \le 0.70 \\
+H_a &amp;: p &gt; 0.70
+\end{aligned}
+\]</span></p>
+<p>The alternative hypothesis represents the researcher’s claim that the proportion exceeds 70%.</p>
+</div>
+</div>
+</div>
+<hr>
+<div id="exm-left-tailed-proportion" class="theorem example">
+<p><span class="theorem-title"><strong>Example 8.2 (Left-Tailed Test for a Population Proportion)</strong></span> Health officials report that <strong>35%</strong> of adults are physically inactive. A public health researcher wants to determine whether the proportion in her community is <strong>lower</strong> than 35%.</p>
+<p>Identify the population parameter and write the null and alternative hypotheses.</p>
+</div>
+<div class="solution-callout callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+🔎 Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The population parameter is</p>
+<p><span class="math inline">\(p=\)</span> the proportion of all adults in the community who are physically inactive.</p>
+<p>The hypotheses are</p>
+<p><span class="math display">\[
+\begin{aligned}
+H_0 &amp;: p \ge 0.35 \\
+H_a &amp;: p &lt; 0.35
+\end{aligned}
+\]</span></p>
+<p>The alternative hypothesis represents the researcher’s claim that the community has a lower rate of physical inactivity.</p>
+</div>
+</div>
+</div>
+<hr>
+<div id="exm-two-sided-proportion" class="theorem example">
+<p><span class="theorem-title"><strong>Example 8.3 (Two-Sided Test for a Population Proportion)</strong></span> A national survey reports that <strong>36%</strong> of adults obtain most of their news from social media. A researcher wants to determine whether the proportion in her state is <strong>different</strong> from 36%.</p>
+<p>Identify the population parameter and write the null and alternative hypotheses.</p>
+</div>
+<div class="solution-callout callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+🔎 Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The population parameter is</p>
+<p><span class="math inline">\(p=\)</span> the proportion of all adults in the state who obtain most of their news from social media.</p>
+<p>The hypotheses are</p>
+<p><span class="math display">\[
+\begin{aligned}
+H_0 &amp;: p = 0.36 \\
+H_a &amp;: p \ne 0.36
+\end{aligned}
+\]</span></p>
+<p>The alternative hypothesis represents the researcher’s claim that the proportion differs from the national value.</p>
+</div>
+</div>
+</div>
+<hr>
+<div id="exm-right-tailed-mean" class="theorem example">
+<p><span class="theorem-title"><strong>Example 8.4 (Right-Tailed Test for a Population Mean)</strong></span> The national average Math SAT score is <strong>508</strong>. A high school principal believes that students at her school have a <strong>higher</strong> average Math SAT score.</p>
+<p>Identify the population parameter and write the null and alternative hypotheses.</p>
+</div>
+<div class="solution-callout callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+🔎 Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The population parameter is</p>
+<p><span class="math inline">\(\mu=\)</span> the mean Math SAT score of all students at the high school.</p>
+<p>The hypotheses are</p>
+<p><span class="math display">\[
+\begin{aligned}
+H_0 &amp;: \mu \le 508 \\
+H_a &amp;: \mu &gt; 508
+\end{aligned}
+\]</span></p>
+<p>The alternative hypothesis represents the principal’s belief that the school’s average exceeds the national average.</p>
+</div>
+</div>
+</div>
+<hr>
+<div id="exm-left-tailed-mean" class="theorem example">
+<p><span class="theorem-title"><strong>Example 8.5 (Left-Tailed Test for a Population Mean)</strong></span> Sleep experts recommend about <strong>7 hours</strong> of sleep per night for adults. A researcher suspects that adults in a particular city sleep <strong>less</strong> than 7 hours per night, on average.</p>
+<p>Identify the population parameter and write the null and alternative hypotheses.</p>
+</div>
+<div class="solution-callout callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+🔎 Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The population parameter is</p>
+<p><span class="math inline">\(\mu=\)</span> the mean number of hours of sleep per night for all adults in the city.</p>
+<p>The hypotheses are</p>
+<p><span class="math display">\[
+\begin{aligned}
+H_0 &amp;: \mu \ge 7 \\
+H_a &amp;: \mu &lt; 7
+\end{aligned}
+\]</span></p>
+<p>The alternative hypothesis represents the researcher’s claim that the mean nightly sleep is less than 7 hours.</p>
+</div>
+</div>
+</div>
+<hr>
+<div id="exm-two-sided-mean" class="theorem example">
+<p><span class="theorem-title"><strong>Example 8.6 (Two-Sided Test for a Population Mean)</strong></span> The national average one-way commute time is <strong>27 minutes</strong>. A transportation planner wants to determine whether the mean commute time in her city is <strong>different</strong> from the national average.</p>
+<p>Identify the population parameter and write the null and alternative hypotheses.</p>
+</div>
+<div class="solution-callout callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+🔎 Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The population parameter is</p>
+<p><span class="math inline">\(\mu=\)</span> the mean one-way commute time for all workers in the city.</p>
+<p>The hypotheses are</p>
+<p><span class="math display">\[
+\begin{aligned}
+H_0 &amp;: \mu = 27 \\
+H_a &amp;: \mu \ne 27
+\end{aligned}
+\]</span></p>
+<p>The alternative hypothesis represents the planner’s claim that the city’s mean commute time differs from the national average.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-foundations-boundary" class="level3" data-number="8.3.2">
+<h3 data-number="8.3.2" class="anchored" data-anchor-id="sec-foundations-boundary"><span class="header-section-number">8.3.2</span> Why the Boundary Value Matters</h3>
+<p>As noted earlier, a hypothesis test begins by assuming the null hypothesis is true and asking how the sample statistic would behave under that assumption. For this we need to work with one specific value of the parameter. In the two-sided Case 3 the answer is immediate: the null hypothesis <span class="math inline">\(H_0: p = p_0\)</span> (or <span class="math inline">\(H_0: \mu = \mu_0\)</span>) names a single value, so “<span class="math inline">\(H_0\)</span> is true” means the parameter equals that one value, so there is no question about which value to use. In the one-sided Cases 1 and 2, however, the null hypothesis is not a single value but a whole range — for example, <span class="math inline">\(H_0: p \leq 0.70\)</span> allows any proportion at or below 0.70. In principle, we can assume any value in this range as the true population proportion. Fortunately, there is a natural choice that serves as the basis for the hypothesis test. So what is this choice?</p>
+<p>The choice is the <strong>boundary value</strong> — the value <span class="math inline">\(p_0\)</span> or <span class="math inline">\(\mu_0\)</span> that separates the null hypothesis from the alternative hypothesis. The reason comes from the need to control errors in hypothesis testing, which we discuss in <a href="#sec-foundations-errors" class="quarto-xref"><span>Section 8.4.1</span></a>. Every hypothesis test must keep the probability of incorrectly rejecting the null hypothesis <span class="math inline">\(H_0\)</span> at or below a chosen level. To do this, we use the value of the parameter that is hardest to distinguish from the alternative hypothesis. That value is the boundary value. A claim like <span class="math inline">\(p \leq 0.70\)</span> is most easily mistaken for the alternative “<span class="math inline">\(p &gt; 0.70\)</span>” when the truth sits right at <span class="math inline">\(0.70\)</span>; a true proportion well below 0.70 would rarely provide evidence suggesting <span class="math inline">\(p &gt; 0.70\)</span>. Using the boundary value therefore gives the most <strong>conservative hypothesis test</strong>: if the error rate is controlled at the boundary, it is automatically controlled for every other value in the null region. You will see a more detailed explanation of why the maximum error probability occurs at the boundary in <a href="proportion inference.html#sec-boundary-value" class="quarto-xref"><span>Section 9.5.1</span></a> in the next chapter.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Evaluating <span class="math inline">\(H_0\)</span> at the Boundary Value
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>From this point on, whenever we speak of “the null hypothesis being true” for the purpose of computing probabilities, we take the parameter equal to the <strong>boundary value</strong> (<span class="math inline">\(p_0\)</span> for a proportion, <span class="math inline">\(\mu_0\)</span> for a mean). This is the value within the null hypothesis that is hardest to distinguish from the alternative hypothesis. Using the boundary value gives a conservative test.</p>
+</div>
+</div>
+</section>
+<section id="sec-foundations-mean-vs-prop" class="level3" data-number="8.3.3">
+<h3 data-number="8.3.3" class="anchored" data-anchor-id="sec-foundations-mean-vs-prop"><span class="header-section-number">8.3.3</span> Is the Parameter a Mean or a Proportion?</h3>
+<p>Before working through specific examples, it is worth pausing to address a question that often causes some confusion: in a given real-world problem, how do you tell whether the parameter of interest is a population proportion <span class="math inline">\(p\)</span> or a population mean <span class="math inline">\(\mu\)</span>? The distinction is important because it determines everything that follows — the notation, the hypotheses, the sampling distribution, and the computations. Fortunately, the diagnostic is simple.</p>
+<p>The key is to identify the <strong>variable measured on each individual</strong> in the population and ask whether that variable is <strong>categorical</strong> or <strong>numerical</strong>.</p>
+<ul>
+<li>If the variable is <strong>categorical</strong> with two outcomes (success/failure, yes/no, agree/disagree, has/does not have), the parameter is a <strong>proportion</strong> <span class="math inline">\(p\)</span> — the fraction of the population that is a success.</li>
+<li>If the variable is <strong>numerical</strong> (a score, a quantity, a measurement), the parameter is a <strong>mean</strong> <span class="math inline">\(\mu\)</span> — the average value of that variable in the population.</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Quick Check: Mean or Proportion?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Identify the variable measured on each individual.</p>
+<ul>
+<li><strong>Categorical</strong> (yes/no, success/failure) → <strong>proportion</strong> <span class="math inline">\(p\)</span></li>
+<li><strong>Numerical</strong> (a quantity, a score, a measurement) → <strong>mean</strong> <span class="math inline">\(\mu\)</span></li>
+</ul>
+<p>A useful test: does the problem ask what <em>fraction</em> or <em>percentage</em> of the population has some characteristic, or what <em>average value</em> a measurement takes?</p>
+</div>
+</div>
+<p>Two common sources of confusion are the words <strong>percentage</strong> and <strong>average</strong>.</p>
+<p>The word <strong>percentage</strong> can describe either type of parameter. For example, <em>“What percentage of voters support the candidate?”</em> is a proportion question because each voter either supports the candidate or does not. In contrast, <em>“What is the average exam percentage among students?”</em> is a mean question because each student has a numerical percentage score, and we are averaging those scores.</p>
+<p>The word <strong>average</strong> usually signals a mean, but not always. A question such as <em>“What is the average number of hours students sleep each night?”</em> is clearly about a mean. However, a statement such as <em>“On average, 60% of voters support the candidate”</em> is really describing a proportion. Rather than relying on keywords, focus on the variable measured on each individual: is it categorical or numerical?</p>
+<p>In the examples that follow, the first three concern a population proportion <span class="math inline">\(p\)</span> — the YouTube example, the physical inactivity example, and the social media news example. The next three concern a population mean <span class="math inline">\(\mu\)</span> — the SAT example, the sleep example, and the commute time example. As you read each setup, try to identify the variable measured on each individual before reading the parameter. The categorical-versus-numerical diagnostic should quickly tell you whether the problem is about a proportion or a mean.</p>
+<div id="exm-foundations-hypotheses-prop" class="theorem example">
+<p><span class="theorem-title"><strong>Example 8.7 (Writing Hypotheses: Proportions)</strong></span> For each scenario, identify the boundary value and write the null and alternative hypotheses for the population proportion <span class="math inline">\(p\)</span>.</p>
+<ol type="a">
+<li><p>A school district claims that <strong>more than 70%</strong> of its students use YouTube daily.</p></li>
+<li><p>A health agency hopes that <strong>fewer than 35%</strong> of adults in its country are physically inactive.</p></li>
+<li><p>A university administration wants to know whether the proportion of students who get most of their news from social media <strong>differs from 36%</strong>.</p></li>
+</ol>
+</div>
+<div class="solution-callout callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+🔎 Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>a. The phrase “more than” gives a one-sided alternative in the upper direction, with boundary value <span class="math inline">\(p_0 = 0.70\)</span>:</p>
+<p><span class="math display">\[
+\begin{cases}
+H_0: p \leq 0.70 \\
+H_a: p &gt; 0.70
+\end{cases}
+\]</span></p>
+<p>b. The phrase “fewer than” gives a one-sided alternative in the lower direction, with boundary value <span class="math inline">\(p_0 = 0.35\)</span>:</p>
+<p><span class="math display">\[
+\begin{cases}
+H_0: p \geq 0.35 \\
+H_a: p &lt; 0.35
+\end{cases}
+\]</span></p>
+<p>c. The phrase “differs from” gives a two-sided alternative, with boundary value <span class="math inline">\(p_0 = 0.36\)</span>:</p>
+<p><span class="math display">\[
+\begin{cases}
+H_0: p = 0.36 \\
+H_a: p \neq 0.36
+\end{cases}
+\]</span></p>
+</div>
+</div>
+</div>
+<div id="exm-foundations-hypotheses-mean" class="theorem example">
+<p><span class="theorem-title"><strong>Example 8.8 (Writing Hypotheses: Means)</strong></span> For each scenario, identify the boundary value and write the null and alternative hypotheses for the population mean <span class="math inline">\(\mu\)</span>.</p>
+<ol type="a">
+<li><p>We wish to investigate whether the mean math SAT score of incoming freshmen at a university is <strong>higher than</strong> the national mean of 508 points.</p></li>
+<li><p>We wish to investigate whether the mean nightly sleep among students at a university is <strong>less than</strong> 7 hours.</p></li>
+<li><p>We wish to investigate whether the mean one-way commute time among workers in a metropolitan area <strong>differs from</strong> the national mean of 26.8 minutes.</p></li>
+</ol>
+</div>
+<div class="solution-callout callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+🔎 Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>a. The phrase “higher than” gives a one-sided alternative in the upper direction, with boundary value <span class="math inline">\(\mu_0 = 508\)</span>:</p>
+<p><span class="math display">\[
+\begin{cases}
+H_0: \mu \leq 508 \\
+H_a: \mu &gt; 508
+\end{cases}
+\]</span></p>
+<p>b. The phrase “less than” gives a one-sided alternative in the lower direction, with boundary value <span class="math inline">\(\mu_0 = 7\)</span>:</p>
+<p><span class="math display">\[
+\begin{cases}
+H_0: \mu \geq 7 \\
+H_a: \mu &lt; 7
+\end{cases}
+\]</span></p>
+<p>c. The phrase “differs from” gives a two-sided alternative, with boundary value <span class="math inline">\(\mu_0 = 26.8\)</span>:</p>
+<p><span class="math display">\[
+\begin{cases}
+H_0: \mu = 26.8 \\
+H_a: \mu \neq 26.8
+\end{cases}
+\]</span></p>
+</div>
+</div>
+</div>
+<p>Notice that the two examples are structurally identical. Only the symbol for the parameter and the units of the boundary value differ; the logic of translating a research question into a pair of hypotheses is the same.</p>
+</section>
+</section>
+<section id="sec-foundations-decision" class="level2" data-number="8.4">
+<h2 data-number="8.4" class="anchored" data-anchor-id="sec-foundations-decision"><span class="header-section-number">8.4</span> Making a Decision in a Hypothesis Test</h2>
+<p>Once we have stated the null and alternative hypotheses, the next step is to determine whether the observed data provide sufficient evidence against the null hypothesis and in favor of the alternative hypothesis. Although six logical combinations of decisions and hypotheses can be imagined, a hypothesis test leads to only two conclusions: either we <strong>reject <span class="math inline">\(H_0\)</span> in favor of <span class="math inline">\(H_a\)</span></strong> or we <strong>fail to reject <span class="math inline">\(H_0\)</span></strong>. These possibilities are summarized in <a href="#fig-hypothesis_decision_matrix" class="quarto-xref">Figure&nbsp;<span>8.1</span></a>.</p>
+<div id="fig-hypothesis_decision_matrix" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Grid with rows H0 (null) and Ha (alternative) and columns Reject, Fail to reject, and Accept. 'Reject H0' and 'Fail to reject H0' are highlighted as the decisions actually used. 'Accept H0', 'Reject Ha', and 'Fail to reject Ha' are marked Not used. 'Accept Ha' is marked: instead say 'in favor of'.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-hypothesis_decision_matrix-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Rguroo_outputs/Foundations_of_Inference/hypothesis_decision_matrix.png" class="img-fluid figure-img" style="width:90.0%" alt="Grid with rows H0 (null) and Ha (alternative) and columns Reject, Fail to reject, and Accept. 'Reject H0' and 'Fail to reject H0' are highlighted as the decisions actually used. 'Accept H0', 'Reject Ha', and 'Fail to reject Ha' are marked Not used. 'Accept Ha' is marked: instead say 'in favor of'.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-hypothesis_decision_matrix-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8.1: The six logical combinations of decisions and hypotheses.
+</figcaption>
+</figure>
+</div>
+<p>First, let’s clarify the distinction between <strong>accepting</strong> <span class="math inline">\(H_0\)</span> and <strong>failing to reject</strong> <span class="math inline">\(H_0\)</span>. This distinction is easier to understand by considering a criminal trial. In our judicial system, a defendant is presumed innocent unless proven guilty beyond a reasonable doubt. The hypotheses can therefore be written as</p>
+<p><span class="math display">\[
+\begin{cases}
+H_0: \text{The defendant is innocent} \\
+H_a: \text{The defendant is guilty.}
+\end{cases}
+\]</span></p>
+<p>If there is not sufficient evidence to conclude that the defendant is guilty beyond a reasonable doubt, we <strong>fail to reject</strong> <span class="math inline">\(H_0\)</span>; that is, we fail to reject the claim that the defendant is innocent. However, this does not mean that we have proved the defendant is innocent. A verdict of <em>not guilty</em> simply means that the evidence was not strong enough to establish guilt. The trial is designed to look for convincing evidence of guilt, not to prove innocence.</p>
+<p>Hypothesis tests follow the same logic. They are designed to look for evidence against the null hypothesis and in favor of the alternative hypothesis, not to prove that the null hypothesis is true. If the observed data provide sufficiently strong evidence against <span class="math inline">\(H_0\)</span>, we <strong>reject <span class="math inline">\(H_0\)</span> in favor of <span class="math inline">\(H_a\)</span></strong>. Otherwise, we <strong>fail to reject <span class="math inline">\(H_0\)</span></strong>.</p>
+<p>Although our goal is to find evidence in favor of the alternative hypothesis, we do so by evaluating the null hypothesis. We begin by assuming <span class="math inline">\(H_0\)</span> is true and ask whether the observed data are inconsistent with that assumption. Consequently, the conclusion of a hypothesis test is always expressed in terms of the null hypothesis: we either <strong>reject <span class="math inline">\(H_0\)</span></strong> or <strong>fail to reject <span class="math inline">\(H_0\)</span></strong>.</p>
+<section id="sec-foundations-errors" class="level3" data-number="8.4.1">
+<h3 data-number="8.4.1" class="anchored" data-anchor-id="sec-foundations-errors"><span class="header-section-number">8.4.1</span> The Two Types of Error</h3>
+<p>Because a hypothesis test reaches a decision from a sample rather than from the whole population, our conclusion can be wrong. There are exactly two ways to be wrong, and distinguishing them is essential to understanding how tests are designed.</p>
+<p>A <strong>Type I error</strong> occurs when we <strong>reject <span class="math inline">\(H_0\)</span> even though <span class="math inline">\(H_0\)</span> is actually true</strong>. We have declared an effect that does not exist — a false alarm.</p>
+<p>A <strong>Type II error</strong> occurs when we <strong>fail to reject <span class="math inline">\(H_0\)</span> even though <span class="math inline">\(H_a\)</span> is actually true</strong>. We have missed an effect that is genuinely present — a missed discovery.</p>
+<p>These outcomes, together with the two ways of being right, are summarized below. The truth (which we never actually know) runs across the top; our decision runs down the side.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\(H_0\)</span> is true</th>
+<th><span class="math inline">\(H_a\)</span> is true</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Reject <span class="math inline">\(H_0\)</span></strong></td>
+<td>Type I error</td>
+<td>Correct decision</td>
+</tr>
+<tr class="even">
+<td><strong>Fail to reject <span class="math inline">\(H_0\)</span></strong></td>
+<td>Correct decision</td>
+<td>Type II error</td>
+</tr>
+</tbody>
+</table>
+<p><a href="#fig-types-of-error" class="quarto-xref">Figure&nbsp;<span>8.2</span></a> traces the same four outcomes as a flow from the unknown truth, through our decision, to the result. The truth about <span class="math inline">\(H_0\)</span> is unknown to us (left). For each possibility we may either reject or fail to reject <span class="math inline">\(H_0\)</span> (middle), leading to a correct decision or to one of the two errors (right): a Type I error rejects a true <span class="math inline">\(H_0\)</span>, and a Type II error fails to reject when <span class="math inline">\(H_a\)</span> is true.</p>
+<div id="fig-types-of-error" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Flow diagram. If H0 is true, rejecting H0 leads to a Type I error and failing to reject H0 leads to no error. If Ha is true, rejecting H0 leads to no error and failing to reject H0 leads to a Type II error.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-types-of-error-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Rguroo_outputs/Foundations_of_Inference/types_of_error.png" class="img-fluid figure-img" style="width:90.0%" alt="Flow diagram. If H0 is true, rejecting H0 leads to a Type I error and failing to reject H0 leads to no error. If Ha is true, rejecting H0 leads to no error and failing to reject H0 leads to a Type II error.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-types-of-error-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8.2: The four possible outcomes of a hypothesis test.
+</figcaption>
+</figure>
+</div>
+<p>We measure these errors using probabilities. Specifically, <span class="math inline">\(\alpha\)</span> (the Greek letter alpha) denotes the probability of a Type I error, and <span class="math inline">\(\beta\)</span> (the Greek letter beta) denotes the probability of a Type II error.</p>
+<p>The meaning of each error is always tied to the context of the problem. The next two examples translate the abstract definitions into plain language, once for a proportion and once for a mean.</p>
+<div id="exm-foundations-error-prop" class="theorem example">
+<p><span class="theorem-title"><strong>Example 8.9 (Interpreting Errors: YouTube Use (Proportion))</strong></span> Recall the claim that more than 70% of a district’s students use YouTube daily, with hypotheses <span class="math display">\[
+\begin{cases}
+H_0: p \leq 0.70 \\
+H_a: p &gt; 0.70
+\end{cases}
+\]</span> Describe what a Type I error and a Type II error would mean in this context.</p>
+</div>
+<div class="solution-callout callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+🔎 Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-15" class="callout-15-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>A <strong>Type I error</strong> occurs if we reject <span class="math inline">\(H_0\)</span> and conclude that more than 70% of students use YouTube daily, when in fact the true proportion is 70% or less (<span class="math inline">\(H_0\)</span> is true). We would be claiming a higher usage rate than really exists.</p>
+<p>A <strong>Type II error</strong> occurs if we fail to reject <span class="math inline">\(H_0\)</span> and therefore do not conclude that more than 70% use YouTube daily, when in fact the true proportion does exceed 70% (<span class="math inline">\(H_a\)</span> is true). We would be missing a real difference.</p>
+</div>
+</div>
+</div>
+<div id="exm-foundations-error-mean" class="theorem example">
+<p><span class="theorem-title"><strong>Example 8.10 (Interpreting Errors: SAT Scores (Mean))</strong></span> Recall the claim that the mean math SAT score of incoming freshmen is higher than the national mean of 508, with hypotheses <span class="math display">\[
+\begin{cases}
+H_0: \mu \leq 508 \\
+H_a: \mu &gt; 508
+\end{cases}
+\]</span> Describe what a Type I error and a Type II error would mean in this context.</p>
+</div>
+<div class="solution-callout callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+🔎 Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-16" class="callout-16-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>A <strong>Type I error</strong> occurs if we reject <span class="math inline">\(H_0\)</span> and conclude that the mean SAT score exceeds 508, when in fact the true mean is 508 or less (<span class="math inline">\(H_0\)</span> is true). We would be claiming the freshmen score higher than they really do.</p>
+<p>A <strong>Type II error</strong> occurs if we fail to reject <span class="math inline">\(H_0\)</span> and therefore do not conclude that the mean exceeds 508, when in fact the true mean is greater than 508 (<span class="math inline">\(H_a\)</span> is true). We would be missing a genuine difference.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-foundations-tradeoff" class="level3" data-number="8.4.2">
+<h3 data-number="8.4.2" class="anchored" data-anchor-id="sec-foundations-tradeoff"><span class="header-section-number">8.4.2</span> The Trade-Off Between the Two Errors</h3>
+<p>We would like to make both kinds of error, Type I and Type II, as rarely as possible. Unfortunately, for a fixed sample size, the two are connected: reducing the chance of one error increases the chance of the other.</p>
+<p>Let’s look at a smoke detector example to clarify this trade-off. Let <span class="math inline">\(H_0\)</span> be “there is no fire” and <span class="math inline">\(H_a\)</span> be “there is a fire.” If we make the detector less sensitive to avoid false alarms from burnt toast or steam, we reduce Type I errors but increase the risk that the detector stays silent during a real fire, creating more Type II errors. If we make the detector more sensitive so it rarely misses a real fire, we reduce Type II errors but increase false alarms, creating more Type I errors. The same trade-off appears in every hypothesis test. Making it harder to reject <span class="math inline">\(H_0\)</span> reduces the chance of a Type I error but increases the chance of a Type II error. Making it easier to reject <span class="math inline">\(H_0\)</span> has the opposite effect. For a fixed sample size, the two types of errors cannot both be minimized at the same time—every hypothesis test must strike a balance between them.</p>
+<div id="fig-tradeoff-seesaw" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Seesaw with Type I error (alpha: rejecting H0 when it is true, a false alarm) on one end and Type II error (beta: failing to reject H0 when it is false, a missed detection) on the other. Making it harder to reject H0 gives fewer Type I errors but more Type II errors; making it easier does the reverse. A note says you choose the balance.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-tradeoff-seesaw-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Rguroo_outputs/Foundations_of_Inference/tradeoff-seesaw.png" class="img-fluid figure-img" style="width:80.0%" alt="Seesaw with Type I error (alpha: rejecting H0 when it is true, a false alarm) on one end and Type II error (beta: failing to reject H0 when it is false, a missed detection) on the other. Making it harder to reject H0 gives fewer Type I errors but more Type II errors; making it easier does the reverse. A note says you choose the balance.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tradeoff-seesaw-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8.3: The trade-off between Type I and Type II errors.
+</figcaption>
+</figure>
+</div>
+<p>Faced with this trade-off, statisticians choose to focus first on controlling Type I errors: <em>we keep the maximum probability of a Type I error at a small prespecified level called <strong>significance level</strong>, and then try to make the probability of a Type II error as small as possible within that constraint.</em> One reason for focusing on Type I errors is that falsely claiming an effect exists — for example, saying a new drug works when it does not — can have serious consequences.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Type I and Type II error possibilities
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If we reject <span class="math inline">\(H_0\)</span>, a Type I error is possible, but a Type II error is not.</p>
+<p>If we fail to reject <span class="math inline">\(H_0\)</span>, a Type II error is possible, but a Type I error is not.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+The Significance Level
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The largest probability of a Type I error that we are willing to tolerate is called the <strong>significance level</strong> of the test, denoted by <span class="math inline">\(\alpha\)</span> (the Greek letter alpha). It is chosen <em>before</em> looking at the data. The most common choice is <span class="math inline">\(\alpha = 0.05\)</span>, meaning we accept at most a 5% chance of rejecting a true null hypothesis; values of <span class="math inline">\(\alpha = 0.10\)</span> and <span class="math inline">\(\alpha = 0.01\)</span> are also used. A smaller <span class="math inline">\(\alpha\)</span> makes the test more conservative — less willing to reject <span class="math inline">\(H_0\)</span>, and therefore less prone to a Type I error but more prone to a Type II error.</p>
+</div>
+</div>
+<p>With the significance level fixed, every test must answer the same practical question: given the data, do we reject <span class="math inline">\(H_0\)</span> or not? There are two standard ways to answer it, the <strong>p-value approach</strong> and the <strong>critical region approach</strong>, and they always lead to the same conclusion. We present the p-value approach first, because it is the most widely reported in practice and the most directly interpretable, and then the critical region approach.</p>
+</section>
+<section id="sec-foundations-hyp-error-hw" class="level3" data-number="8.4.3">
+<h3 data-number="8.4.3" class="anchored" data-anchor-id="sec-foundations-hyp-error-hw"><span class="header-section-number">8.4.3</span> Homework for Sections <a href="#sec-foundations-hypotheses" class="quarto-xref"><span>8.3</span></a> and <a href="#sec-foundations-decision" class="quarto-xref"><span>8.4</span></a></h3>
+<p>For each of the following scenarios, do the following:</p>
+<ol type="a">
+<li>Identify the population of interest and the parameter (<span class="math inline">\(p\)</span> for a proportion, <span class="math inline">\(\mu\)</span> for a mean).</li>
+<li>State the null and alternative hypotheses in words.</li>
+<li>Write the null and alternative hypotheses using mathematical notation, and identify the boundary value.</li>
+<li>State whether the test is one-sided or two-sided.</li>
+<li>Describe what happens if a Type I error occurs in the context of the problem.</li>
+<li>Describe what happens if a Type II error occurs in the context of the problem.</li>
+</ol>
+<hr>
+<ol type="1">
+<li><p><strong>YouTube Use Among Teens.</strong> A school district claims that more than 70% of its students use YouTube daily.</p></li>
+<li><p><strong>Physical Inactivity Among Adults.</strong> A national health agency hopes that fewer than 35% of adults in its country are physically inactive.</p></li>
+<li><p><strong>Social Media as a News Source.</strong> A university administration wants to know whether the proportion of its students who get most of their news from social media differs from 36%.</p></li>
+<li><p><strong>SAT Math Scores.</strong> A researcher wishes to investigate whether the mean math SAT score of incoming freshmen at a university is higher than the national mean of 508 points.</p></li>
+<li><p><strong>Nightly Sleep.</strong> A researcher wishes to investigate whether the mean nightly sleep among students at a university is less than 7 hours.</p></li>
+<li><p><strong>Commute Time.</strong> A researcher wishes to investigate whether the mean one-way commute time among workers in a metropolitan area differs from the national mean of 26.8 minutes.</p></li>
+<li><p><strong>Battery Life.</strong> A manufacturer advertises that its rechargeable batteries last 12 hours on average. A consumer group suspects the true mean is less than 12 hours and tests a random sample of batteries.</p></li>
+<li><p><strong>Defect Rate.</strong> A factory’s quality-control standard requires that no more than 2% of its parts be defective. An inspector wants to determine whether the true defect rate exceeds 2%.</p></li>
+</ol>
+</section>
+</section>
+<section id="sec-foundations-pvalue" class="level2" data-number="8.5">
+<h2 data-number="8.5" class="anchored" data-anchor-id="sec-foundations-pvalue"><span class="header-section-number">8.5</span> Making a Decision: The p-Value Approach</h2>
+<p>The p-value approach measures <em>how consistent</em> the observed data are with the null hypothesis, and rejects <span class="math inline">\(H_0\)</span> when the data are sufficiently inconsistent with it.</p>
+<p>To make the idea of “consistent” more precise, we tentatively assume that <span class="math inline">\(H_0\)</span> is true. This means assuming the boundary value of the null hypothesis: <span class="math inline">\(p = p_0\)</span> for a proportion or <span class="math inline">\(\mu = \mu_0\)</span> for a mean. Under this assumption, each of the statistics — the count <span class="math inline">\(X\)</span>, the sample proportion <span class="math inline">\(\hat{p}\)</span>, and the sample mean <span class="math inline">\(\bar{X}\)</span> — has a known sampling distribution describing how it varies from sample to sample. Using this distribution, we then ask the central question: assuming <span class="math inline">\(H_0\)</span> is true, what is the probability that the statistic (<span class="math inline">\(X\)</span>, <span class="math inline">\(\hat{p}\)</span>, or <span class="math inline">\(\bar{X}\)</span>) takes a value at least as far in favor of <span class="math inline">\(H_a\)</span> as the value we actually observed (<span class="math inline">\(x_{\text{obs}}\)</span>, <span class="math inline">\(\hat{p}_{\text{obs}}\)</span>, or <span class="math inline">\(\bar{x}_{\text{obs}}\)</span>)?</p>
+<p>Intuitively, the p-value tells us how surprising the data we observed would be if the null hypothesis were actually true. Even when <span class="math inline">\(H_0\)</span> holds exactly, we don’t expect a sample statistic to land precisely on <span class="math inline">\(p_0\)</span> or <span class="math inline">\(\mu_0\)</span> every time — sample-to-sample variation is normal. The p-value asks a sharper question: among all the outcomes that could occur by random sampling under <span class="math inline">\(H_0\)</span>, how extreme is the one we actually got? A value near 0 says our data would be a rare, surprising result if <span class="math inline">\(H_0\)</span> were true; a value near 1 says our data look like an unremarkable draw from a world where <span class="math inline">\(H_0\)</span> holds. The box below states this precisely.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+The p-Value
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The <strong>p-value</strong> is the probability, computed <em>assuming the null hypothesis is true</em>, of obtaining a value of the statistic at least as <strong>favorable to</strong> the alternative hypothesis <span class="math inline">\(H_a\)</span> as the observed value.</p>
+<p>A small p-value means the observed data are inconsistent with <span class="math inline">\(H_0\)</span>, and therefore count as evidence <em>against</em> <span class="math inline">\(H_0\)</span>. A large p-value means the data are consistent with <span class="math inline">\(H_0\)</span>, and therefore do not provide strong evidence against it.</p>
+</div>
+</div>
+<p>To compute the probability that defines the p-value, we need a sampling distribution. The specific sampling distribution depends on the statistic and is taken up in the next two chapters; here we only need to know that such a distribution exists.</p>
+<p>What counts as “at least as supportive of <span class="math inline">\(H_a\)</span>” depends on the direction of the alternative. We call the collection of such values the <strong><span class="math inline">\(H_a\)</span> support</strong>, and the p-value is the probability of the statistic landing in this region when <span class="math inline">\(H_0\)</span> is true. The crucial point is that the <span class="math inline">\(H_a\)</span> support is anchored at the <em>observed value</em> — it is defined by which outcomes are as convincing as, or more convincing than, what we actually observe. We illustrate all three cases with the SAT example, where the boundary value is <span class="math inline">\(\mu_0 = 508\)</span>.</p>
+<p><strong>Case 1: upper-tail alternative (<span class="math inline">\(H_a: \mu &gt; 508\)</span>).</strong> Here larger values of the sample mean are more supportive of <span class="math inline">\(H_a\)</span>, so the <span class="math inline">\(H_a\)</span> support consists of the observed value and everything above it. If the observed mean is <span class="math inline">\(\bar{x}_{\text{obs}} = 542\)</span>, the support is every value at or above 542, and the p-value is the probability of a sample mean at least as large as 542. As <a href="#fig-ha-support-case1" class="quarto-xref">Figure&nbsp;<span>8.4</span></a> shows, the support begins at the observed value, not at the boundary; the boundary <span class="math inline">\(508\)</span> is marked only for reference.</p>
+<div id="fig-ha-support-case1" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Number line of the sample mean with the boundary 508 and the observed mean 542 marked. A teal arrow starts at 542 and points right: the Ha support is every value at or above 542.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ha-support-case1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Rguroo_outputs/Foundations_of_Inference/ha-support-case1.svg" class="img-fluid figure-img" style="width:100.0%" alt="Number line of the sample mean with the boundary 508 and the observed mean 542 marked. A teal arrow starts at 542 and points right: the Ha support is every value at or above 542.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ha-support-case1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8.4: Case 1, <span class="math inline">\(H_a: \mu &gt; 508\)</span>. The <span class="math inline">\(H_a\)</span> support (teal) is every value at or above the observed mean <span class="math inline">\(\bar{x}_{\text{obs}} = 542\)</span>.
+</figcaption>
+</figure>
+</div>
+<p><strong>Case 2: lower-tail alternative (<span class="math inline">\(H_a: \mu &lt; 508\)</span>).</strong> Now smaller values are more supportive of <span class="math inline">\(H_a\)</span>, so the <span class="math inline">\(H_a\)</span> support consists of the observed value and everything below it. If the observed mean is <span class="math inline">\(\bar{x}_{\text{obs}} = 478\)</span>, the support is every value at or below 478, and the p-value is the probability of a sample mean at least as small as 478 (<a href="#fig-ha-support-case2" class="quarto-xref">Figure&nbsp;<span>8.5</span></a>).</p>
+<div id="fig-ha-support-case2" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Number line of the sample mean with the boundary 508 and the observed mean 478 marked. A teal arrow starts at 478 and points left: the Ha support is every value at or below 478.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ha-support-case2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Rguroo_outputs/Foundations_of_Inference/ha-support-case2.svg" class="img-fluid figure-img" style="width:100.0%" alt="Number line of the sample mean with the boundary 508 and the observed mean 478 marked. A teal arrow starts at 478 and points left: the Ha support is every value at or below 478.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ha-support-case2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8.5: Case 2, <span class="math inline">\(H_a: \mu &lt; 508\)</span>. The <span class="math inline">\(H_a\)</span> support (teal) is every value at or below the observed mean <span class="math inline">\(\bar{x}_{\text{obs}} = 478\)</span>.
+</figcaption>
+</figure>
+</div>
+<p><strong>Case 3: two-sided alternative (<span class="math inline">\(H_a: \mu \neq 508\)</span>).</strong> Describing the <span class="math inline">\(H_a\)</span> support is a bit more involved here because values on <em>both</em> sides of the boundary can support <span class="math inline">\(H_a\)</span>. The support still includes the observed value and everything beyond it, but it also includes a <em>mirror-image</em> region on the opposite side of the boundary — the values that are just as far from the boundary as the observed value, and farther. The picture depends on which side of the boundary the observed value falls on:</p>
+<ul>
+<li><em>If the observed value lies above the boundary</em> (say <span class="math inline">\(\bar{x}_{\text{obs}} = 542\)</span>, which is 34 above the boundary), the support is every value at or above 542, together with every value at or below the mirror value <span class="math inline">\(508 - 34 = 474\)</span> (<a href="#fig-ha-support-case3a" class="quarto-xref">Figure&nbsp;<span>8.6</span></a>).</li>
+<li><em>If the observed value lies below the boundary</em> (say <span class="math inline">\(\bar{x}_{\text{obs}} = 478\)</span>, which is 30 below the boundary), the support is every value at or below 478, together with every value at or above the mirror value <span class="math inline">\(508 + 30 = 538\)</span> (<a href="#fig-ha-support-case3b" class="quarto-xref">Figure&nbsp;<span>8.7</span></a>).</li>
+</ul>
+<p>Either way, the p-value collects probability from both tails: the tail containing the observed value, plus the symmetric mirror tail on the opposite side.</p>
+<div id="fig-ha-support-case3a" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Number line with the boundary 508 in the middle, the observed mean 542 to the right, and its mirror value 474 to the left. Teal arrows point outward from 474 and from 542: the Ha support is both outer regions.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ha-support-case3a-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Rguroo_outputs/Foundations_of_Inference/ha-support-case3a.svg" class="img-fluid figure-img" style="width:100.0%" alt="Number line with the boundary 508 in the middle, the observed mean 542 to the right, and its mirror value 474 to the left. Teal arrows point outward from 474 and from 542: the Ha support is both outer regions.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ha-support-case3a-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8.6: Case 3a, <span class="math inline">\(H_a: \mu \neq 508\)</span> with the observed mean above the boundary. The <span class="math inline">\(H_a\)</span> support (teal) is every value at or above <span class="math inline">\(\bar{x}_{\text{obs}} = 542\)</span>, together with every value at or below its mirror value <span class="math inline">\(474\)</span>.
+</figcaption>
+</figure>
+</div>
+<div id="fig-ha-support-case3b" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Number line with the boundary 508 in the middle, the observed mean 478 to the left, and its mirror value 538 to the right. Teal arrows point outward from 478 and from 538: the Ha support is both outer regions.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ha-support-case3b-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Rguroo_outputs/Foundations_of_Inference/ha-support-case3b.svg" class="img-fluid figure-img" style="width:100.0%" alt="Number line with the boundary 508 in the middle, the observed mean 478 to the left, and its mirror value 538 to the right. Teal arrows point outward from 478 and from 538: the Ha support is both outer regions.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ha-support-case3b-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8.7: Case 3b, <span class="math inline">\(H_a: \mu \neq 508\)</span> with the observed mean below the boundary. The <span class="math inline">\(H_a\)</span> support (teal) is every value at or below <span class="math inline">\(\bar{x}_{\text{obs}} = 478\)</span>, together with every value at or above its mirror value <span class="math inline">\(538\)</span>.
+</figcaption>
+</figure>
+</div>
+<p>To see all three cases in the running examples: the YouTube test (<span class="math inline">\(H_a: p &gt; 0.70\)</span>) and the SAT test (<span class="math inline">\(H_a: \mu &gt; 508\)</span>) are both Case 1, so their p-values come from the upper tail. The physical inactivity test (<span class="math inline">\(H_a: p &lt; 0.35\)</span>) and the sleep test (<span class="math inline">\(H_a: \mu &lt; 7\)</span>) are Case 2, drawing their p-values from the lower tail. The social media test (<span class="math inline">\(H_a: p \neq 0.36\)</span>) and the commute-time test (<span class="math inline">\(H_a: \mu \neq 26.8\)</span>) are two-sided Case 3, collecting probability from both tails at once.</p>
+<p>Once the p-value is in hand, the decision rule is the same in every case and compares the p-value to the significance level <span class="math inline">\(\alpha\)</span>, chosen in advance.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Decision Rule Using the p-Value
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><span class="math display">\[
+\text{If } \text{p-value} \leq \alpha, \text{ reject } H_0.
+\qquad
+\text{If } \text{p-value} &gt; \alpha, \text{ fail to reject } H_0.
+\]</span></p>
+</div>
+</div>
+<p>The logic is direct. If the observed result, and results even more extreme, would be unlikely to occur under <span class="math inline">\(H_0\)</span> — unlikely enough that their combined probability falls at or below <span class="math inline">\(\alpha\)</span> — we treat that as sufficient evidence to reject <span class="math inline">\(H_0\)</span>. If instead the result is the sort of thing that happens fairly often under <span class="math inline">\(H_0\)</span>, we have no strong reason to reject the null. <a href="#fig-pvalue-decision" class="quarto-xref">Figure&nbsp;<span>8.8</span></a> summarizes this rule.</p>
+<div id="fig-pvalue-decision" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Flowchart: compute the p-value under H0, then ask whether it is less than or equal to alpha. If yes, reject H0 (evidence for Ha). If no, fail to reject H0 (no evidence for Ha).">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-pvalue-decision-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Rguroo_outputs/Foundations_of_Inference/pvalue-decision-rule.svg" class="img-fluid figure-img" style="width:90.0%" alt="Flowchart: compute the p-value under H0, then ask whether it is less than or equal to alpha. If yes, reject H0 (evidence for Ha). If no, fail to reject H0 (no evidence for Ha).">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pvalue-decision-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8.8: The p-value decision rule.
+</figcaption>
+</figure>
+</div>
+<p>A useful feature of the p-value is that it conveys not just a yes-or-no decision but the <em>strength</em> of the evidence. A p-value far below the significance level <span class="math inline">\(\alpha\)</span> indicates very strong evidence against <span class="math inline">\(H_0\)</span>; a p-value just barely below <span class="math inline">\(\alpha\)</span> indicates evidence that clears the bar only narrowly.</p>
+<p>The following examples illustrate how a p-value is read once it has been computed — by software such as Rguroo in the later chapters — without our performing the computation here.</p>
+<div id="exm-foundations-pvalue-prop" class="theorem example">
+<p><span class="theorem-title"><strong>Example 8.11 (Reading a p-Value: YouTube Use (Proportion))</strong></span> For the YouTube test with <span class="math inline">\(H_0: p \leq 0.70\)</span> versus <span class="math inline">\(H_a: p &gt; 0.70\)</span>, suppose the analysis returns a p-value of <span class="math inline">\(0.107\)</span>. Using <span class="math inline">\(\alpha = 0.05\)</span>, state the decision and interpret it.</p>
+</div>
+<div class="solution-callout callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+🔎 Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-21" class="callout-21-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The p-value of <span class="math inline">\(0.107\)</span> means that <em>if the true proportion were exactly 0.70</em>, there would be about an 10.7% chance of observing a sample result at least as supportive of <span class="math inline">\(H_a\)</span> as the one we obtained. Because <span class="math inline">\(0.107 &gt; 0.05\)</span>, we <strong>fail to reject <span class="math inline">\(H_0\)</span></strong>. The observed result is not unusual enough under <span class="math inline">\(H_0\)</span> to provide strong evidence that more than 70% of students use YouTube daily.</p>
+</div>
+</div>
+</div>
+<div id="exm-foundations-pvalue-mean" class="theorem example">
+<p><span class="theorem-title"><strong>Example 8.12 (Reading a p-Value: SAT Scores (Mean))</strong></span> For the SAT test with <span class="math inline">\(H_0: \mu \leq 508\)</span> versus <span class="math inline">\(H_a: \mu &gt; 508\)</span>, suppose the analysis returns a p-value of <span class="math inline">\(0.029\)</span>. Using <span class="math inline">\(\alpha = 0.05\)</span>, state the decision and interpret it.</p>
+</div>
+<div class="solution-callout callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-22-contents" aria-controls="callout-22" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+🔎 Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-22" class="callout-22-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The p-value of <span class="math inline">\(0.029\)</span> means that <em>if the true mean were exactly 508</em>, there would be about a 3% chance of observing a sample mean at least as large as the one we obtained. Because <span class="math inline">\(0.029 \leq 0.05\)</span>, we <strong>reject <span class="math inline">\(H_0\)</span></strong> in favor of <span class="math inline">\(H_a: \mu &gt; 508\)</span>. A sample mean this high would be unusual if the true mean were only 508, providing evidence that the mean SAT score of incoming freshmen exceeds the national figure.</p>
+</div>
+</div>
+</div>
+<p>Once again the two examples differ only in their surface details. In both, the p-value is a probability computed under <span class="math inline">\(H_0\)</span>, and in both the decision comes from comparing that probability to the same <span class="math inline">\(\alpha\)</span>.</p>
+</section>
+<section id="sec-foundations-critical-region" class="level2" data-number="8.6">
+<h2 data-number="8.6" class="anchored" data-anchor-id="sec-foundations-critical-region"><span class="header-section-number">8.6</span> Making a Decision: The Critical Region Approach</h2>
+<p>The critical region approach decides <em>in advance</em> which values of the statistic are extreme enough to warrant rejecting <span class="math inline">\(H_0\)</span>, and then simply checks whether the observed value is among them. It needs no probability computed from the observed value; the threshold is fixed before the data are examined.</p>
+<p>As with the p-value, we begin by tentatively assuming that <span class="math inline">\(H_0\)</span> is true, using the boundary value of the null hypothesis (<span class="math inline">\(p = p_0\)</span> for a proportion, <span class="math inline">\(\mu = \mu_0\)</span> for a mean). Under this assumption each statistic — the count <span class="math inline">\(X\)</span>, the sample proportion <span class="math inline">\(\hat{p}\)</span>, or the sample mean <span class="math inline">\(\bar{X}\)</span> — has a sampling distribution describing how it varies from sample to sample. We use that distribution to mark off the values that would be unusual under <span class="math inline">\(H_0\)</span>.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+The Critical Region
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The <strong>critical region</strong> (or <strong>rejection region</strong>) is the set of values of the statistic for which we reject <span class="math inline">\(H_0\)</span>. The value or values that separate “reject” from “fail to reject” are called <strong>critical values</strong>. The critical values are chosen so that, <em>when <span class="math inline">\(H_0\)</span> is true</em>, the probability that the statistic falls in the critical region equals the significance level <span class="math inline">\(\alpha\)</span>.</p>
+<p>Because the critical region is built to have probability <span class="math inline">\(\alpha\)</span> under <span class="math inline">\(H_0\)</span>, rejecting <span class="math inline">\(H_0\)</span> whenever the statistic lands in it guarantees that the probability of a Type I error is exactly <span class="math inline">\(\alpha\)</span>. This is what controls the error rate.</p>
+</div>
+</div>
+<p>The shape of the critical region matches the direction of the alternative hypothesis: we reject <span class="math inline">\(H_0\)</span> when the statistic falls in the direction that <span class="math inline">\(H_a\)</span> predicts. We illustrate all three cases with the SAT example, where the boundary value is <span class="math inline">\(\mu_0 = 508\)</span>. The critical values shown are hypothetical, chosen only to illustrate; their actual computation is taken up in the later chapters.</p>
+<p><strong>Case 1: upper-tail alternative (<span class="math inline">\(H_a: \mu &gt; 508\)</span>).</strong> Large values of the sample mean support <span class="math inline">\(H_a\)</span>, so the critical region sits in the <strong>upper tail</strong> — reject <span class="math inline">\(H_0\)</span> when the sample mean is at or above an upper critical value. In <a href="#fig-critical-case1" class="quarto-xref">Figure&nbsp;<span>8.9</span></a> the critical value is <span class="math inline">\(535\)</span>, so the rejection region is every value at or above <span class="math inline">\(535\)</span>. The left panel shows an observed mean of <span class="math inline">\(542\)</span>, which falls inside the rejection region, so we reject <span class="math inline">\(H_0\)</span>; the right panel shows an observed mean of <span class="math inline">\(521\)</span>, which falls outside, so we fail to reject <span class="math inline">\(H_0\)</span>.</p>
+<div id="fig-critical-case1" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two number lines with mu0 = 508 and a critical value of 535; the rejection region is every value at or above 535. Left: the observed mean 542 is inside the region, so reject H0. Right: the observed mean 521 is outside it, so fail to reject H0.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-critical-case1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Rguroo_outputs/Foundations_of_Inference/critical-case1.svg" class="img-fluid figure-img" style="width:100.0%" alt="Two number lines with mu0 = 508 and a critical value of 535; the rejection region is every value at or above 535. Left: the observed mean 542 is inside the region, so reject H0. Right: the observed mean 521 is outside it, so fail to reject H0.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-critical-case1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8.9: Case 1, <span class="math inline">\(H_a: \mu &gt; 508\)</span>, with a critical value of <span class="math inline">\(535\)</span>. The rejection region (coral) is every value at or above <span class="math inline">\(535\)</span>. <em>Left:</em> observed mean <span class="math inline">\(542\)</span> is inside the region — reject <span class="math inline">\(H_0\)</span>. <em>Right:</em> observed mean <span class="math inline">\(521\)</span> is outside — fail to reject <span class="math inline">\(H_0\)</span>.
+</figcaption>
+</figure>
+</div>
+<p><strong>Case 2: lower-tail alternative (<span class="math inline">\(H_a: \mu &lt; 508\)</span>).</strong> Small values support <span class="math inline">\(H_a\)</span>, so the critical region sits in the <strong>lower tail</strong> — reject <span class="math inline">\(H_0\)</span> when the sample mean is at or below a lower critical value. In <a href="#fig-critical-case2" class="quarto-xref">Figure&nbsp;<span>8.10</span></a> the critical value is <span class="math inline">\(481\)</span>, so the rejection region is every value at or below <span class="math inline">\(481\)</span>. The left panel shows an observed mean of <span class="math inline">\(474\)</span> (inside — reject <span class="math inline">\(H_0\)</span>); the right panel shows an observed mean of <span class="math inline">\(495\)</span> (outside — fail to reject <span class="math inline">\(H_0\)</span>).</p>
+<div id="fig-critical-case2" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two number lines with mu0 = 508 and a critical value of 481; the rejection region is every value at or below 481. Left: the observed mean 474 is inside the region, so reject H0. Right: the observed mean 495 is outside it, so fail to reject H0.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-critical-case2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Rguroo_outputs/Foundations_of_Inference/critical-case2.svg" class="img-fluid figure-img" style="width:100.0%" alt="Two number lines with mu0 = 508 and a critical value of 481; the rejection region is every value at or below 481. Left: the observed mean 474 is inside the region, so reject H0. Right: the observed mean 495 is outside it, so fail to reject H0.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-critical-case2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8.10: Case 2, <span class="math inline">\(H_a: \mu &lt; 508\)</span>, with a critical value of <span class="math inline">\(481\)</span>. The rejection region (coral) is every value at or below <span class="math inline">\(481\)</span>. <em>Left:</em> observed mean <span class="math inline">\(474\)</span> is inside the region — reject <span class="math inline">\(H_0\)</span>. <em>Right:</em> observed mean <span class="math inline">\(495\)</span> is outside — fail to reject <span class="math inline">\(H_0\)</span>.
+</figcaption>
+</figure>
+</div>
+<p><strong>Case 3: two-sided alternative (<span class="math inline">\(H_a: \mu \neq 508\)</span>).</strong> Extreme values in <em>either</em> direction support <span class="math inline">\(H_a\)</span>, so the critical region occupies <strong>both tails</strong> — reject <span class="math inline">\(H_0\)</span> when the sample mean is at or below a lower critical value or at or above an upper critical value. Because rejection can happen on either side, the significance level is split evenly between the two tails, with probability <span class="math inline">\(\alpha/2\)</span> assigned to each. In <a href="#fig-critical-case3" class="quarto-xref">Figure&nbsp;<span>8.11</span></a> the critical values are <span class="math inline">\(481\)</span> and <span class="math inline">\(535\)</span>, so the rejection region is every value at or below <span class="math inline">\(481\)</span> together with every value at or above <span class="math inline">\(535\)</span>. The left panel shows an observed mean of <span class="math inline">\(542\)</span>, which falls in the upper tail (inside — reject <span class="math inline">\(H_0\)</span>); the right panel shows an observed mean of <span class="math inline">\(515\)</span>, which falls in the middle (outside — fail to reject <span class="math inline">\(H_0\)</span>).</p>
+<div id="fig-critical-case3" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two number lines with mu0 = 508 and critical values 481 and 535; the rejection region is both tails. Left: the observed mean 542 is beyond 535, so reject H0. Right: the observed mean 515 is between the critical values, so fail to reject H0.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-critical-case3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Rguroo_outputs/Foundations_of_Inference/critical-case3.svg" class="img-fluid figure-img" style="width:100.0%" alt="Two number lines with mu0 = 508 and critical values 481 and 535; the rejection region is both tails. Left: the observed mean 542 is beyond 535, so reject H0. Right: the observed mean 515 is between the critical values, so fail to reject H0.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-critical-case3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8.11: Case 3, <span class="math inline">\(H_a: \mu \neq 508\)</span>, with critical values <span class="math inline">\(481\)</span> and <span class="math inline">\(535\)</span>. The rejection region (coral) is both tails: at or below <span class="math inline">\(481\)</span> or at or above <span class="math inline">\(535\)</span>. <em>Left:</em> observed mean <span class="math inline">\(542\)</span> is in the upper tail — reject <span class="math inline">\(H_0\)</span>. <em>Right:</em> observed mean <span class="math inline">\(515\)</span> is in the middle — fail to reject <span class="math inline">\(H_0\)</span>.
+</figcaption>
+</figure>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Decision Rule Using the Critical Region
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Construct the critical region so that, under <span class="math inline">\(H_0\)</span>, the probability the statistic falls in it equals <span class="math inline">\(\alpha\)</span>. Then:</p>
+<ul>
+<li>If the observed statistic <strong>falls in the critical region</strong>, reject <span class="math inline">\(H_0\)</span>.</li>
+<li>If the observed statistic <strong>falls outside the critical region</strong>, fail to reject <span class="math inline">\(H_0\)</span>.</li>
+</ul>
+</div>
+</div>
+<p>Locating the critical values requires a sampling distribution, just as the p-value does, and the actual computation — carried out with Rguroo in the later chapters — depends on the statistic. The conceptual point that matters here is independent of those details: the critical region is a fixed target set up before the data are examined, and the decision is simply a matter of seeing whether the observed value lands inside it.</p>
+<p>The two worked examples below show how a critical-region decision is read once the critical value has been found, without our performing the computation here.</p>
+<div id="exm-foundations-critical-prop" class="theorem example">
+<p><span class="theorem-title"><strong>Example 8.13 (Using the Critical Region: YouTube Use (Proportion))</strong></span> For the YouTube test with <span class="math inline">\(H_0: p \leq 0.70\)</span> versus <span class="math inline">\(H_a: p &gt; 0.70\)</span>, suppose that for a sample of <span class="math inline">\(n = 20\)</span> students and <span class="math inline">\(\alpha = 0.05\)</span> the critical region is found to be <span class="math inline">\(X \geq 18\)</span>, where <span class="math inline">\(X\)</span> is the count of daily users. The observed count is <span class="math inline">\(x_{\text{obs}} = 17\)</span>. State the decision.</p>
+</div>
+<div class="solution-callout callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-25-contents" aria-controls="callout-25" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+🔎 Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-25" class="callout-25-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The critical region is <span class="math inline">\(X \geq 18\)</span>. The observed count <span class="math inline">\(x_{\text{obs}} = 17\)</span> does not reach <span class="math inline">\(18\)</span>, so it falls <em>outside</em> the critical region. We therefore <strong>fail to reject <span class="math inline">\(H_0\)</span></strong>: the data do not provide strong enough evidence that more than 70% of students use YouTube daily.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Rguroo_outputs/Foundations_of_Inference/cr_image_YouTube.png" class="img-fluid figure-img" style="width:80.0%" alt="Critical-region diagram for a right-tailed hypothesis test of a population proportion. A number line for the count statistic X runs from 0 to 20. The rejection region, labeled X greater than or equal to 18, begins at the critical value 18 and extends to the right. The observed count x sub obs=17 is shown as a gold diamond to the left of the critical value, outside the rejection region. Because the observed value does not fall in the rejection region, the decision is to fail to reject H00."></p>
+<figcaption>YouTube use example: observed count outside the critical region; fail to reject <span class="math inline">\(H_0.\)</span></figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div id="exm-foundations-critical-mean" class="theorem example">
+<p><span class="theorem-title"><strong>Example 8.14 (Using the Critical Region: SAT Scores (Mean))</strong></span> For the SAT test with <span class="math inline">\(H_0: \mu \leq 508\)</span> versus <span class="math inline">\(H_a: \mu &gt; 508\)</span>, suppose that for <span class="math inline">\(\alpha = 0.05\)</span> the critical region is found to be <span class="math inline">\(\bar{X} \geq 535\)</span>. The observed sample mean is <span class="math inline">\(\bar{x}_{\text{obs}} = 542\)</span>. State the decision.</p>
+</div>
+<div class="solution-callout callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-26-contents" aria-controls="callout-26" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+🔎 Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-26" class="callout-26-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The critical region is <span class="math inline">\(\bar{X} \geq 535\)</span>. The observed mean <span class="math inline">\(\bar{x}_{\text{obs}} = 542\)</span> exceeds <span class="math inline">\(535\)</span>, so it falls <em>inside</em> the critical region. We therefore <strong>reject <span class="math inline">\(H_0\)</span></strong> in favor of <span class="math inline">\(H_a: \mu &gt; 508\)</span>: the data provide evidence that the mean SAT score of incoming freshmen exceeds the national figure.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Rguroo_outputs/Foundations_of_Inference/cr_image_SAT.png" class="img-fluid figure-img" style="width:80.0%" alt="Critical-region diagram for a right-tailed hypothesis test of a population mean. A number line for the sample mean bar{X} shows the critical value at 535. The rejection region, labeled bar{X} greater tan or equal to 535, begins at 535 and extends to the right. The observed sample mean bar{x}obs}=542 is shown to the right of the critical value, inside the rejection region. Because the observed value falls in the rejection region, the decision is to reject H0."></p>
+<figcaption>SAT scores example: observed mean inside the rejection region; reject <span class="math inline">\(H_0.\)</span></figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>As with the p-value examples, the two differ only in their surface details. In both, the critical region is fixed in advance to have probability <span class="math inline">\(\alpha\)</span> under <span class="math inline">\(H_0\)</span>, and in both the decision comes from checking whether the observed value lands inside it.</p>
+<section id="sec-foundations-equivalence" class="level3" data-number="8.6.1">
+<h3 data-number="8.6.1" class="anchored" data-anchor-id="sec-foundations-equivalence"><span class="header-section-number">8.6.1</span> The Two Approaches Always Agree</h3>
+<p>The p-value approach and the critical region approach are two descriptions of one and the same test. They are guaranteed to reach the identical decision, because each is built from the same significance level <span class="math inline">\(\alpha\)</span> and the same sampling distribution under <span class="math inline">\(H_0\)</span>.</p>
+<p>The connection is easiest to see by picturing the boundary of the critical region. The observed statistic falls inside the critical region precisely when it is at least as extreme as the critical value — and that is exactly the situation in which the probability of a result this extreme or more so, the p-value, is at or below <span class="math inline">\(\alpha\)</span>. The two statements</p>
+<p><span class="math display">\[
+\text{the observed value lies in the critical region}
+\qquad \Longleftrightarrow \qquad
+\text{p-value} \leq \alpha
+\]</span></p>
+<p>are therefore equivalent, and the corresponding decisions always match.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Two Routes, One Decision
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The critical region approach answers the question “for which values of the statistic would we reject <span class="math inline">\(H_0\)</span>?” and checks whether the observed value is among them. The p-value approach answers the question “given the value we observed, how strong is the evidence against <span class="math inline">\(H_0\)</span>?” and compares that strength to <span class="math inline">\(\alpha\)</span>. Both control the Type I error probability at <span class="math inline">\(\alpha\)</span>, and both always lead to the same conclusion. The p-value approach has the added advantage of quantifying <em>how</em> strong the evidence is, not merely whether it crosses the threshold.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-foundations-confidence-intervals" class="level2" data-number="8.7">
+<h2 data-number="8.7" class="anchored" data-anchor-id="sec-foundations-confidence-intervals"><span class="header-section-number">8.7</span> From Hypothesis Tests to Confidence Intervals</h2>
+<p>A hypothesis test answers a yes-or-no question about a <em>single</em> candidate value of the parameter: is that value (call it the boundary value, <span class="math inline">\(p_0\)</span> or <span class="math inline">\(\mu_0\)</span>) consistent with the data, or not? Often, though, we want something more informative — not a verdict on one value, but a whole range of values that the data find plausible. This is the role of a <strong>confidence interval</strong>. The two tools answer different questions, but as we will see, they are built from exactly the same sampling distributions.</p>
+<p>Before explaining how confidence intervals are constructed, let’s first see what one looks like and how to interpret it. Suppose we survey <span class="math inline">\(n = 400\)</span> registered voters and find that <span class="math inline">\(\hat{p}_{\text{obs}} = 0.55\)</span> support a proposed policy. Rather than testing a single hypothesized value of <span class="math inline">\(p\)</span>, we might instead ask: what range of values of <span class="math inline">\(p\)</span> are plausible given our data? A method we will construct later in this section might give us the interval <span class="math inline">\((0.50, 0.60)\)</span>, along with a <strong>confidence level</strong> of 95%. We would report this as: “we are 95% confident that the true proportion of voters who support the policy is between 0.50 and 0.60.”</p>
+<p>The same reasoning applies to a population mean. Instead of estimating a population proportion, suppose a sample of <span class="math inline">\(n = 50\)</span> employees has an average commute time of <span class="math inline">\(\bar{x}_{\text{obs}} = 27.3\)</span> minutes. A 95% confidence interval for the true mean commute time <span class="math inline">\(\mu\)</span> might be <span class="math inline">\((25.1, 29.5)\)</span> minutes — we are 95% confident that the true average commute time falls in this range.</p>
+<p>Both examples report a 95% confidence interval. But what does “95% confident” actually mean here? The answer is subtler than it first appears, and we will make it precise shortly. For now, notice something familiar in both examples: each interval consists of the observed statistic (<span class="math inline">\(\hat{p}_{\text{obs}} = 0.55\)</span>, <span class="math inline">\(\bar{x}_{\text{obs}} = 27.3\)</span>) and extends some distance in each direction — a structure that will turn out to be closely connected to the hypothesis tests.</p>
+<p>At first glance, confidence intervals and hypothesis tests may seem like different inferential tools. In reality, they are two sides of the same idea. The key realization is that we already possess everything needed to build such a range. A two-sided hypothesis test is, in effect, a <em>consistency check</em> for a proposed value: test the parameter against that single value, and if we fail to reject, the value is consistent with our data; if we reject, it is not. Nothing stops us from running that check not for one candidate value but for <em>every</em> candidate value. Collect all the values that survive — all the values we would fail to reject — and the resulting set is a confidence interval. This connection can be summarized in a simple rule, called <strong>inverting a test</strong>.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Confidence Interval by Inverting a Test
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A <span class="math inline">\((1-\alpha)\times 100\%\)</span> confidence interval for a parameter (a proportion <span class="math inline">\(p\)</span> or a mean <span class="math inline">\(\mu\)</span>) consists of <strong>all candidate values that would <em>not</em> be rejected</strong> by a two-sided test of that value at significance level <span class="math inline">\(\alpha\)</span>.</p>
+<p>The confidence level and the significance level are complementary: <span class="math inline">\(\alpha = 0.05\)</span> corresponds to a 95% confidence interval, <span class="math inline">\(\alpha = 0.10\)</span> to a 90% interval, and so on.</p>
+</div>
+</div>
+<p>To picture the inversion, imagine sweeping a candidate value along the number line and testing each one, as in <a href="#fig-ci-inversion" class="quarto-xref">Figure&nbsp;<span>8.12</span></a>. Consider the SAT example, where a sample of math SAT scores has an observed mean of <span class="math inline">\(\bar{x}_{\text{obs}} = 542\)</span>. Each dot marks a candidate value for the population mean <span class="math inline">\(\mu\)</span>. A two-sided test rejects candidate values far from 542 (orange) and fails to reject those close to it(green). The stretch of non-rejected values between the two switching points — marked by the bracket — is the confidence interval: the band of mean values the data deem plausible. (No computation is shown here; the figure simply records, for a grid of candidate values, which ones a test would reject.)</p>
+<div id="fig-ci-inversion" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Number line illustrating hypothesis testing for candidate values of the population mean, μ, from 500 to 590 in increments of 10. The observed sample mean is 542, marked by a gold diamond. Green dots at 510, 520, 530, 550, 560, and 570 represent values for which the null hypothesis is not rejected. Orange dots at 500, 580, and 590 represent rejected values. A green bracket extending from 510 to 570 identifies the approximate confidence interval. The horizontal number line is black, and a legend explains the colored markers.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ci-inversion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Rguroo_outputs/Foundations_of_Inference/ci-by-inversion-mean.svg" class="img-fluid figure-img" style="width:100.0%" alt="Number line illustrating hypothesis testing for candidate values of the population mean, μ, from 500 to 590 in increments of 10. The observed sample mean is 542, marked by a gold diamond. Green dots at 510, 520, 530, 550, 560, and 570 represent values for which the null hypothesis is not rejected. Orange dots at 500, 580, and 590 represent rejected values. A green bracket extending from 510 to 570 identifies the approximate confidence interval. The horizontal number line is black, and a legend explains the colored markers.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ci-inversion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8.12: A confidence interval as an inverted test, illustrated for the mean math SAT score.
+</figcaption>
+</figure>
+</div>
+<p>This construction also explains what the confidence level <em>means</em> — and the idea is easy to misstate, so it’s worth stating carefully.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Interpreting the Confidence Level
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Imagine repeating the whole study many times: each time we draw a fresh random sample and build an interval by this method. Because of sampling variability, the intervals shift from sample to sample, and some capture the true parameter while others miss it. The <strong>confidence level</strong> is the long-run percentage of intervals that capture the true value. A 95% confidence interval comes from a method that succeeds in 95% of such repetitions.</p>
+<p>In practice we collect a single sample and build a single interval. That one interval either contains the true parameter or it does not — we cannot know which. What we <em>can</em> say is that it was produced by a method with a known, high success rate over the long run.</p>
+</div>
+</div>
+<p>Two consequences of this relationship between tests and intervals are worth highlighting, because they will reappear in both later chapters.</p>
+<p>First, a confidence interval can stand in for a two-sided test. To test whether a particular value (say <span class="math inline">\(p_0\)</span> or <span class="math inline">\(\mu_0\)</span>) is consistent with the data at level <span class="math inline">\(\alpha\)</span>, simply check whether that value lies inside the <span class="math inline">\((1-\alpha)\times 100\%\)</span> confidence interval. If the value falls <em>outside</em> the interval, it would have been rejected, so we reject <span class="math inline">\(H_0\)</span>. If it falls <em>inside</em> the interval, we fail to reject <span class="math inline">\(H_0\)</span>.</p>
+<p>Second, the interval is generally more informative than the test alone. A test tells us only whether a single value is or is not consistent with the data. The interval reports the entire collection of consistent values, and so conveys both the likely magnitude and the direction of the effect — not merely whether an effect is present.</p>
+<section id="sec-foundations-decision-hw" class="level3" data-number="8.7.1">
+<h3 data-number="8.7.1" class="anchored" data-anchor-id="sec-foundations-decision-hw"><span class="header-section-number">8.7.1</span> Homework for Sections <a href="#sec-foundations-pvalue" class="quarto-xref"><span>8.5</span></a>, <a href="#sec-foundations-critical-region" class="quarto-xref"><span>8.6</span></a>, and <a href="#sec-foundations-confidence-intervals" class="quarto-xref"><span>8.7</span></a></h3>
+<p>No computations are required for these problems; they ask you to reason with the concepts of this chapter.</p>
+<ol type="1">
+<li><p><strong>What a p-Value Measures</strong> In your own words, explain what a p-value measures. Why is a <em>small</em> p-value considered evidence <em>against</em> the null hypothesis?</p></li>
+<li><p><strong>Interpreting a Large p-Value</strong> A test of <span class="math inline">\(H_0: p = 0.50\)</span> versus <span class="math inline">\(H_a: p \neq 0.50\)</span> produces a p-value of <span class="math inline">\(0.21\)</span>. Using <span class="math inline">\(\alpha = 0.05\)</span>, state the decision and explain what it does and does not tell us about <span class="math inline">\(H_0\)</span>.</p></li>
+<li><p><strong>Two Approaches, One Decision</strong> Two researchers test the same hypotheses on the same data at the same significance level. One uses the p-value approach and the other uses the critical region approach. Explain why they must reach the same decision.</p></li>
+<li><p><strong>Where the Critical Region Lies</strong> For the SAT example (<span class="math inline">\(H_a: \mu &gt; 508\)</span>), describe in which tail the critical region lies and explain why. Do the same for the sleep example (<span class="math inline">\(H_a: \mu &lt; 7\)</span>) and the commute-time example (<span class="math inline">\(H_a: \mu \neq 26.8\)</span>).</p></li>
+<li><p><strong>Type I and Type II Errors</strong> Explain the difference between a Type I error and a Type II error in terms of the decision rule “reject <span class="math inline">\(H_0\)</span> when the p-value is at most <span class="math inline">\(\alpha\)</span>.” If you lowered <span class="math inline">\(\alpha\)</span> from <span class="math inline">\(0.05\)</span> to <span class="math inline">\(0.01\)</span>, which error becomes more likely and which becomes less likely?</p></li>
+<li><p><strong>Intervals and Tests</strong> A 95% confidence interval for a population mean <span class="math inline">\(\mu\)</span> is reported as <span class="math inline">\((508, 576)\)</span>. Without doing any computation, state whether a two-sided test of <span class="math inline">\(H_0: \mu = 508\)</span> at <span class="math inline">\(\alpha = 0.05\)</span> would reject or fail to reject. Explain your reasoning. What about <span class="math inline">\(H_0: \mu = 600\)</span>?</p></li>
+<li><p><strong>Meaning of the Confidence Level</strong> Explain the statement: “The confidence level describes the long-run behavior of the method, not the certainty of any single interval.” Why is it incorrect to say that a particular 95% confidence interval “has a 95% chance of containing <span class="math inline">\(\mu\)</span>”?</p></li>
+<li><p><strong>Building an Interval from Tests</strong> Describe, in words and without formulas, how you could build a confidence interval for a parameter if all you had was the ability to carry out a two-sided hypothesis test at level <span class="math inline">\(\alpha\)</span> for any candidate value.</p></li>
+</ol>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Looking Ahead
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This chapter has laid out the logic that every inference procedure shares: a research question expressed as null and alternative hypotheses, the two types of error and the strategy of controlling the Type I error at a significance level <span class="math inline">\(\alpha\)</span>, the two equivalent decision rules based on the p-value and the critical region, and the construction of a confidence interval by inverting a test. None of this reasoning depends on the parameter being studied.</p>
+<p>What remains is to fill in the parameter-specific machinery — the sampling distribution of the statistic under <span class="math inline">\(H_0\)</span>, the formulas for the p-value and the critical region, and the software steps to compute them. The next chapter does this for a population proportion <span class="math inline">\(p\)</span>, using the sampling distribution of the count <span class="math inline">\(X\)</span>, and the chapter after that does the same for a population mean <span class="math inline">\(\mu\)</span>, using the sampling distribution of the sample mean <span class="math inline">\(\bar{X}\)</span>. In each case the computations are new, but the framework is the one you have just learned.</p>
+</div>
+</div>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<!--
+  open-links-new-tab.html
+  Opens links to OTHER websites in a new tab, and tells screen-reader users so.
+  Links within the book (chapters, sections, figures, the skip link) open in the
+  same tab, so the browser's Back button works as readers expect.
+-->
+<style>
+  /* Small arrow after external links; hidden from screen readers, which hear
+     "(opens in a new tab)" instead. inline-block keeps it from being underlined. */
+  .new-tab-icon {
+    display: inline-block;
+    margin-left: 0.15em;
+    font-size: 0.8em;
+    text-decoration: none;
+  }
+</style>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("a[href]").forEach(function (link) {
+    var url;
+    try { url = new URL(link.getAttribute("href"), window.location.href); }
+    catch (e) { return; }
+
+    // Only web links that leave the book get a new tab.
+    if (!/^https?:$/.test(url.protocol) || url.origin === window.location.origin) return;
+
+    link.setAttribute("target", "_blank");
+    link.setAttribute("rel", "noopener noreferrer");
+
+    // Show a small arrow on screen (ignored by screen readers)...
+    if (!link.querySelector(".new-tab-icon")) {
+      var icon = document.createElement("span");
+      icon.className = "new-tab-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = "↗";   // ↗
+      link.appendChild(icon);
+    }
+
+    // ...and announce the new tab to screen readers (hidden on screen).
+    if (!link.querySelector(".new-tab-note")) {
+      var note = document.createElement("span");
+      note.className = "visually-hidden new-tab-note";
+      note.textContent = " (opens in a new tab)";
+      link.appendChild(note);
+    }
+  });
+});
+</script>
+<!--
+  accessible-callouts.html
+  Makes Quarto's collapsible callouts usable by keyboard and screen readers.
+  For every collapsible callout header it:
+    1. turns the header into a real button that Tab can reach,
+    2. opens/closes it with Enter or Space (same as a mouse click),
+    3. names the button with the callout's own title instead of "Toggle callout",
+    4. marks icon images in the title as decorative (alt="").
+  Bootstrap already keeps aria-expanded (open/closed) up to date.
+-->
+<style>
+  .callout-header[role="button"]:focus-visible {
+    outline: 3px solid #0072B2;
+    outline-offset: 2px;
+  }
+</style>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  // Icons in every callout title (collapsible or not) are decorative.
+  document.querySelectorAll(".callout-header img:not([alt]), .callout-title-container img:not([alt])").forEach(function (img) {
+    img.setAttribute("alt", "");
+  });
+
+  document.querySelectorAll('.callout-header[data-bs-toggle="collapse"]').forEach(function (header) {
+    var titleEl = header.querySelector(".callout-title-container");
+    // Callout title, without emoji (screen readers read 🔎 aloud as "magnifying glass").
+    var title = titleEl ? titleEl.textContent
+      .replace(/[\p{Extended_Pictographic}️]/gu, "")
+      .replace(/\s+/g, " ").trim() : "";
+
+    // A solution callout is named after the example right before it,
+    // e.g. "Solution to Example 4.1", so each one is distinct.
+    var callout = header.closest(".callout");
+    if (callout && callout.classList.contains("solution-callout")) {
+      var prev = callout.previousElementSibling;
+      for (var n = 0; prev && n < 5; n++, prev = prev.previousElementSibling) {
+        if (prev.classList.contains("solution-callout")) break;
+        if (prev.classList.contains("example")) {
+          var t = prev.querySelector(".theorem-title");
+          var m = t && t.textContent.match(/Example\s+[\d.]+/);
+          if (m) title = (title || "Solution") + " to " + m[0];
+          break;
+        }
+      }
+    }
+
+    header.setAttribute("role", "button");
+    header.setAttribute("tabindex", "0");
+    header.setAttribute("aria-label", title || "Show or hide content");
+
+    header.querySelectorAll("img:not([alt])").forEach(function (img) {
+      img.setAttribute("alt", "");
+    });
+
+    header.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        header.click();
+      }
+    });
+  });
+});
+</script>
+<!--
+  pronunciation.html  (included after the page body)
+  Fixes how screen readers pronounce a few words, without changing what the
+  page looks like:
+    Rguroo        -> "Arguroo"  (one word: the letter R run into "guroo")
+    p0, p₀, H0    -> "p zero", "H zero"   (VoiceOver read "p0" as "page zero")
+  Visible text keeps its spelling; a hidden spoken version is placed next to
+  it and the visible word is hidden from screen readers. Image descriptions
+  (alt) and labels (aria-label) are rewritten directly, since nobody sees them.
+-->
+<script>
+(function () {
+  // How screen readers should say "Rguroo". Spelled phonetically so it is
+  // read as one word; change this one line to adjust the pronunciation.
+  var SAY_RGUROO = "Arguroo";
+
+  var RULES = [
+    [/\bRguroo\b/g, SAY_RGUROO],
+    [/\b([pPH])(?:0|₀)(?![\w.])/g, "$1 zero"],          // p0, p₀, H0, H₀
+    [/(μ|\bmu)(?:0|₀)(?![\w.])/g, "mu zero"]        // μ0, μ₀
+  ];
+  var TEST = /Rguroo|[pPH](?:0|₀)|(?:μ|mu)(?:0|₀)/;
+
+  function spoken(text) {
+    RULES.forEach(function (r) { text = text.replace(r[0], r[1]); });
+    return text;
+  }
+
+  // 1. Attributes only screen readers use.
+  function fixAttributes(root) {
+    root.querySelectorAll("img[alt], [aria-label]").forEach(function (el) {
+      ["alt", "aria-label"].forEach(function (name) {
+        var v = el.getAttribute(name);
+        if (v && TEST.test(v)) el.setAttribute(name, spoken(v));
+      });
+    });
+  }
+
+  // 2. Links, headings and buttons (table of contents, chapter list, titles):
+  //    Safari/VoiceOver name these from their visible text, so give them a
+  //    spoken name directly.
+  function readableText(el) {
+    var copy = el.cloneNode(true);
+    copy.querySelectorAll("[aria-hidden='true']").forEach(function (h) { h.remove(); });
+    return copy.textContent.replace(/\s+/g, " ").trim();
+  }
+  function fixNames(root) {
+    root.querySelectorAll("a, h1, h2, h3, h4, h5, h6, button, [role='button'], .sidebar-title")
+      .forEach(function (el) {
+        if (el.hasAttribute("aria-label")) return;
+        var text = readableText(el);
+        if (TEST.test(text)) el.setAttribute("aria-label", spoken(text));
+      });
+  }
+
+  // 3. Other visible text: show the original, speak the corrected version.
+  var SKIP = "script, style, code, pre, mjx-container, .visually-hidden, [aria-hidden='true'], title";
+  function fixText(root) {
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        if (!TEST.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
+        var p = n.parentElement;
+        if (!p || p.closest(SKIP)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (n) {
+      var text = n.nodeValue, frag = document.createDocumentFragment(), last = 0;
+      var re = /\bRguroo\b|\b[pPH](?:0|₀)(?![\w.])|(?:μ|\bmu)(?:0|₀)(?![\w.])/g, m;
+      while ((m = re.exec(text))) {
+        frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        var seen = document.createElement("span");
+        seen.setAttribute("aria-hidden", "true");
+        seen.textContent = m[0];
+        var heard = document.createElement("span");
+        heard.className = "visually-hidden";
+        heard.textContent = spoken(m[0]);
+        frag.appendChild(seen);
+        frag.appendChild(heard);
+        last = m.index + m[0].length;
+      }
+      frag.appendChild(document.createTextNode(text.slice(last)));
+      n.parentNode.replaceChild(frag, n);
+    });
+  }
+
+  // 4. Reading flow. Safari gives VoiceOver every differently styled piece of
+  //    a sentence (type-in text, field and dropdown names, variables, buttons,
+  //    formulas) as a separate item, so VO+arrow stops at each one. Mark such
+  //    sentences as one piece of text (role="text", used only by Safari and
+  //    VoiceOver). Links and buttons are kept outside these pieces so they
+  //    stay separately reachable; items with nested blocks are left alone.
+  var STYLED = "span[class], mjx-container";
+  var BLOCKS = "ul, ol, p, div, table, figure, pre";
+  var INTERACTIVE = "a, button, input, select, textarea, [tabindex]:not([tabindex='-1']), [role='button']";
+  function isInteractive(node) {
+    return node.nodeType === 1 && (node.matches(INTERACTIVE) || node.querySelector(INTERACTIVE));
+  }
+  // Wrap a run of sibling nodes in one role="text" span, if it has styled words.
+  function wrapRun(parent, nodes) {
+    var styled = nodes.some(function (n) {
+      return n.nodeType === 1 && (n.matches(STYLED) || n.querySelector(STYLED));
+    });
+    if (!styled || nodes.length < 2) return;
+    var wrap = document.createElement("span");
+    wrap.setAttribute("role", "text");
+    parent.insertBefore(wrap, nodes[0]);
+    nodes.forEach(function (n) { wrap.appendChild(n); });
+  }
+  function fixReadingFlow(root) {
+    root.querySelectorAll("main p, main li").forEach(function (el) {
+      if (el.querySelector("[role='text']") || el.querySelector(BLOCKS)) return;
+      if (!el.querySelector(STYLED)) return;
+      // Split at links/buttons: the text between them is read as one piece,
+      // and the links themselves stay separately reachable.
+      var run = [];
+      Array.prototype.slice.call(el.childNodes).forEach(function (n) {
+        if (isInteractive(n)) { wrapRun(el, run); run = []; }
+        else run.push(n);
+      });
+      wrapRun(el, run);
+    });
+  }
+
+  // Run after the other page scripts have set their labels.
+  window.addEventListener("load", function () {
+    fixAttributes(document);
+    fixNames(document);
+    fixText(document.body);
+    fixReadingFlow(document);
+  });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    // For code content inside modals, clipBoardJS needs to be initialized with a container option
+    // TODO: Check when it could be a function (https://github.com/zenorocha/clipboard.js/issues/860)
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      // TODO in 1.5, we should make sure this works without a callout special case
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./Sampling Distributions.html" class="pagination-link" aria-label="Sampling Distributions and the Central Limit Theorem">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Sampling Distributions and the Central Limit Theorem</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./proportion inference.html" class="pagination-link" aria-label="Inference for Population Proportions">
+        <span class="nav-page-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Inference for Population Proportions</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

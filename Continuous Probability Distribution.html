@@ -1,0 +1,2750 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.5.57">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>6&nbsp; Continuous Probability Distribution – Introductory Statistics: A Conceptual Approach Using Rguroo</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./Sampling Distributions.html" rel="next">
+<link href="./Discrete Probability Distribution.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<!--
+  math-speech.html  (included in the page <head>, before MathJax loads)
+  Makes formulas readable by VoiceOver and other screen readers.
+  MathJax normally exposes each formula as hidden MathML, which Safari +
+  VoiceOver often skip. Here MathJax's speech engine (SRE) writes a spoken
+  version of each formula in ClearSpeak style, e.g. "x over 2 is less than or
+  equal to x bar"; "|" is read as "given" and A^c as "A complement".
+  The spoken words are placed in the sentence as hidden text and the drawn
+  formula is hidden from screen readers, so VoiceOver reads the formula as
+  part of the sentence (not as a separate "image"). Punctuation inside a
+  formula becomes a pause rather than the words "comma"/"period".
+  Formulas are also removed from the Tab order (MathJax made every formula a
+  Tab stop, about 450 per chapter); right-click still opens MathJax's menu.
+-->
+<script>
+window.MathJax = {
+  loader: { load: ["a11y/semantic-enrich"] },   // brings in the speech engine
+  options: { enableEnrichment: false },         // keep MathJax's own output unchanged
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(labelMath);
+    }
+  }
+};
+
+function labelMath() {
+  var containers = document.querySelectorAll("mjx-container");
+  containers.forEach(function (c) { c.removeAttribute("tabindex"); });
+
+  var sre = MathJax._ && MathJax._.a11y && MathJax._.a11y.sre && MathJax._.a11y.sre.Sre;
+  if (!sre) return;
+  // ClearSpeak, reading "|" as "given" (P(A | B) = "P of A given B").
+  return sre.setupEngine({ domain: "clearspeak", style: "VerticalLine_Given", locale: "en" })
+    .then(function () { return sre.sreReady(); })
+    .then(function () {
+      containers.forEach(function (c) {
+        if (c.hasAttribute("data-spoken")) return;
+        var math = c.querySelector("mjx-assistive-mml math");
+        if (!math) return;
+        var spoken;
+        try { spoken = sre.toSpeech(math.outerHTML); } catch (e) { return; }
+        if (!spoken) {
+          var raw = math.textContent.trim();
+          if (raw === "$") spoken = "dollar";            // prices written as \$1
+          else if (raw === "") {                          // spacing such as \quad
+            c.setAttribute("aria-hidden", "true");
+            return;
+          } else return;
+        }
+        spoken = spoken
+          .replace(/ sub 0\b/g, " zero")                    // p_0 -> "p zero", H_0 -> "H zero"
+          .replace(/ tilde /g, " is distributed as ")      // X ~ N(mu, sigma)
+          .replace(/ to the c-th power/g, " complement")   // A^c is the complement of A
+          .replace(/the c-th power of (\S+)/g, "$1 complement")   // same, short form
+          .replace(/percent sign/g, "percent")
+          .replace(/\b([pP]) minus values?\b/g, function (m, p) {     // \text{p-value}
+            return /values$/.test(m) ? p + "-values" : p + "-value"; })
+          // Punctuation inside a formula: pause instead of saying "comma"/"period".
+          .replace(/ comma\b/g, ",")
+          .replace(/ period\b/g, ".")
+          .replace(/ colon\b/g, ":")
+          .replace(/ semicolon\b/g, ";");
+        // Put the spoken words in the sentence as hidden text and hide the
+        // drawn formula from screen readers, so it is read in line with the
+        // surrounding text (not announced as a separate "image").
+        var say = document.createElement("span");
+        say.className = "visually-hidden math-speech";
+        say.textContent = spoken;
+        c.parentNode.insertBefore(say, c);
+        c.setAttribute("aria-hidden", "true");
+        c.setAttribute("data-spoken", "");
+      });
+    })
+    .catch(function () { /* if speech fails, MathJax's own MathML is still there */ });
+}
+</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./Continuous Probability Distribution.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Continuous Probability Distribution</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Introductory Statistics: A Conceptual Approach Using Rguroo</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Cover</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./preface.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./getting_started_with_rguroo.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Getting Started with Rguroo</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Statistical Basics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Statistical Basics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Graphical_Description_of_Data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Tabular and Graphical Description of Data</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Numerical-description-of-Data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Numerical Description of Data</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Probability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Probability</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Discrete Probability Distribution.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Discrete Probability Distribution</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Continuous Probability Distribution.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Continuous Probability Distribution</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Sampling Distributions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Sampling Distributions and the Central Limit Theorem</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./foundations_of_inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Foundations of Statistical Inference</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./proportion inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Inference for Population Proportions</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./mean inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Inference for Population Means</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Regression</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./chi_square_inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Chi-Square Tests for Categorical Data</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./anova.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Comparing Several Means: One-Way ANOVA</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./References.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">References</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./accessibility.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Accessibility Guide</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active" data-toc-expanded="3">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-continuous-rv" id="toc-sec-continuous-rv" class="nav-link active" data-scroll-target="#sec-continuous-rv"><span class="header-section-number">6.1</span> Continuous Random Variables and Probability Density Functions</a>
+  <ul class="collapse">
+  <li><a href="#from-discrete-to-continuous" id="toc-from-discrete-to-continuous" class="nav-link" data-scroll-target="#from-discrete-to-continuous"><span class="header-section-number">6.1.1</span> From Discrete to Continuous</a></li>
+  <li><a href="#probability-density-functions" id="toc-probability-density-functions" class="nav-link" data-scroll-target="#probability-density-functions"><span class="header-section-number">6.1.2</span> Probability Density Functions</a></li>
+  <li><a href="#classifying-variables" id="toc-classifying-variables" class="nav-link" data-scroll-target="#classifying-variables"><span class="header-section-number">6.1.3</span> Classifying Variables</a></li>
+  <li><a href="#homework-for-sec-continuous-rv" id="toc-homework-for-sec-continuous-rv" class="nav-link" data-scroll-target="#homework-for-sec-continuous-rv"><span class="header-section-number">6.1.4</span> Homework for <span>Section 6.1</span></a></li>
+  </ul></li>
+  <li><a href="#sec-uniform-distribution" id="toc-sec-uniform-distribution" class="nav-link" data-scroll-target="#sec-uniform-distribution"><span class="header-section-number">6.2</span> The Uniform Distribution</a>
+  <ul class="collapse">
+  <li><a href="#homework-for-sec-uniform-distribution" id="toc-homework-for-sec-uniform-distribution" class="nav-link" data-scroll-target="#homework-for-sec-uniform-distribution"><span class="header-section-number">6.2.1</span> Homework for <span>Section 6.2</span></a></li>
+  </ul></li>
+  <li><a href="#sec-normal-distribution" id="toc-sec-normal-distribution" class="nav-link" data-scroll-target="#sec-normal-distribution"><span class="header-section-number">6.3</span> The Normal Distribution and the Standard Normal Distribution</a>
+  <ul class="collapse">
+  <li><a href="#why-the-normal-distribution-matters" id="toc-why-the-normal-distribution-matters" class="nav-link" data-scroll-target="#why-the-normal-distribution-matters"><span class="header-section-number">6.3.1</span> Why the Normal Distribution Matters</a></li>
+  <li><a href="#the-empirical-rule" id="toc-the-empirical-rule" class="nav-link" data-scroll-target="#the-empirical-rule"><span class="header-section-number">6.3.2</span> The Empirical Rule</a></li>
+  <li><a href="#the-standard-normal-distribution" id="toc-the-standard-normal-distribution" class="nav-link" data-scroll-target="#the-standard-normal-distribution"><span class="header-section-number">6.3.3</span> The Standard Normal Distribution</a></li>
+  <li><a href="#homework-for-sec-normal-distribution" id="toc-homework-for-sec-normal-distribution" class="nav-link" data-scroll-target="#homework-for-sec-normal-distribution"><span class="header-section-number">6.3.4</span> Homework for <span>Section 6.3</span></a></li>
+  </ul></li>
+  <li><a href="#sec-assessing-normality" id="toc-sec-assessing-normality" class="nav-link" data-scroll-target="#sec-assessing-normality"><span class="header-section-number">6.4</span> Assessing Normality</a>
+  <ul class="collapse">
+  <li><a href="#tools-for-assessing-normality" id="toc-tools-for-assessing-normality" class="nav-link" data-scroll-target="#tools-for-assessing-normality"><span class="header-section-number">6.4.1</span> Tools for Assessing Normality</a></li>
+  <li><a href="#homework-for-sec-assessing-normality" id="toc-homework-for-sec-assessing-normality" class="nav-link" data-scroll-target="#homework-for-sec-assessing-normality"><span class="header-section-number">6.4.2</span> Homework for <span>Section 6.4</span></a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+<!--
+  skip-to-content.html
+  1. Adds skip buttons as the very first things on every page: to the main
+     content, to the right-hand "On this page" contents, and to the Chapters list.
+     They are hidden until a keyboard user presses Tab, then appear at the top-left.
+     They are buttons, not links, because Safari's Tab key skips links unless
+     "Press Tab to highlight each item on a webpage" is turned on.
+  2. Makes in-page links (the table of contents, the skip link, cross-references)
+     move keyboard and screen-reader focus to where they point, not just scroll.
+     Focus lands on the section's heading, so VoiceOver/NVDA announce it and
+     continue reading from there. Without this, Safari + VoiceOver stay stuck
+     in the table of contents after choosing an entry.
+-->
+<style>
+  .skip-link {
+    position: absolute;
+    font: inherit;
+    cursor: pointer;
+    left: -9999px;
+    top: 0;
+    z-index: 10000;
+    padding: 0.6rem 1rem;
+    background: #ffffff;
+    color: #0b3d91;
+    border: 3px solid #0072B2;
+    border-radius: 4px;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+  .skip-link:focus {
+    left: 0.5rem;
+    top: 0.5rem;
+  }
+  /* Keep headings clear of the fixed header when we land on them. */
+  #quarto-document-content :is(h1, h2, h3, h4, h5, h6, section, div) {
+    scroll-margin-top: 4rem;
+  }
+  /* Headings that receive focus from a link: no box around mouse clicks,
+     a clear outline for keyboard users. */
+  .focus-target:focus { outline: none; }
+  .focus-target:focus-visible { outline: 3px solid #0072B2; outline-offset: 4px; }
+</style>
+<div class="skip-links">
+  <button type="button" class="skip-link" data-target="quarto-document-content">Skip to main content</button>
+  <button type="button" class="skip-link" data-target="TOC">Skip to "On this page" (table of contents)</button>
+  <button type="button" class="skip-link" data-target="quarto-sidebar">Skip to Chapters</button>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var skips = document.querySelector(".skip-links");
+  var main = document.getElementById("quarto-document-content");
+  if (!skips || !main) return;
+
+  // Quarto places this include inside the main area, after the menus,
+  // so move the skip links to be the first thing in the page.
+  document.body.prepend(skips);
+
+  // Offer a skip button only when its target is on screen (the side menus
+  // are hidden on narrow windows and on the cover page).
+  function updateSkipLinks() {
+    skips.querySelectorAll(".skip-link").forEach(function (b) {
+      var t = document.getElementById(b.dataset.target);
+      b.hidden = !t || t.getClientRects().length === 0;
+    });
+  }
+  updateSkipLinks();
+  window.addEventListener("resize", updateSkipLinks);
+
+  // Quarto marks the right-hand contents as role="doc-toc", which Safari and
+  // VoiceOver do not list as a landmark; make it a standard navigation landmark.
+  var toc = document.getElementById("TOC");
+  if (toc) toc.setAttribute("role", "navigation");
+
+  // Give each menu a name, so screen readers list them distinctly
+  // (VoiceOver Rotor > Landmarks) instead of several plain "navigation"s.
+  [["#quarto-sidebar", "Chapters"],
+   ["#TOC", "On this page"],
+   [".quarto-secondary-nav", "Menu bar"],
+   ["nav.page-navigation", "Previous and next chapter"]
+  ].forEach(function (pair) {
+    var el = document.querySelector(pair[0]);
+    if (el && !el.hasAttribute("aria-label")) el.setAttribute("aria-label", pair[1]);
+  });
+
+  // The element that should receive focus for a link target:
+  // the heading of a section, or the element itself.
+  function focusTargetFor(el) {
+    if (el.tagName === "NAV") {
+      // A menu: land on the current entry, or else the first one.
+      return el.querySelector("a.active[href]") || el.querySelector("a[href]") || el;
+    }
+    if (el === main) {
+      // First heading that is actually shown (the cover page hides its titles).
+      var shown = Array.prototype.find.call(main.querySelectorAll("h1, h2"),
+        function (h) { return h.getClientRects().length > 0; });
+      return shown || main;
+    }
+    if (/^H[1-6]$/.test(el.tagName)) return el;
+    var first = el.firstElementChild;
+    if (first && /^H[1-6]$/.test(first.tagName)) return first;
+    return el;
+  }
+
+  function moveFocusTo(el) {
+    var target = focusTargetFor(el);
+    if (!target.hasAttribute("tabindex")) {
+      target.setAttribute("tabindex", "-1");
+      target.classList.add("focus-target");
+    }
+    target.scrollIntoView({ block: "start" });
+    target.focus({ preventScroll: true });
+  }
+
+  // Skip buttons.
+  skips.addEventListener("click", function (e) {
+    var b = e.target.closest(".skip-link");
+    var el = b && document.getElementById(b.dataset.target);
+    if (el) moveFocusTo(el);
+  });
+
+  // Quarto shows a preview popup of a figure/table when its cross-reference
+  // link is hovered OR focused. On focus, VoiceOver reads the whole preview
+  // while you are only moving past the link. Keep the mouse preview, drop the
+  // keyboard trigger: keyboard and screen-reader users press Enter to go to
+  // the figure itself (focus moves there, see below) when they want it.
+  window.addEventListener("load", function () {
+    document.querySelectorAll("a").forEach(function (a) {
+      if (a._tippy) a._tippy.setProps({ trigger: "mouseenter" });
+    });
+  });
+
+  // Any link to a spot on this same page: table of contents,
+  // cross-references to sections, figures, tables and examples.
+  document.addEventListener("click", function (e) {
+    var link = e.target.closest && e.target.closest("a[href*='#']");
+    if (!link) return;
+    var url = new URL(link.href, window.location.href);
+    if (url.origin !== window.location.origin || url.pathname !== window.location.pathname) return;
+    var id = decodeURIComponent(url.hash.slice(1));
+    var el = id && document.getElementById(id);
+    if (!el) return;
+    e.preventDefault();
+    if (window.location.hash !== url.hash) {
+      history.pushState(null, "", url.hash);   // keep Back and shareable links working
+    }
+    moveFocusTo(el);
+  });
+});
+</script>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Continuous Probability Distribution</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Chapter 6 Objectives
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>By the end of Chapter 6, you should be able to:</p>
+<ul>
+<li>Distinguish between discrete and continuous random variables and explain what makes a probability density function valid.</li>
+<li>Compute and interpret probabilities for a uniform distribution as areas of rectangles.</li>
+<li>Find and interpret probabilities and percentiles for normal distributions using the empirical rule, z-scores, and Rguroo.</li>
+<li>Assess whether a sample appears to come from a normally distributed population using visual tools.</li>
+</ul>
+</div>
+</div>
+<p><strong>Before you begin, review the process for importing a dataset.</strong> Click on the box below to expand the directions for importing a dataset into your Data Toolbox.</p>
+<div id="Importing-Data-to-Rguroo-Chapter-5" class="callout callout-style-simple callout-note callout-titled" title="![](Rguroo_Icons/R_circle_logo.svg){width=22px style='vertical-align:middle;'}  Importing Data to Rguroo">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<img src="Rguroo_Icons/R_circle_logo.svg" class="img-fluid" style="vertical-align:middle;" width="22"> Importing Data to Rguroo
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Open the <strong>Data</strong> toolbox in Rguroo.</li>
+<li>From the <span class="dpd">Data Import</span> dropdown, select <span class="fun">Dataset Repository</span>.</li>
+<li>In the <span class="des">Quick Filter</span> textbox, type <span class="typein">stats with rguroo</span>, followed by a space. Then begin typing the dataset name. The results update as you type, so you can stop typing as soon as the dataset appears in the results panel.</li>
+<li>Select the dataset from the results panel.</li>
+<li>Click <span class="button">Import</span> to import the dataset into your Rguroo account.</li>
+<li>Click <span class="button">Close</span> to exit the dialog.</li>
+<li>To view the dataset, double-click its name in the <strong>Data</strong> toolbox list.</li>
+</ol>
+</div>
+</div>
+</div>
+<p>This chapter builds on the probability foundations established in earlier chapters by introducing <strong>continuous probability distributions</strong> — mathematical models used when a variable can take any value within a range rather than a list of separate counts. Continuous models are essential for describing measured quantities such as height, time, blood pressure, and test scores, and they lay the groundwork for every confidence interval and hypothesis test covered later in the course.</p>
+<section id="sec-continuous-rv" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="sec-continuous-rv"><span class="header-section-number">6.1</span> Continuous Random Variables and Probability Density Functions</h2>
+<section id="from-discrete-to-continuous" class="level3" data-number="6.1.1">
+<h3 data-number="6.1.1" class="anchored" data-anchor-id="from-discrete-to-continuous"><span class="header-section-number">6.1.1</span> From Discrete to Continuous</h3>
+<p>In previous chapters, you worked with <strong>discrete random variables</strong> — variables whose values you count, such as the number of heads in a coin flip experiment, or the number of accidents at an intersection in a week. A discrete variable can only take specific, separate values, and its probability distribution is typically displayed in a table.</p>
+<p>A <strong>continuous random variable</strong>, by contrast, can take <em>any</em> value within an interval of real numbers. Continuous variables arise from <strong>measurement</strong> rather than counting. Examples include:</p>
+<ul>
+<li>The height of a randomly selected student (measured in inches)</li>
+<li>The time it takes to complete a statistics exam (measured in minutes)</li>
+<li>The amount of rainfall in a city during a given month (measured in millimeters)</li>
+<li>The blood pressure reading of a randomly selected adult</li>
+</ul>
+<p>Because a continuous variable can theoretically take on infinitely many values within any interval, we cannot meaningfully assign probability to individual values the way we did with discrete distributions. That is to say, the probability of any individual value is zero. Instead, <strong>probability is represented by area under a curve</strong>.</p>
+<div class="callout callout-style-simple callout-note no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<p><strong>Key Concept.</strong> For a continuous random variable, the probability that the variable equals any single exact value is <strong>zero</strong>. Probability is only computed for intervals. For example, it makes sense to ask “what is the probability that wait time is between 2 and 5 minutes?” but not “what is the probability that wait time is exactly 3.0 minutes?”</p>
+</div>
+</div>
+</div>
+<p>This is one of the most important conceptual shifts in the course. Take a moment to make sure this makes sense before moving on. Think about measuring your height — there is no one exact value for your height because every measurement tool has some limit to its precision.</p>
+</section>
+<section id="probability-density-functions" class="level3" data-number="6.1.2">
+<h3 data-number="6.1.2" class="anchored" data-anchor-id="probability-density-functions"><span class="header-section-number">6.1.2</span> Probability Density Functions</h3>
+<p>A <strong>probability density function</strong> (pdf), written <span class="math inline">\(f(x)\)</span>, is an equation whose graph describes the distribution of a continuous random variable and is used to calculate probabilities of continuous random variables. Two rules must be satisfied for a function to be a valid probability density function:</p>
+<ol type="1">
+<li>The height of the graph of the equation must be greater than or equal to 0 for all possible values of the random variable.</li>
+<li>The total area under the graph of the equation over all possible values of the random variable must equal 1.</li>
+</ol>
+<p>The probability that the random variable <span class="math inline">\(X\)</span> falls between two values <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span> is the area under the density curve from <span class="math inline">\(a\)</span> to <span class="math inline">\(b\)</span>:</p>
+<p><span class="math display">\[
+P(a \leq X \leq b) = \text{area under } f(x) \text{ from } a \text{ to } b
+\]</span></p>
+<p>This relationship is easiest to see visually. <a href="#fig-area-under-curve" class="quarto-xref">Figure&nbsp;<span>6.1</span></a> shows a density curve <span class="math inline">\(f(x)\)</span> with the region between two values, <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span>, shaded in blue. That shaded region is exactly the probability <span class="math inline">\(P(a\leq X \leq b)\)</span>: not an approximation of it, the area itself <em>is</em> the probability. This is what makes continuous probability fundamentally different from the discrete case. There is no single bar or point to read off; the entire shape of the curve between <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span> contributes to the answer.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-area-under-curve" class="quarto-float quarto-figure quarto-figure-center anchored" alt="A bell-shaped density curve with the region between two points a and b shaded, illustrating that the probability a continuous random variable falls between a and b equals the area under the curve over that interval.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-area-under-curve-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Continuous-Probability-Distribution_files/figure-html/fig-area-under-curve-1.png" class="img-fluid figure-img" alt="A bell-shaped density curve with the region between two points a and b shaded, illustrating that the probability a continuous random variable falls between a and b equals the area under the curve over that interval." width="576">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-area-under-curve-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.1: P(a ≤ X ≤ b) as the area under a density curve between a and b.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-simple callout-note no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<p><strong>Notation note.</strong> For continuous distributions, <span class="math inline">\(P(a &lt; X &lt; b)\)</span> and <span class="math inline">\(P(a \leq X \leq b)\)</span> give the same answer, because the probability of any single endpoint is zero. This is different from discrete distributions, where the endpoints do matter.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-simple callout-note no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<p><strong>Key Concept.</strong> The area under the graph of a density function over an interval represents the probability of observing a value of the random variable in that interval.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="classifying-variables" class="level3" data-number="6.1.3">
+<h3 data-number="6.1.3" class="anchored" data-anchor-id="classifying-variables"><span class="header-section-number">6.1.3</span> Classifying Variables</h3>
+<p>Before using any continuous distribution, confirm that the variable is indeed continuous by asking: is this variable measured or counted?</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Discrete or Continuous?</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Number of customers in a store</td>
+<td>Discrete</td>
+<td>Counted</td>
+</tr>
+<tr class="even">
+<td>Time a customer spends shopping</td>
+<td>Continuous</td>
+<td>Measured</td>
+</tr>
+<tr class="odd">
+<td>Number of credit hours enrolled</td>
+<td>Discrete</td>
+<td>Counted</td>
+</tr>
+<tr class="even">
+<td>Weight of a bag of apples</td>
+<td>Continuous</td>
+<td>Measured</td>
+</tr>
+<tr class="odd">
+<td>Score on a multiple-choice exam (points)</td>
+<td>Discrete</td>
+<td>Counted</td>
+</tr>
+</tbody>
+</table>
+<div id="exm-classify-variables" class="theorem example">
+<p><span class="theorem-title"><strong>Example 6.1 (Classifying Variables as Discrete or Continuous)</strong></span> Classify each variable below as discrete or continuous.</p>
+<ol type="a">
+<li><p>The number of miles driven to school (rounded to the nearest mile)</p></li>
+<li><p>The exact distance driven to school, in miles</p></li>
+<li><p>The number of pages in a randomly selected library book</p></li>
+<li><p>The weight of a randomly selected library book</p></li>
+</ol>
+</div>
+<div class="solution-callout callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+🔎 Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>a. Discrete — rounded to the nearest mile means we are counting miles.</p>
+<p>b. Continuous — the exact distance is a measurement that can take any decimal value.</p>
+<p>c. Discrete — the number of pages is counted.</p>
+<p>d. Continuous — weight is a measurement.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="homework-for-sec-continuous-rv" class="level3" data-number="6.1.4">
+<h3 data-number="6.1.4" class="anchored" data-anchor-id="homework-for-sec-continuous-rv"><span class="header-section-number">6.1.4</span> Homework for <a href="#sec-continuous-rv" class="quarto-xref"><span>Section 6.1</span></a></h3>
+<ol type="1">
+<li><p><strong>Discrete and Continuous Variables</strong> What is the difference between a discrete and a continuous random variable?</p></li>
+<li><p><strong>Probability Density Functions</strong> What is a probability density function?</p></li>
+<li><p><strong>Classifying Variables</strong> Classify each variable below as discrete or continuous, and briefly explain your reasoning.</p>
+<ol type="a">
+<li><p>The number of text messages sent by a student in one day</p></li>
+<li><p>The exact amount of time (in seconds) a student spends on a phone call</p></li>
+<li><p>The number of siblings a randomly selected student has</p></li>
+<li><p>The exact volume of coffee (in ounces) in a to-go cup</p></li>
+<li><p>The number of parking tickets issued on a college campus in a week</p></li>
+</ol></li>
+<li><p><strong>Time to Complete a Quiz</strong> A statistics instructor tells the class that the amount of time students spend completing a quiz is a continuous random variable.</p>
+<ol type="a">
+<li><p>What is the probability that a student takes exactly 14.0 minutes to complete the quiz?</p></li>
+<li><p>Rewrite the question in part (a) using an interval so that it is a meaningful probability question about quiz completion time.</p></li>
+</ol></li>
+</ol>
+</section>
+</section>
+<section id="sec-uniform-distribution" class="level2" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="sec-uniform-distribution"><span class="header-section-number">6.2</span> The Uniform Distribution</h2>
+<p>The <strong>uniform distribution</strong> is the simplest continuous distribution and the best starting point for understanding how density curves work. In a uniform distribution, every value in an interval is equally likely in the sense that the density is constant across the entire interval. This makes the graph a <strong>horizontal rectangle</strong>, which means probability is simply area — length times width.</p>
+<p>If a continuous random variable <span class="math inline">\(X\)</span> is uniformly distributed on the interval <span class="math inline">\([a, b]\)</span> we write <span class="math inline">\(X \sim U(a,b)\)</span>, then the probability density function is:</p>
+<p><span class="math display">\[
+f(x) = \frac{1}{b - a}, \quad \text{for } a \leq x \leq b.
+\]</span></p>
+<p>The height of the rectangle is the constant <span class="math inline">\(\frac{1}{b-a}\)</span>, which ensures the total area equals 1:</p>
+<p><span class="math display">\[
+\text{Total area} = (b - a) \cdot \frac{1}{b - a} = 1.
+\]</span></p>
+<p><a href="#fig-uniform-density" class="quarto-xref">Figure&nbsp;<span>6.2</span></a> shows the general shape of a uniform distribution on the interval <span class="math inline">\([a, b]\)</span>. The curve is a horizontal line at height <span class="math inline">\(f(x) = \frac{1}{b-a}\)</span> across the entire interval, and it drops to 0 outside of <span class="math inline">\([a, b]\)</span>, indicating that values outside that range are impossible. The shaded rectangle represents the total probability, which equals the area of the rectangle — width, <span class="math inline">\((b-a)\)</span>, times height, <span class="math inline">\(\frac{1}{b-a}\)</span> — confirming that the total area under the curve is exactly 1, as required for any valid probability density function.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-uniform-density" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Density curve for a uniform distribution from a to b. The curve is a horizontal rectangle with constant height f(x) = 1/(b-a) across the entire interval [a, b], and zero outside that interval. The shaded region illustrates that all values are equally likely.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-uniform-density-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Continuous-Probability-Distribution_files/figure-html/fig-uniform-density-1.png" class="img-fluid figure-img" alt="Density curve for a uniform distribution from a to b. The curve is a horizontal rectangle with constant height f(x) = 1/(b-a) across the entire interval [a, b], and zero outside that interval. The shaded region illustrates that all values are equally likely." width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-uniform-density-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.2: Probability Density Function of a Uniform Distribution on [a, b]
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>For a uniform distribution on <span class="math inline">\([a, b]\)</span>, the mean and standard deviation are</p>
+<p><span class="math display">\[
+\mu = \frac{a + b}{2}
+\]</span></p>
+<p>and</p>
+<p><span class="math display">\[
+\sigma = \frac{b-a}{\sqrt{12}}
+\]</span></p>
+<p>The mean is the midpoint of the interval, and the standard deviation measures how spread out the values are across that interval.</p>
+<div id="exm-uniform-dist" class="theorem example">
+<p><span class="theorem-title"><strong>Example 6.2 (Waiting Time for a Bus)</strong></span> A city bus arrives at a particular stop every 20 minutes. If you arrive at the stop at a random time, your waiting time <span class="math inline">\(X\)</span> is uniformly distributed on the interval <span class="math inline">\([0, 20]\)</span> minutes.</p>
+<ol type="a">
+<li><p>Draw the density curve and confirm it is valid.</p></li>
+<li><p>Find and interpret the probability that you wait less than 8 minutes.</p></li>
+<li><p>Find and interpret the probability that you wait between 5 and 15 minutes.</p></li>
+<li><p>Find and interpret the probability that you wait exactly 10 minutes.</p></li>
+</ol>
+</div>
+<div class="solution-callout callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+🔎 Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>a. The height of the density curve is <span class="math inline">\(f(x) = \frac{1}{20-0} = \frac{1}{20} = 0.05\)</span>. The total area is <span class="math inline">\(20 \times 0.05 = 1\)</span>. The curve is a horizontal line at height 0.05 from <span class="math inline">\(x = 0\)</span> to <span class="math inline">\(x = 20\)</span>.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-bus-wait" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Probability density function for a uniform waiting time between 0 and 20 minutes. The curve is a horizontal line at height 0.05 from x = 0 to x = 20, with a shaded rectangle showing that the total area under the curve equals 1.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-bus-wait-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Continuous-Probability-Distribution_files/figure-html/fig-bus-wait-1.png" class="img-fluid figure-img" alt="Probability density function for a uniform waiting time between 0 and 20 minutes. The curve is a horizontal line at height 0.05 from x = 0 to x = 20, with a shaded rectangle showing that the total area under the curve equals 1." width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bus-wait-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.3: Density Curve for Uniform Bus Waiting Time, X ~ U(0, 20)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>b. <span class="math inline">\(P(X &lt; 8) = (8 - 0) \times 0.05 = 0.40\)</span></p>
+<div id="calculating-uniform-probability-in-Rguroo" class="callout callout-style-simple callout-note callout-titled" title="![](Rguroo_Icons/R_circle_logo.svg){width=22px style='vertical-align:middle;'} Finding Uniform Probabilities in Rguroo">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<img src="Rguroo_Icons/R_circle_logo.svg" class="img-fluid" style="vertical-align:middle;" width="22"> Finding Uniform Probabilities in Rguroo
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Open the <strong>Probability-Simulation</strong> toolbox in Rguroo.<br>
+</li>
+<li>Open the <span class="dpd">Probability</span> dropdown, hover over <span class="fun">Probability Calculator</span>, and select <span class="fun">Continuous</span>. This opens the <span class="dialog">Continuous Distributions Probability Calculator</span> dialog.</li>
+<li>In the <span class="dialog">Continuous Distributions Probability Calculator</span> dialog, select <strong>Uniform</strong> from the <span class="dpd">Distributions</span> dropdown menu.</li>
+<li>Select Values <span class="math inline">\(\Rightarrow\)</span> Probability, since we will be inputting values and we want the probability.</li>
+<li>Enter <span class="typein">0</span> for the Min (a) and <span class="typein">20</span> for the Max (b).</li>
+<li>Since we want the probability below 8, select <span class="dpd">Below</span> in the dropdown menu. Then enter <span class="typein">8</span> in the next box.</li>
+<li>Click the preview icon <img src="Rguroo_Icons/preview_inline.png" class="img-fluid" alt="preview icon"> to see the probability.</li>
+</ol>
+<div class="inner-callout callout callout-style-simple callout-tip callout-titled" title="Rguroo dialog: uniform probability P(X < 8)">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Rguroo dialog: uniform probability P(X &lt; 8)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Rguroo_dialogs/Continuous_Probability/dialog_under_8.png" class="img-fluid figure-img" alt="Rguroo Continuous Distributions Probability Calculator with the Uniform distribution, minimum 0, maximum 20, Below 8, and Graph checked. The result is 0.4." width="500"></p>
+<figcaption>Continuous Probability dialog showing <span class="math inline">\(P(X &lt; 8)\)</span> for a uniform distribution on 0 to 20.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>There is a 40% chance you wait less than 8 minutes for the bus.</p>
+<p>c. <span class="math inline">\(P(5 \leq X \leq 15) = (15 - 5) \times 0.05 = 10 \times 0.05 = 0.50\)</span>.</p>
+<p>Using the same continuous probability calculator in Rguroo with Uniform Distribution, enter <span class="typein">0</span> for the Min (a) and <span class="typein">20</span> for the Max (b). Since we want the probability between 5 and 15, select <span class="dpd">Between</span> in the dropdown menu. Then enter <span class="typein">5</span> for the Lower tail… and <span class="typein">15</span> for the Upper tail… boxes as shown in the figure below.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Rguroo_dialogs/Continuous_Probability/uniform_dialog2.png" class="img-fluid figure-img" alt="Rguroo Continuous Distributions Probability Calculator with the Uniform distribution, minimum 0, maximum 20, Between 5 and 15, Graph checked, and axis limits 0 to 20. The result is 0.5." width="500"></p>
+<figcaption>Continuous Probability dialog showing <span class="math inline">\(P(5 &lt; X &lt; 15)\)</span> for a uniform distribution on 0 to 20.</figcaption>
+</figure>
+</div>
+<p>Below is the graphical output from Rguroo if you select the graph checkbox.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Rguroo_outputs/Continuous_Probability/uniform_graph.png" class="img-fluid figure-img" alt="Rguroo output for X ~ Uniform(a = 0, b = 20), with expected value 10 and variance 33.33. The graph shows a flat density from 0 to 20 with the area between 5 and 15 shaded, giving P(5 ≤ X ≤ 15) = 0.5." width="500"></p>
+<figcaption>Uniform Distribution graph for probability between 5 and 15.</figcaption>
+</figure>
+</div>
+<p>There is a 50% chance you wait between 5 and 15 minutes for the bus.</p>
+<p>d. <span class="math inline">\(P(X = 10) = 0\)</span>. For any continuous random variable, the probability of any single exact value is zero.</p>
+</div>
+</div>
+</div>
+<div id="exm-battery-life" class="theorem example">
+<p><span class="theorem-title"><strong>Example 6.3 (Smartphone Battery Life)</strong></span> A particular smartphone model has a battery life that is approximately uniformly distributed between 8 and 14 hours.</p>
+<ol type="a">
+<li><p>State the random variable and identify the minimum (<span class="math inline">\(a\)</span>) and maximum (<span class="math inline">\(b\)</span>).</p></li>
+<li><p>Find the mean and standard deviation of battery life.</p></li>
+<li><p>Find the probability that a randomly selected phone lasts more than 11 hours.</p></li>
+<li><p>Find the probability that a randomly selected phone lasts between 9 and 12 hours.</p></li>
+</ol>
+</div>
+<div class="solution-callout callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+🔎 Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>a. Let <span class="math inline">\(X =\)</span> battery life in hours where <span class="math inline">\(a = 8\)</span> and <span class="math inline">\(b = 14\)</span>. So, <span class="math inline">\(X \sim U(8,14)\)</span>.</p>
+<p>b. The mean of the battery life of a smartphone is</p>
+<p><span class="math display">\[
+\mu = \frac{8 + 14}{2} = 11 \text{ hours}
+\]</span></p>
+<p>and the standard deviation is</p>
+<p><span class="math display">\[
+\sigma = \frac{14 - 8}{\sqrt{12}} = \frac{6}{3.464} \approx 1.7 \text{ hours}
+\]</span></p>
+<p>c. <span class="math inline">\(P(X &gt; 11) = (14 - 11) \times \frac{1}{6} = 3 \times \frac{1}{6} = 0.50\)</span></p>
+<p>Verifying with Rguroo, using the continuous probability calculator with Uniform Distribution, enter <span class="typein">8</span> for the Min (a) and <span class="typein">14</span> for the Max (b). Since we want the probability of more than 11 hours, select <span class="dpd">Above</span> in the dropdown menu. Then enter <span class="typein">11</span> in the box as shown in the figure below.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Rguroo_dialogs/Continuous_Probability/battery_life_dialog.png" class="img-fluid figure-img" alt="Rguroo Continuous Distributions Probability Calculator with the Uniform distribution, minimum 8, maximum 14, and Above 11. The result is 0.5." width="500"></p>
+<figcaption>Continuous Probability dialog showing <span class="math inline">\(P(X &gt; 11)\)</span> for a uniform distribution on 8 to 14.</figcaption>
+</figure>
+</div>
+<p>There is a 50% chance the phone lasts more than 11 hours. Note: this makes sense because 11 is the mean and midpoint of a symmetric distribution.</p>
+<p>d. <span class="math inline">\(P(9 \leq X \leq 12) = (12 - 9) \times \frac{1}{6} = 3 \times \frac{1}{6} = 0.50\)</span>.</p>
+<p>Verifying with Rguroo, using the continuous probability calculator in Rguroo with Uniform Distribution, enter <span class="typein">8</span> for the Min (a) and <span class="typein">14</span> for the Max (b). Since we want the probability of between 9 and 12 hours, select <span class="dpd">Between</span> in the dropdown menu. Then enter <span class="typein">9</span> for the Lower tail… and <span class="typein">12</span> for the Upper tail… boxes as shown in the figure below.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Rguroo_dialogs/Continuous_Probability/battery_life_d_dialog.png" class="img-fluid figure-img" alt="Rguroo Continuous Distributions Probability Calculator with the Uniform distribution, minimum 8, maximum 14, and Between 9 and 12. The result is 0.5." width="500"></p>
+<figcaption>Continuous Probability dialog showing <span class="math inline">\(P(9 &lt; X &lt; 12)\)</span> for a uniform distribution on 8 to 14.</figcaption>
+</figure>
+</div>
+<p>There is a 50% chance the battery lasts between 9 and 12 hours.</p>
+</div>
+</div>
+</div>
+<section id="homework-for-sec-uniform-distribution" class="level3" data-number="6.2.1">
+<h3 data-number="6.2.1" class="anchored" data-anchor-id="homework-for-sec-uniform-distribution"><span class="header-section-number">6.2.1</span> Homework for <a href="#sec-uniform-distribution" class="quarto-xref"><span>Section 6.2</span></a></h3>
+<ol type="1">
+<li><p><strong>Waiting at the Bookstore</strong> The amount of time a student spends waiting in line at the college bookstore is uniformly distributed between 0 and 12 minutes.</p>
+<ol type="a">
+<li><p>State the random variable.</p></li>
+<li><p>Find the probability a student waits fewer than 4 minutes.</p></li>
+<li><p>Find the probability a student waits between 3 and 9 minutes.</p></li>
+<li><p>Find the mean waiting time.</p></li>
+<li><p>Is it unusual to wait more than 11 minutes? Explain.</p></li>
+</ol></li>
+<li><p><strong>Soda Dispenser</strong> A vending machine dispenses between 11.5 oz and 12.5 oz of soda per cup, with a uniform distribution.</p>
+<ol type="a">
+<li><p>Find the probability a cup contains more than 12 oz.</p></li>
+<li><p>Find the probability a cup contains between 11.8 and 12.2 oz.</p></li>
+<li><p>Find the mean and standard deviation of the amount dispensed.</p></li>
+</ol></li>
+<li><p><strong>Time Between Customer Service Calls</strong> The amount of time between calls to a customer service center is uniformly distributed from 1 to 6 minutes.</p>
+<ol type="a">
+<li><p>What is the probability that the next call arrives within 2 minutes?</p></li>
+<li><p>What is the probability that the next call takes more than 4 minutes to arrive?</p></li>
+</ol></li>
+</ol>
+</section>
+</section>
+<section id="sec-normal-distribution" class="level2" data-number="6.3">
+<h2 data-number="6.3" class="anchored" data-anchor-id="sec-normal-distribution"><span class="header-section-number">6.3</span> The Normal Distribution and the Standard Normal Distribution</h2>
+<section id="why-the-normal-distribution-matters" class="level3" data-number="6.3.1">
+<h3 data-number="6.3.1" class="anchored" data-anchor-id="why-the-normal-distribution-matters"><span class="header-section-number">6.3.1</span> Why the Normal Distribution Matters</h3>
+<p>The <strong>normal distribution</strong> is the most important continuous probability distribution in statistics. Many naturally occurring variables, such as heights of adult males, birth weights, IQ scores, blood pressure readings, and measurement errors, follow distributions that are approximately normal. More importantly, many statistical inference methods are based on normal distributions, so understanding the normal model is essential for the rest of the course.</p>
+<p>A normal distribution is:</p>
+<ul>
+<li><strong>Bell-shaped</strong> — symmetric about the center, with the curve rising steeply to its highest point directly above the mean. Moving away from the center, the curve falls sharply at first, then tapers more and more gradually toward the tails.</li>
+<li><strong>Unimodal</strong> — has one peak</li>
+<li><strong>Asymptotic</strong> — the tails approach but never touch the <span class="math inline">\(x-\)</span>axis</li>
+<li>Completely described by exactly two parameters: the <strong>mean</strong> <span class="math inline">\(\mu\)</span> and the <strong>standard deviation</strong> <span class="math inline">\(\sigma\)</span></li>
+</ul>
+<p>We write <span class="math inline">\(X \sim N(\mu, \sigma)\)</span> to mean “the random variable <span class="math inline">\(X\)</span> follows a normal distribution with mean <span class="math inline">\(\mu\)</span> and standard deviation <span class="math inline">\(\sigma\)</span>.”</p>
+<div class="callout callout-style-simple callout-note no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<p><strong>Important.</strong> There are infinitely many different normal distributions — one for each combination of <span class="math inline">\(\mu\)</span> and <span class="math inline">\(\sigma\)</span>. All of them are bell-shaped, but a larger <span class="math inline">\(\sigma\)</span> produces a shorter, wider curve, and a smaller <span class="math inline">\(\sigma\)</span> produces a taller, narrower curve. The center of the curve is always at <span class="math inline">\(\mu\)</span>.</p>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-normal-compare" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Three normal distribution curves plotted on the same axes. All three are bell-shaped and symmetric. The blue curve is centered at 0 with standard deviation 1 — it is the tallest and narrowest. The orange curve is also centered at 0 but has standard deviation 2 — it is shorter and wider. The green curve is centered at 4 with standard deviation 1 — it is the same height and width as the blue curve but shifted to the right, showing that the center is controlled by the mean.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-normal-compare-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Continuous-Probability-Distribution_files/figure-html/fig-normal-compare-1.png" class="img-fluid figure-img" alt="Three normal distribution curves plotted on the same axes. All three are bell-shaped and symmetric. The blue curve is centered at 0 with standard deviation 1 — it is the tallest and narrowest. The orange curve is also centered at 0 but has standard deviation 2 — it is shorter and wider. The green curve is centered at 4 with standard deviation 1 — it is the same height and width as the blue curve but shifted to the right, showing that the center is controlled by the mean." width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-normal-compare-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.4: Three normal distributions illustrating the effect of different means and standard deviations. All curves are bell-shaped, but the center is controlled by μ and the width and height are controlled by σ.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Properties of the Normal Curve</strong></p>
+<p>Every normal distribution shares these properties:</p>
+<ul>
+<li>The curve is symmetric about the mean <span class="math inline">\(\mu\)</span>, so the mean, median, and mode are all equal.</li>
+<li>The highest point (the mode) on the curve is at <span class="math inline">\(x = \mu\)</span>.</li>
+<li>The curve changes from “hill-shaped” to “valley-shaped” (i.e., the inflection points occur) at exactly one standard deviation on either side of the mean: at <span class="math inline">\(\mu - \sigma\)</span> and <span class="math inline">\(\mu + \sigma\)</span>.</li>
+<li>The total area under the curve equals 1.</li>
+<li>The area to the left of the mean equals 0.5 and the area to the right equals 0.5, by symmetry.</li>
+</ul>
+</section>
+<section id="the-empirical-rule" class="level3" data-number="6.3.2">
+<h3 data-number="6.3.2" class="anchored" data-anchor-id="the-empirical-rule"><span class="header-section-number">6.3.2</span> The Empirical Rule</h3>
+<p>The <strong>Empirical Rule</strong> (also called the 68-95-99.7 rule) gives approximate probability values for any normal distribution based on distance from the mean in standard deviations.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Interval</th>
+<th>Approximate Probability</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Within 1 standard deviation of the mean: <span class="math inline">\(\mu \pm \sigma\)</span></td>
+<td>About 68%</td>
+</tr>
+<tr class="even">
+<td>Within 2 standard deviations of the mean: <span class="math inline">\(\mu \pm 2 \sigma\)</span></td>
+<td>About 95%</td>
+</tr>
+<tr class="odd">
+<td>Within 3 standard deviations of the mean: <span class="math inline">\(\mu \pm 3 \sigma\)</span></td>
+<td>About 99.7%</td>
+</tr>
+</tbody>
+</table>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-empirical-rule" class="quarto-float quarto-figure quarto-figure-center anchored" alt="A bell-shaped normal distribution curve centered at mu. Three shaded regions are shown in progressively darker shades of blue moving inward. The lightest region spans three standard deviations on each side of the mean and contains approximately 99.7 percent of the area. The medium region spans two standard deviations and contains approximately 95 percent. The darkest region spans one standard deviation and contains approximately 68 percent. A legend at the bottom identifies each shading level.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-empirical-rule-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Continuous-Probability-Distribution_files/figure-html/fig-empirical-rule-1.png" class="img-fluid figure-img" alt="A bell-shaped normal distribution curve centered at mu. Three shaded regions are shown in progressively darker shades of blue moving inward. The lightest region spans three standard deviations on each side of the mean and contains approximately 99.7 percent of the area. The medium region spans two standard deviations and contains approximately 95 percent. The darkest region spans one standard deviation and contains approximately 68 percent. A legend at the bottom identifies each shading level." width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-empirical-rule-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.5: The Empirical Rule: For any normal distribution, approximately 68% of values fall within 1σ of the mean, 95% within 2σ, and 99.7% within 3σ.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The empirical rule is useful for quick estimates and for identifying <strong>unusual observations</strong>. Values that fall more than 2 standard deviations from the mean are unusual (they occur less than 5% of the time), and values more than 3 standard deviations away are very unusual.</p>
+<div id="exm-empirical-rule" class="theorem example">
+<p><span class="theorem-title"><strong>Example 6.4 (Using the Empirical Rule)</strong></span> Heights of adult women in the United States are approximately normally distributed with a mean of 64 inches and a standard deviation of 2.8 inches.</p>
+<ol type="a">
+<li><p>Between what two heights do approximately 68% of women fall?</p></li>
+<li><p>What percentage of women are taller than 69.6 inches?</p></li>
+<li><p>A woman is 57.6 inches tall. Is her height unusual?</p></li>
+</ol>
+</div>
+<div class="solution-callout callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+🔎 Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>a. By the Empirical Rule, 68% of data points fall within 1 standard deviation:</p>
+<p><span class="math display">\[
+64 \pm 2.8 = (64 -2 .8, 64 + 2.8) = (61.2, 66.8) \text{ inches}
+\]</span></p>
+<p>About 68% of women are between 61.2 and 66.8 inches tall.</p>
+<p>b. We want to find how many standard deviations 69.6 is away from the mean height of 64 inches.</p>
+<p><span class="math display">\[
+\sigma = \dfrac{69.6-64}{2.8} = 2
+\]</span></p>
+<p>This means 69.6 is 2 standard deviations above the mean. From the Empirical Rule, about 95% of women are between <span class="math inline">\(69.6 + 2(2.8) = 58.4\)</span> and 69.6 inches. Because the curve is symmetric, the remaining 5% is split equally between the two tails, so about <span class="math inline">\(\dfrac{5}{2}=2.5\%\)</span> of women are taller than 69.6 inches.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-empirical-rule-partb" class="quarto-float quarto-figure quarto-figure-center anchored" alt="A bell-shaped normal distribution curve for heights with mean 64 inches and standard deviation 2.8 inches. The region to the right of 69.6 inches, two standard deviations above the mean, is shaded in blue. A legend identifies this region as P(X greater than 69.6) approximately equal to 2.5 percent.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-empirical-rule-partb-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Continuous-Probability-Distribution_files/figure-html/fig-empirical-rule-partb-1.png" class="img-fluid figure-img" alt="A bell-shaped normal distribution curve for heights with mean 64 inches and standard deviation 2.8 inches. The region to the right of 69.6 inches, two standard deviations above the mean, is shaded in blue. A legend identifies this region as P(X greater than 69.6) approximately equal to 2.5 percent." width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-empirical-rule-partb-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.6: The shaded region shows P(X &gt; 69.6), the probability that a randomly selected woman is taller than 69.6 inches, about 2.5% of the distribution.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>c. We want to determine the number of standard deviations the value 57.6 is from the mean.</p>
+<p><span class="math display">\[
+\sigma = \dfrac{57.6-64}{2.8} = -2.29
+\]</span></p>
+<p>So 57.6 is between 2 and 3 standard deviations below the mean. This is an unusual height — fewer than 5% of women are this short or shorter.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="the-standard-normal-distribution" class="level3" data-number="6.3.3">
+<h3 data-number="6.3.3" class="anchored" data-anchor-id="the-standard-normal-distribution"><span class="header-section-number">6.3.3</span> The Standard Normal Distribution</h3>
+<p>The <strong>standard normal distribution</strong> provides a common reference distribution for comparing values from different normal distributions.</p>
+<p>The standard normal distribution is the normal distribution with mean 0 and standard deviation 1. It is written <span class="math inline">\(Z \sim N(0, 1)\)</span>.</p>
+<p>Any value <span class="math inline">\(x\)</span> from a normal distribution with mean <span class="math inline">\(\mu\)</span> and standard deviation <span class="math inline">\(\sigma\)</span> can be converted to a <strong>z-score</strong> using:</p>
+<p><span class="math display">\[
+z = \frac{x - \mu}{\sigma}
+\]</span></p>
+<p>The <span class="math inline">\(z-\)</span> score tells you how many standard deviations the value <span class="math inline">\(x\)</span> is above or below the mean. A <span class="math inline">\(z-\)</span> score of 0 means the value equals the mean exactly, a positive <span class="math inline">\(z-\)</span> score means the value is above the mean, and a negative <span class="math inline">\(z-\)</span> score means the value is below the mean. The size of the <span class="math inline">\(z-\)</span> score indicates how far the value is from the mean. For example, a <span class="math inline">\(z-\)</span> score of 2 means the value is 2 standard deviations above the mean, while a <span class="math inline">\(z-\)</span> score of −1.5 means the value is 1.5 standard deviations below it.</p>
+<div class="callout callout-style-simple callout-note no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<p><strong>Why <span class="math inline">\(z-\)</span> scores matter.</strong> After standardizing, you can compare values from different normal distributions directly. A math SAT score and an ACT score cannot be compared directly, but their <span class="math inline">\(z-\)</span> scores can be, because both <span class="math inline">\(z-\)</span> scores are on the same scale.</p>
+</div>
+</div>
+</div>
+<div id="exm-zscore-sat-act" class="theorem example">
+<p><span class="theorem-title"><strong>Example 6.5 (Comparing Scores from Different Distributions)</strong></span> Math SAT scores are approximately normally distributed with a mean of <span class="math inline">\(\mu = 520\)</span> and a standard deviation of <span class="math inline">\(\sigma = 110\)</span>. ACT Composite scores are approximately normally distributed with a mean of <span class="math inline">\(\mu = 20.8\)</span> and a standard deviation of <span class="math inline">\(\sigma = 5.8\)</span>.</p>
+<p>Student A scores 680 on the SAT Math test. Student B scores 28 on the ACT Composite. Which student scored better relative to other test takers?</p>
+</div>
+<div class="solution-callout callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+🔎 Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Because the SAT and ACT use different scales, the raw scores 680 and 28 cannot be compared directly. Converting each to a <span class="math inline">\(z-\)</span>score puts both students on the same scale.</p>
+<p>For Student A,</p>
+<p><span class="math display">\[
+z = \frac{680 - 520}{110} = \frac{160}{110} \approx 1.45
+\]</span></p>
+<p>For Student B,</p>
+<p><span class="math display">\[
+z = \frac{28 - 20.8}{5.8} = \frac{7.2}{5.8} \approx 1.24
+\]</span></p>
+<p>Student A’s score is about 1.45 standard deviations above the mean SAT Math score, while Student B’s score is about 1.24 standard deviations above the mean ACT Composite score. Since <span class="math inline">\(1.45 &gt; 1.24\)</span>, Student A scored better relative to other test takers, even though 680 and 28 are numbers on completely different scales.</p>
+</div>
+</div>
+</div>
+<div id="exm-calculating-normal-probs" class="theorem example">
+<p><span class="theorem-title"><strong>Example 6.6 (Length of Human Pregnancy)</strong></span> The length of a human pregnancy is approximately normally distributed with a mean of 272 days and a standard deviation of 9 days.</p>
+<ol type="a">
+<li><p>State the random variable.</p></li>
+<li><p>Find the probability that a pregnancy lasts more than 280 days.</p></li>
+<li><p>Find the probability that a pregnancy lasts less than 250 days.</p></li>
+<li><p>Find the probability that a pregnancy lasts between 265 and 280 days.</p></li>
+<li><p>Find the length that only 10% of pregnancies are shorter than.</p></li>
+</ol>
+</div>
+<div class="solution-callout callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+🔎 Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>a. Let <span class="math inline">\(X =\)</span> length of a human pregnancy in days. <span class="math inline">\(X \sim N(272, 9)\)</span>.</p>
+<p>b. We want to find <span class="math inline">\(P(X &gt; 280)\)</span>. First, we convert 280 to a <span class="math inline">\(z-\)</span> score:</p>
+<p><span class="math display">\[
+z = \frac{280 - 272}{9} = \frac{8}{9} \approx 0.89
+\]</span></p>
+<p>So, <span class="math inline">\(P(X &gt; 280) = P(Z &gt; 0.89)\)</span>.</p>
+<div id="calculating-standard-normal-probability-in-Rguroo" class="callout callout-style-simple callout-note callout-titled" title="![](Rguroo_Icons/R_circle_logo.svg){width=22px style='vertical-align:middle;'} Finding Standard Normal Probabilities in Rguroo">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<img src="Rguroo_Icons/R_circle_logo.svg" class="img-fluid" style="vertical-align:middle;" width="22"> Finding Standard Normal Probabilities in Rguroo
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Open the <strong>Probability-Simulation</strong> toolbox in Rguroo.<br>
+</li>
+<li>Open the <span class="dpd">Probability</span> dropdown, hover over <span class="fun">Probability Calculator</span>, and select <span class="fun">Continuous</span>. This opens the <span class="dialog">Continuous Distributions Probability Calculator</span> dialog.</li>
+<li>In the <span class="dialog">Continuous Distributions Probability Calculator</span> dialog, select <strong>Normal</strong> from the <span class="dpd">Distributions</span> dropdown menu.</li>
+<li>Select Values <span class="math inline">\(\Rightarrow\)</span> Probability, since we will be inputting values and we want the probability.</li>
+<li>Enter <span class="typein">0</span> for the mean (<span class="math inline">\(\mu\)</span>) and <span class="typein">1</span> for the standard deviation (<span class="math inline">\(\sigma\)</span>).</li>
+<li>Since we want the probability above 0.89, select <span class="dpd">Above</span> in the dropdown menu. Then enter <span class="typein">0.89</span> in the next box.</li>
+<li>(Optional) You can check the “Graph” box to see a graph of the probability.</li>
+<li>Click the preview icon <img src="Rguroo_Icons/preview_inline.png" class="img-fluid" alt="preview icon"> to see the probability.</li>
+</ol>
+<div class="inner-callout callout callout-style-simple callout-tip callout-titled" title="Rguroo dialog: standard normal probability P(Z > 0.89)">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Rguroo dialog: standard normal probability P(Z &gt; 0.89)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Rguroo_dialogs/Continuous_Probability/standard_normal_dialog.png" class="img-fluid figure-img" alt="Rguroo Continuous Distributions Probability Calculator with the Normal distribution, mean 0, standard deviation 1, and Above 0.89. The result is 0.18673." width="500"></p>
+<figcaption>Continuous Probability dialog showing <span class="math inline">\(P(Z &gt; 0.89)\)</span> for the standard normal distribution.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-standard-normal-graph" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Rguroo graph output of probability above z = 0.89 for the standard normal distribution. The graph shows a bell-shaped curve centered at 0, with the area to the right of z = 0.89 shaded in yellow, representing the probability of observing a value greater than 0.89.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-standard-normal-graph-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Rguroo_outputs/Continuous_Probability/standard_normal_graph.png" class="img-fluid figure-img" alt="Rguroo graph output of probability above z = 0.89 for the standard normal distribution. The graph shows a bell-shaped curve centered at 0, with the area to the right of z = 0.89 shaded in yellow, representing the probability of observing a value greater than 0.89.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-standard-normal-graph-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.7: Graph of the standard normal distribution showing the area above z = 0.89 shaded in yellow, representing P(Z &gt; 0.89).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>So, <span class="math inline">\(P(X &gt; 280) \approx 0.1867\)</span>. About 18.7% of all pregnancies last more than 280 days. This is not unusual since the probability exceeds 5%.</p>
+<p>c. We want to find <span class="math inline">\(P(X &lt; 250)\)</span>. First, we convert 250 to a <span class="math inline">\(z-\)</span> score:</p>
+<p><span class="math display">\[
+z = \frac{250 - 272}{9} = \frac{-22}{9} \approx -2.44
+\]</span></p>
+<p>So, <span class="math inline">\(P(X &lt; 250) = P(Z &lt; -2.44)\)</span>.</p>
+<p>Using the continuous probability calculator in Rguroo with Normal Distribution, enter <span class="typein">0</span> for the mean (<span class="math inline">\(\mu\)</span>) and <span class="typein">1</span> for the standard deviation (<span class="math inline">\(\sigma\)</span>). Since we want the probability below -2.44, select <span class="dpd">Below</span> in the dropdown menu. Then enter <span class="typein">-2.44</span> in the next box.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Rguroo_dialogs/Continuous_Probability/standard_normal_dialog_c.png" class="img-fluid figure-img" alt="Rguroo Continuous Distributions Probability Calculator with the Normal distribution, mean 0, standard deviation 1, Below -2.44, and Graph checked. The result is 0.0073436." width="500"></p>
+<figcaption>Continuous Probability dialog showing <span class="math inline">\(P(Z &lt; -2.44)\)</span> for the standard normal distribution.</figcaption>
+</figure>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-standard-normal-graph-c" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Rguroo graph output of probability below z = -2.44 for the standard normal distribution. The graph shows a bell-shaped curve centered at 0, with the area to the left of z = -2.44 shaded in yellow, representing the probability of observing a value less than -2.44.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-standard-normal-graph-c-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Rguroo_outputs/Continuous_Probability/standard_normal_graph_c.png" class="img-fluid figure-img" alt="Rguroo graph output of probability below z = -2.44 for the standard normal distribution. The graph shows a bell-shaped curve centered at 0, with the area to the left of z = -2.44 shaded in yellow, representing the probability of observing a value less than -2.44.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-standard-normal-graph-c-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.8: Graph of the standard normal distribution showing the area below z = -2.44 shaded in yellow, representing P(Z &lt; -2.44).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>So, <span class="math inline">\(P(X &lt; 250) \approx 0.0073\)</span>. This is unusual since almost no pregnancies last less than 250 days.</p>
+<p>d. We want to find <span class="math inline">\(P(265 &lt; X &lt; 280)\)</span>. First, we convert both values to <span class="math inline">\(z-\)</span> scores:</p>
+<p><span class="math display">\[
+z_1 = \frac{265 - 272}{9} = \frac{-7}{9} \approx -0.78
+\]</span></p>
+<p><span class="math display">\[
+z_2 = \frac{280 - 272}{9} = \frac{8}{9} \approx 0.89
+\]</span></p>
+<p>So, <span class="math inline">\(P(265 &lt; X &lt; 280) = P(-0.78 &lt; Z &lt; 0.89)\)</span>.</p>
+<p>Using the continuous probability calculator in Rguroo with Normal Distribution, enter <span class="typein">0</span> for the mean (<span class="math inline">\(\mu\)</span>) and <span class="typein">1</span> for the standard deviation (<span class="math inline">\(\sigma\)</span>). Since we want the probability between -0.78 and 0.89, select <span class="dpd">Between</span> in the dropdown menu. Then enter <span class="typein">-0.78</span> and <span class="typein">0.89</span> in the respective boxes.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Rguroo_dialogs/Continuous_Probability/standard_normal_dialog_d.png" class="img-fluid figure-img" alt="Rguroo Continuous Distributions Probability Calculator with the Normal distribution, mean 0, standard deviation 1, Between -0.78 and 0.89, and Graph checked. The result is 0.59557." width="500"></p>
+<figcaption>Continuous Probability dialog showing <span class="math inline">\(P(-0.78 &lt; Z &lt; 0.89)\)</span> for the standard normal distribution.</figcaption>
+</figure>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-standard-normal-graph-d" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Rguroo graph output of probability between z = -0.78 and z = 0.89 for the standard normal distribution. The graph shows a bell-shaped curve centered at 0, with the area between these two z-scores shaded in yellow, representing the probability of observing a value between -0.78 and 0.89.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-standard-normal-graph-d-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Rguroo_outputs/Continuous_Probability/standard_normal_graph_d.png" class="img-fluid figure-img" alt="Rguroo graph output of probability between z = -0.78 and z = 0.89 for the standard normal distribution. The graph shows a bell-shaped curve centered at 0, with the area between these two z-scores shaded in yellow, representing the probability of observing a value between -0.78 and 0.89.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-standard-normal-graph-d-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.9: Graph of the standard normal distribution showing the area between z = -0.78 and z = 0.89 shaded in yellow, representing P(-0.78 &lt; Z &lt; 0.89).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="math inline">\(P(265 &lt; X &lt; 280) \approx 0.5956\)</span>. About 59.6% of pregnancies last between 265 and 280 days.</p>
+<p>e. We want to find the length <span class="math inline">\(x\)</span> such that <span class="math inline">\(P(Z &lt; z) = 0.10\)</span>. This means we are looking for the 10th percentile of the distribution.</p>
+<p>Using the continuous probability calculator in Rguroo with Normal Distribution, select Probability <span class="math inline">\(\Rightarrow\)</span> Values, since we will be inputting probability and we want the value. Enter <span class="typein">0</span> for the mean (<span class="math inline">\(\mu\)</span>) and <span class="typein">1</span> for the standard deviation (<span class="math inline">\(\sigma\)</span>). We want the value such that the area below some value <span class="math inline">\(z\)</span> is 0.1, select <span class="dpd">below</span> in the dropdown menu. Then enter <span class="typein">0.1</span> in the next box.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Rguroo_dialogs/Continuous_Probability/inverse_dialog.png" class="img-fluid figure-img" alt="Rguroo Continuous Distributions Probability Calculator set to Probability ⇒ Values, with the Normal distribution, mean 0, standard deviation 1, Lower Tail 0.1, and Graph checked. The result is -1.2816." width="500"></p>
+<figcaption>Continuous Probability dialog showing the 10th percentile of the standard normal distribution.</figcaption>
+</figure>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-standard-normal-graph-e" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Rguroo graph output of probability for the 10th percentile of the standard normal distribution. The graph shows a bell-shaped curve centered at 0, with the area to the left of the 10th percentile shaded in yellow, representing the probability of observing a value less than the 10th percentile.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-standard-normal-graph-e-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Rguroo_outputs/Continuous_Probability/standard_normal_graph_e.png" class="img-fluid figure-img" alt="Rguroo graph output of probability for the 10th percentile of the standard normal distribution. The graph shows a bell-shaped curve centered at 0, with the area to the left of the 10th percentile shaded in yellow, representing the probability of observing a value less than the 10th percentile.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-standard-normal-graph-e-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.10: Graph of the standard normal distribution showing the area to the left of the 10th percentile shaded in yellow, representing P(Z &lt; z_{0.10}).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Now that we have found <span class="math inline">\(z=-1.28\)</span> for the 10th percentile, we can convert back to the original pregnancy distribution using the formula <span class="math inline">\(x = \mu + z\sigma\)</span>:</p>
+<p><span class="math display">\[
+x = 272 + (-1.28)(9) = 272 - 11.52 = 260.48
+\]</span></p>
+<p>About 10% of all pregnancies last less than approximately 260 days.</p>
+</div>
+</div>
+</div>
+<p>Technology, including Rguroo, can find exact probabilities for any normal distribution. The general steps are:</p>
+<ol type="1">
+<li><strong>Identify the random variable</strong> and write it in words: “Let <span class="math inline">\(X=\)</span>…”</li>
+<li><strong>State the distribution</strong>: <span class="math inline">\(X \sim N(\mu, \sigma)\)</span></li>
+<li><strong>Translate the question into a probability statement</strong>: e.g., <span class="math inline">\(P(X &gt; 280)\)</span></li>
+<li><strong>Sketch a normal curve</strong>, shade the region, and estimate the probability.</li>
+<li><strong>Use technology</strong> to find the exact probability.</li>
+<li><strong>Interpret the result in context.</strong></li>
+</ol>
+<div id="exm-SAT-scores" class="theorem example">
+<p><span class="theorem-title"><strong>Example 6.7 (Mathematics SAT Scores)</strong></span> The mean mathematics SAT score is 514 with a standard deviation of 117. Assume the mathematics SAT score is approximately normally distributed.</p>
+<ol type="a">
+<li><p>State the random variable and its distribution.</p></li>
+<li><p>Find the probability that a randomly selected person has a score above 700.</p></li>
+<li><p>Find the probability that a person has a score below 400.</p></li>
+<li><p>Find the score that represents the top 1% of all scores.</p></li>
+</ol>
+</div>
+<div class="solution-callout callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+🔎 Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>a. Let <span class="math inline">\(X\)</span> = SAT mathematics score, then <span class="math inline">\(X \sim N(514, 117)\)</span></p>
+<p>b. We want to find <span class="math inline">\(P(X &gt; 700)\)</span>. Using Rguroo’s continuous probability calculator with Normal Distribution, enter <span class="typein">514</span> for the mean (<span class="math inline">\(\mu\)</span>) and <span class="typein">117</span> for the standard deviation (<span class="math inline">\(\sigma\)</span>). Since we want the probability above 700, select <span class="dpd">Above</span> in the dropdown menu. Then enter <span class="typein">700</span> in the next box.</p>
+<div class="cell">
+<div id="fig-SAT-scores-graph" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-SAT-scores-graph-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div id="fig-SAT-scores-graph-1" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Rguroo dialog and output for calculating the probability of a mathematics SAT score above 700. The dialog shows the mean as 514, standard deviation as 117, and the value of 700 entered for the 'Above' option. The output graph displays a bell-shaped curve with the area to the right of 700 shaded, representing the probability.">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-SAT-scores-graph-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Rguroo_dialogs/Continuous_Probability/sat_scores_dialog_a.png" class="img-fluid figure-img" style="width:70.0%" data-ref-parent="fig-SAT-scores-graph" alt="Rguroo dialog and output for calculating the probability of a mathematics SAT score above 700. The dialog shows the mean as 514, standard deviation as 117, and the value of 700 entered for the 'Above' option. The output graph displays a bell-shaped curve with the area to the right of 700 shaded, representing the probability.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-SAT-scores-graph-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(a) Dialog box
+</figcaption>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<div id="fig-SAT-scores-graph-2" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Rguroo dialog and output for calculating the probability of a mathematics SAT score above 700. The dialog shows the mean as 514, standard deviation as 117, and the value of 700 entered for the 'Above' option. The output graph displays a bell-shaped curve with the area to the right of 700 shaded, representing the probability.">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-SAT-scores-graph-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Rguroo_outputs/Continuous_Probability/sat_scores_graph_a.png" class="img-fluid figure-img" style="width:70.0%" data-ref-parent="fig-SAT-scores-graph" alt="Rguroo dialog and output for calculating the probability of a mathematics SAT score above 700. The dialog shows the mean as 514, standard deviation as 117, and the value of 700 entered for the 'Above' option. The output graph displays a bell-shaped curve with the area to the right of 700 shaded, representing the probability.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-SAT-scores-graph-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(b) Graphical output
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-SAT-scores-graph-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.11: Dialog and graph of the normal distribution showing the area to the right of 700 shaded in yellow, representing P(X &gt; 700).
+</figcaption>
+</figure>
+</div>
+</div>
+<p><span class="math inline">\(P(X &gt; 700) \approx 0.0559\)</span>. About 5.6% of test-takers score above 700.</p>
+<p>c. We want to find <span class="math inline">\(P(X &lt; 400)\)</span>. Using Rguroo’s continuous probability calculator with Normal Distribution, enter <span class="typein">514</span> for the mean (<span class="math inline">\(\mu\)</span>) and <span class="typein">117</span> for the standard deviation (<span class="math inline">\(\sigma\)</span>). Since we want the probability below 400, select <span class="dpd">Below</span> in the dropdown menu. Then enter <span class="typein">400</span> in the next box.</p>
+<div class="cell">
+<div id="fig-SAT-scores-graph-b" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-SAT-scores-graph-b-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div id="fig-SAT-scores-graph-b-1" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Rguroo dialog and output for calculating the probability of a mathematics SAT score below 400. The dialog shows the mean as 514, standard deviation as 117, and the value of 400 entered for the 'Below' option. The output graph displays a bell-shaped curve with the area to the left of 400 shaded, representing the probability.">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-SAT-scores-graph-b-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Rguroo_dialogs/Continuous_Probability/sat_scores_dialog_b.png" class="img-fluid figure-img" style="width:70.0%" data-ref-parent="fig-SAT-scores-graph-b" alt="Rguroo dialog and output for calculating the probability of a mathematics SAT score below 400. The dialog shows the mean as 514, standard deviation as 117, and the value of 400 entered for the 'Below' option. The output graph displays a bell-shaped curve with the area to the left of 400 shaded, representing the probability.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-SAT-scores-graph-b-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(a) Dialog box
+</figcaption>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<div id="fig-SAT-scores-graph-b-2" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Rguroo dialog and output for calculating the probability of a mathematics SAT score below 400. The dialog shows the mean as 514, standard deviation as 117, and the value of 400 entered for the 'Below' option. The output graph displays a bell-shaped curve with the area to the left of 400 shaded, representing the probability.">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-SAT-scores-graph-b-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Rguroo_outputs/Continuous_Probability/sat_scores_graph_b.png" class="img-fluid figure-img" style="width:70.0%" data-ref-parent="fig-SAT-scores-graph-b" alt="Rguroo dialog and output for calculating the probability of a mathematics SAT score below 400. The dialog shows the mean as 514, standard deviation as 117, and the value of 400 entered for the 'Below' option. The output graph displays a bell-shaped curve with the area to the left of 400 shaded, representing the probability.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-SAT-scores-graph-b-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(b) Graphical output
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-SAT-scores-graph-b-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.12: Dialog and graph of the normal distribution showing the area to the left of 400 shaded in yellow, representing P(X &lt; 400).
+</figcaption>
+</figure>
+</div>
+</div>
+<p><span class="math inline">\(P(X &lt; 400) \approx 0.1649\)</span>. About 16.5% of test-takers score below 400.</p>
+<p>d. We want to find the score <span class="math inline">\(x\)</span> such that <span class="math inline">\(P(X &gt; x) = 0.01\)</span>. Since 1-0.01 = 0.99, this means we are looking for the 99th percentile of the distribution. Using Rguroo’s continuous probability calculator with Normal Distribution, select Probability <span class="math inline">\(\Rightarrow\)</span> Values, since we will be inputting probability and we want the value. Enter <span class="typein">514</span> for the mean (<span class="math inline">\(\mu\)</span>) and <span class="typein">117</span> for the standard deviation (<span class="math inline">\(\sigma\)</span>). We want the value such that the area above some value <span class="math inline">\(x\)</span> is 0.01, select <span class="dpd">Upper Tail</span> in the dropdown menu. Then enter <span class="typein">0.01</span> in the next box.</p>
+<div class="cell">
+<div id="fig-SAT-scores-graph-c" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-SAT-scores-graph-c-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div id="fig-SAT-scores-graph-c-1" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Rguroo dialog and output for calculating the value corresponding to the 99th percentile of the mathematics SAT scores. The dialog shows the mean as 514, standard deviation as 117, and the probability of 0.01 entered for the 'Upper Tail' option. The output graph displays a bell-shaped curve with the area to the right of the value shaded, representing the probability.">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-SAT-scores-graph-c-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Rguroo_dialogs/Continuous_Probability/sat_scores_dialog_c.png" class="img-fluid figure-img" style="width:70.0%" data-ref-parent="fig-SAT-scores-graph-c" alt="Rguroo dialog and output for calculating the value corresponding to the 99th percentile of the mathematics SAT scores. The dialog shows the mean as 514, standard deviation as 117, and the probability of 0.01 entered for the 'Upper Tail' option. The output graph displays a bell-shaped curve with the area to the right of the value shaded, representing the probability.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-SAT-scores-graph-c-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(a) Dialog box
+</figcaption>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<div id="fig-SAT-scores-graph-c-2" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Rguroo dialog and output for calculating the value corresponding to the 99th percentile of the mathematics SAT scores. The dialog shows the mean as 514, standard deviation as 117, and the probability of 0.01 entered for the 'Upper Tail' option. The output graph displays a bell-shaped curve with the area to the right of the value shaded, representing the probability.">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-SAT-scores-graph-c-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Rguroo_outputs/Continuous_Probability/sat_scores_graph_c.png" class="img-fluid figure-img" style="width:70.0%" data-ref-parent="fig-SAT-scores-graph-c" alt="Rguroo dialog and output for calculating the value corresponding to the 99th percentile of the mathematics SAT scores. The dialog shows the mean as 514, standard deviation as 117, and the probability of 0.01 entered for the 'Upper Tail' option. The output graph displays a bell-shaped curve with the area to the right of the value shaded, representing the probability.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-SAT-scores-graph-c-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(b) Graphical output
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-SAT-scores-graph-c-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.13: Dialog and graph of the normal distribution showing the area to the right of the value shaded in yellow, representing P(X &gt; x) = 0.01.
+</figcaption>
+</figure>
+</div>
+</div>
+<p><span class="math inline">\(x \approx 786\)</span>. A score of about 786 is in the top 1% of all mathematics SAT scores.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="homework-for-sec-normal-distribution" class="level3" data-number="6.3.4">
+<h3 data-number="6.3.4" class="anchored" data-anchor-id="homework-for-sec-normal-distribution"><span class="header-section-number">6.3.4</span> Homework for <a href="#sec-normal-distribution" class="quarto-xref"><span>Section 6.3</span></a></h3>
+<ol type="1">
+<li><p><strong>Placement Exam Scores</strong> A college offers two placement exams: a Math Placement Exam with a mean score of 68 and a standard deviation of 9, and an English Placement Exam with a mean score of 74 and a standard deviation of 6. Both exams are approximately normally distributed.</p>
+<ol type="a">
+<li><p>A student scores 82 on the Math Placement Exam. Find the z-score for this score.</p></li>
+<li><p>The same student scores 83 on the English Placement Exam. Find the z-score for this score.</p></li>
+<li><p>Relative to other test-takers, on which exam did the student perform better? Explain using the z-scores from parts (a) and (b).</p></li>
+</ol></li>
+<li><p><strong>Heights of Women and Men</strong> The heights of adult women are approximately normally distributed with a mean of 64 inches and a standard deviation of 2.8 inches. The heights of adult men are approximately normally distributed with a mean of 69 inches and a standard deviation of 3.0 inches.</p>
+<ol type="a">
+<li><p>Find the <span class="math inline">\(z\)</span>-score for a woman who is 70 inches tall.</p></li>
+<li><p>Find the <span class="math inline">\(z\)</span>-score for a man who is 75 inches tall.</p></li>
+<li><p>Which person is relatively taller compared to their own sex — the 70-inch woman or the 75-inch man? Justify your answer using <span class="math inline">\(z\)</span>-scores.</p></li>
+<li><p>Would either height be considered unusual? Explain using the value of the <span class="math inline">\(z\)</span>-score.</p></li>
+</ol></li>
+<li><p><strong>Fuel Efficiency</strong> A car’s fuel efficiency is measured in miles per gallon (mpg). For a particular model of sedan, fuel efficiency is normally distributed with a mean of 32 mpg and a standard deviation of 4 mpg. For a particular model of SUV, fuel efficiency is normally distributed with a mean of 24 mpg and a standard deviation of 3 mpg.</p>
+<ol type="a">
+<li><p>Convert a sedan fuel efficiency of 28 mpg to a <span class="math inline">\(z\)</span>-score.</p></li>
+<li><p>Convert an SUV fuel efficiency of 21 mpg to a <span class="math inline">\(z\)</span>-score.</p></li>
+<li><p>Which vehicle has a fuel efficiency that is more unusual (farther from its own mean), the sedan at 28 mpg or the SUV at 21 mpg? Explain your reasoning.</p></li>
+<li><p>If a sedan has a <span class="math inline">\(z\)</span>-score of <span class="math inline">\(−2.5\)</span>, find its fuel efficiency in mpg.</p></li>
+<li><p>Convert an SUV fuel efficiency of 21 mpg to a <span class="math inline">\(z\)</span>-score.</p></li>
+<li><p>Which vehicle has a fuel efficiency that is more unusual (farther from its own mean), the sedan at 28 mpg or the SUV at 21 mpg? Explain your reasoning.</p></li>
+<li><p>If a sedan has a <span class="math inline">\(z\)</span>-score of <span class="math inline">\(−2.5\)</span>, find its fuel efficiency in mpg.</p></li>
+</ol></li>
+<li><p><strong>Waiting at the Bookstore</strong> The amount of time a student spends waiting in line at the college bookstore is normally distributed with a mean of 6 minutes and a standard deviation of 2 minutes.</p>
+<ol type="a">
+<li><p>State the random variable and its distribution</p></li>
+<li><p>Find the probability a student waits more than 8 minutes.</p></li>
+<li><p>Find the probability a student waits less than 3 minutes.</p></li>
+<li><p>Find the probability a student waits between 4 and 7 minutes.</p></li>
+<li><p>Find the 95th percentile of waiting times. Interpret this value in the context of the problem.</p></li>
+</ol></li>
+<li><p><strong>Time Between Customer Service Calls</strong> The amount of time between calls to a customer service center is normally distributed with a mean of 3 minutes and a standard deviation of 1 minute.</p>
+<ol type="a">
+<li><p>State the random variable and its distribution</p></li>
+<li><p>Find the probability that the next call arrives within 2 minutes.</p></li>
+<li><p>Find the probability that the next call takes more than 4 minutes to arrive.</p></li>
+<li><p>Find the time that only 10% of calls take longer than.</p></li>
+</ol></li>
+<li><p><strong>Study Time for an Exam</strong> The amount of time a student spends studying for a statistics exam is normally distributed with a mean of 12 hours and a standard deviation of 3 hours.</p>
+<ol type="a">
+<li><p>State the random variable and its distribution</p></li>
+<li><p>Find the probability a student studies more than 15 hours.</p></li>
+<li><p>Find the probability a student studies less than 8 hours.</p></li>
+<li><p>Find the probability a student studies between 10 and 14 hours.</p></li>
+<li><p>Find the number of hours that only 5% of students study more than.</p></li>
+</ol></li>
+<li><p><strong>Nurses’ Starting Salaries</strong> The mean starting salary for nurses nationally is approximately <span class="math inline">\(\$67,000\)</span> with a standard deviation of about <span class="math inline">\(\$10,000\)</span>. Assume starting salary is normally distributed.</p>
+<ol type="a">
+<li><p>State the random variable and its distribution</p></li>
+<li><p>Find the probability a randomly selected new nurse earns more than <span class="math inline">\(\$80,000\)</span>.</p></li>
+<li><p>Find the probability a new nurse earns less than <span class="math inline">\(\$55,000\)</span>.</p></li>
+<li><p>What salary marks the bottom 5% of starting salaries?</p></li>
+</ol></li>
+<li><p><strong>Resting Heart Rates</strong> Resting heart rates for healthy adults are approximately normally distributed with a mean of 72 beats per minute (bpm) and a standard deviation of 8 bpm.</p>
+<ol type="a">
+<li><p>State the random variable and its distribution.</p></li>
+<li><p>Use the Empirical Rule to estimate the probability that a randomly selected adult has a resting heart rate between 64 and 80 bpm.</p></li>
+<li><p>Use the Empirical Rule to estimate the probability that a randomly selected adult has a resting heart rate above 88 bpm.</p></li>
+<li><p>Use the Empirical Rule to estimate the probability that a randomly selected adult has a resting heart rate between 56 and 80 bpm. (Hint: Sketch the normal curve and add the pieces on each side of the mean.)</p></li>
+<li><p>Use Rguroo to find the actual probabilities for parts (b), (c), and (d).</p></li>
+<li><p>Compare your estimates to the Rguroo values. How close were the estimates? Why are they not exactly equal?</p></li>
+<li><p>Could you use the Empirical Rule to estimate the probability that an adult has a resting heart rate above 76 bpm? Explain why or why not, then find this probability using Rguroo.</p></li>
+</ol></li>
+<li><p><strong>Commute Time to Campus</strong> The commute time to campus for students at a community college is approximately normally distributed with a mean of 25 minutes and a standard deviation of 5 minutes.</p>
+<ol type="a">
+<li><p>State the random variable and its distribution.</p></li>
+<li><p>Use the Empirical Rule to estimate the probability that a student’s commute takes more than 30 minutes.</p></li>
+<li><p>Use the Empirical Rule to estimate the probability that a student’s commute takes between 25 and 35 minutes.</p></li>
+<li><p>Use the Empirical Rule to estimate the probability that a student’s commute takes between 10 and 40 minutes.</p></li>
+<li><p>Use Rguroo to find the actual probabilities for parts (b), (c), and (d).</p></li>
+<li><p>For each part, find the difference between your Empirical Rule estimate and the Rguroo value. Which estimate was closest to the actual probability?</p></li>
+<li><p>A student says her commute takes 42 minutes. Would this commute time be considered unusual? Explain using the Empirical Rule.</p></li>
+</ol></li>
+</ol>
+</section>
+</section>
+<section id="sec-assessing-normality" class="level2" data-number="6.4">
+<h2 data-number="6.4" class="anchored" data-anchor-id="sec-assessing-normality"><span class="header-section-number">6.4</span> Assessing Normality</h2>
+<p>Many statistical inference procedures such as confidence intervals, hypothesis tests, and others covered in later chapters assume that the data come from a population that is approximately normally distributed. Before applying these methods, it is good practice to check whether a normal model is reasonable.</p>
+<p>For small samples, this check is mainly visual and contextual. No sample will be perfectly normal, so the goal is not to prove normality but to decide whether serious departures from normality would make the normal model unreasonable.</p>
+<section id="tools-for-assessing-normality" class="level3" data-number="6.4.1">
+<h3 data-number="6.4.1" class="anchored" data-anchor-id="tools-for-assessing-normality"><span class="header-section-number">6.4.1</span> Tools for Assessing Normality</h3>
+<p>Two main visual tools are used:</p>
+<p><strong>1. Histogram or Density Plot</strong></p>
+<p>Look for a distribution that is:</p>
+<ul>
+<li>Roughly symmetric (not strongly skewed to the left or right)</li>
+<li>Unimodal (one peak, not two or more humps)</li>
+<li>Approximately bell-shaped</li>
+<li>Free from extreme outliers</li>
+</ul>
+<p>A histogram, as shown in <a href="#fig-histogram-shapes" class="quarto-xref">Figure&nbsp;<span>6.14</span></a>, that is strongly right-skewed, left-skewed, bimodal, or heavily influenced by extreme values suggests the data may not come from a normal distribution.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-histogram-shapes" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Four histograms arranged in a two by two grid. The top left histogram is roughly symmetric and bell-shaped with a single peak, consistent with a normal distribution. The top right histogram is strongly right-skewed, with a tall bar on the left and a long tail extending to the right. The bottom left histogram is bimodal, showing two distinct peaks separated by a dip. The bottom right histogram is roughly bell-shaped in the main body but has a small cluster of extreme values far to the right, representing outliers.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-histogram-shapes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Continuous-Probability-Distribution_files/figure-html/fig-histogram-shapes-1.png" class="img-fluid figure-img" alt="Four histograms arranged in a two by two grid. The top left histogram is roughly symmetric and bell-shaped with a single peak, consistent with a normal distribution. The top right histogram is strongly right-skewed, with a tall bar on the left and a long tail extending to the right. The bottom left histogram is bimodal, showing two distinct peaks separated by a dip. The bottom right histogram is roughly bell-shaped in the main body but has a small cluster of extreme values far to the right, representing outliers." width="864">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-histogram-shapes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.14: Four histogram shapes: approximately normal (top left), right-skewed (top right), bimodal (bottom left), and normal with extreme outliers (bottom right).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>2. Normal Quantile Plot (Normal Probability Plot)</strong></p>
+<p>A <strong>normal quantile plot</strong> (also called a Q-Q plot) compares the actual data values against the values we would expect if the data were perfectly normal. If the data follow a normal distribution, the points will fall close to a <strong>straight line</strong>. Departures from that line — especially S-shaped curves, strong bends, or systematic patterns — suggest the data are not well-described by a normal model. <a href="#fig-qq-plots-comparison" class="quarto-xref">Figure&nbsp;<span>6.15</span></a> illustrates three common patterns you may encounter: data that closely follow the reference line, data that curve away from the line in an S-shape, and data that mostly follow the line but contain one or two points that break away from it.</p>
+<p><strong>Guidelines for interpretation:</strong></p>
+<ul>
+<li>Points close to a line → consistent with normality</li>
+<li>Strong curve or S-shape → not consistent with normality</li>
+<li>One or two points far from the line → possible outliers worth investigating</li>
+</ul>
+<div id="fig-qq-plots-comparison" class="quarto-layout-panel">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-qq-plots-comparison-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="quarto-layout-row">
+<div class="cell-output-display quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-qq-plots-comparison" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div id="fig-qq-plots-comparison-1" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Four normal probability plots with confidence bounds. The normal sample tracks the diagonal reference line closely from end to end, staying within the bounds. The exponential sample curves noticeably away from the line, with several large values rising above the upper bound, reflecting right skew. The Student t sample with four degrees of freedom follows the line closely through the middle but exits the bounds at both tails, reflecting heavy but symmetric tails. The Cauchy sample deviates sharply from the line almost everywhere, with several extreme values far outside the bounds in both directions, reflecting very heavy tails.">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-qq-plots-comparison-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Rguroo_outputs/Continuous_Probability/qq_normal_sample.png" class="img-fluid figure-img" style="width:100.0%" data-ref-parent="fig-qq-plots-comparison" alt="Four normal probability plots with confidence bounds. The normal sample tracks the diagonal reference line closely from end to end, staying within the bounds. The exponential sample curves noticeably away from the line, with several large values rising above the upper bound, reflecting right skew. The Student t sample with four degrees of freedom follows the line closely through the middle but exits the bounds at both tails, reflecting heavy but symmetric tails. The Cauchy sample deviates sharply from the line almost everywhere, with several extreme values far outside the bounds in both directions, reflecting very heavy tails.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-qq-plots-comparison-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(a) Normal(0, 1)
+</figcaption>
+</figure>
+</div>
+</div>
+<div class="cell-output-display quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-qq-plots-comparison" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div id="fig-qq-plots-comparison-2" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Four normal probability plots with confidence bounds. The normal sample tracks the diagonal reference line closely from end to end, staying within the bounds. The exponential sample curves noticeably away from the line, with several large values rising above the upper bound, reflecting right skew. The Student t sample with four degrees of freedom follows the line closely through the middle but exits the bounds at both tails, reflecting heavy but symmetric tails. The Cauchy sample deviates sharply from the line almost everywhere, with several extreme values far outside the bounds in both directions, reflecting very heavy tails.">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-qq-plots-comparison-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Rguroo_outputs/Continuous_Probability/qq_exponential_sample.png" class="img-fluid figure-img" style="width:100.0%" data-ref-parent="fig-qq-plots-comparison" alt="Four normal probability plots with confidence bounds. The normal sample tracks the diagonal reference line closely from end to end, staying within the bounds. The exponential sample curves noticeably away from the line, with several large values rising above the upper bound, reflecting right skew. The Student t sample with four degrees of freedom follows the line closely through the middle but exits the bounds at both tails, reflecting heavy but symmetric tails. The Cauchy sample deviates sharply from the line almost everywhere, with several extreme values far outside the bounds in both directions, reflecting very heavy tails.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-qq-plots-comparison-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(b) Exponential(1)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="cell-output-display quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-qq-plots-comparison" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div id="fig-qq-plots-comparison-3" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Four normal probability plots with confidence bounds. The normal sample tracks the diagonal reference line closely from end to end, staying within the bounds. The exponential sample curves noticeably away from the line, with several large values rising above the upper bound, reflecting right skew. The Student t sample with four degrees of freedom follows the line closely through the middle but exits the bounds at both tails, reflecting heavy but symmetric tails. The Cauchy sample deviates sharply from the line almost everywhere, with several extreme values far outside the bounds in both directions, reflecting very heavy tails.">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-qq-plots-comparison-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Rguroo_outputs/Continuous_Probability/qq_student_t_sample.png" class="img-fluid figure-img" style="width:100.0%" data-ref-parent="fig-qq-plots-comparison" alt="Four normal probability plots with confidence bounds. The normal sample tracks the diagonal reference line closely from end to end, staying within the bounds. The exponential sample curves noticeably away from the line, with several large values rising above the upper bound, reflecting right skew. The Student t sample with four degrees of freedom follows the line closely through the middle but exits the bounds at both tails, reflecting heavy but symmetric tails. The Cauchy sample deviates sharply from the line almost everywhere, with several extreme values far outside the bounds in both directions, reflecting very heavy tails.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-qq-plots-comparison-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(c) Student t (4 df)
+</figcaption>
+</figure>
+</div>
+</div>
+<div class="cell-output-display quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-qq-plots-comparison" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div id="fig-qq-plots-comparison-4" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Four normal probability plots with confidence bounds. The normal sample tracks the diagonal reference line closely from end to end, staying within the bounds. The exponential sample curves noticeably away from the line, with several large values rising above the upper bound, reflecting right skew. The Student t sample with four degrees of freedom follows the line closely through the middle but exits the bounds at both tails, reflecting heavy but symmetric tails. The Cauchy sample deviates sharply from the line almost everywhere, with several extreme values far outside the bounds in both directions, reflecting very heavy tails.">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-qq-plots-comparison-4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Rguroo_outputs/Continuous_Probability/qq_cauchy_sample.png" class="img-fluid figure-img" style="width:100.0%" data-ref-parent="fig-qq-plots-comparison" alt="Four normal probability plots with confidence bounds. The normal sample tracks the diagonal reference line closely from end to end, staying within the bounds. The exponential sample curves noticeably away from the line, with several large values rising above the upper bound, reflecting right skew. The Student t sample with four degrees of freedom follows the line closely through the middle but exits the bounds at both tails, reflecting heavy but symmetric tails. The Cauchy sample deviates sharply from the line almost everywhere, with several extreme values far outside the bounds in both directions, reflecting very heavy tails.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-qq-plots-comparison-4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(d) Cauchy(0, 1)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-qq-plots-comparison-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.15: Normal probability plots with 95% confidence bounds for random samples drawn from four different distributions.
+</figcaption>
+</figure>
+</div>
+<p>You will see applications of normal quantile plots in the later chapters, but for now, the main idea is that a straight line indicates the data are consistent with a normal distribution.</p>
+<div class="callout callout-style-simple callout-note no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<p><strong>Reminder.</strong> The goal is not to prove that the data are exactly normally distributed — that would be impossible in practice. The goal is to ask whether a normal model is <em>reasonable</em> for the purpose at hand. Small samples show more variation even when the population is normal, so visual checks are less definitive with small samples.</p>
+</div>
+</div>
+</div>
+<div id="exm-eruption-times" class="theorem example">
+<p><span class="theorem-title"><strong>Example 6.8 (Kiama Blowhole Eruption Times)</strong></span> The dataset <span class="data">Blowhole_eruptions</span> contains times (in seconds) between eruptions of a blowhole on the coast of Australia. The data in <a href="#tbl-Eruption" class="quarto-xref">Table&nbsp;<span>6.1</span></a> are times in seconds between eruptions (“Kiama blowhole eruptions,” 2013). A complete description of the variables is provided in the <a href="#code-book-class">dataset code book</a> that follows.</p>
+<ol type="a">
+<li><p>State the random variable</p></li>
+<li><p>Draw a density plot overlay of a histogram of the data.</p></li>
+<li><p>Draw the normal quantile plot.</p></li>
+<li><p>Do the data come from a population that is normally distributed?</p></li>
+</ol>
+</div>
+<p><img src="Rguroo_Icons/Rguroo_repo_logo.png" class="img-fluid" alt="Rguroo dataset logo"> The dataset for this example is available in the Rguroo dataset repository <span class="repo">Intro to Statistics using Rguroo</span>, with the dataset name <span class="data">Blowhole_eruptions</span>.</p>
+<div class="cell" data-tbl-alt="Time (in Seconds) Between Kiama Blowhole Eruptions">
+<div id="tbl-Eruption" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-tbl-alt="Time (in Seconds) Between Kiama Blowhole Eruptions">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-Eruption-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6.1: Time (in Seconds) Between Kiama Blowhole Eruptions
+</figcaption>
+<div aria-describedby="tbl-Eruption-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Interval</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">83</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">51</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">87</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">60</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">28</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">95</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div id="code-book-class" class="codebook callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Code book for Dataset Blowhole_eruptions
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>Description</strong> The ocean swell produces spectacular eruptions of water through a hole in the cliff at Kiama, about 120km south of Sydney, known as the Blowhole. The times at which 65 successive eruptions occurred from 1340 hours on 12 July 1998 were observed using a digital watch.</p>
+<p>Format</p>
+<p>This data frame contains the following columns:</p>
+<p><span class="var">Interval</span>: Waiting time between eruptions (seconds)</p>
+<p>Source Kiama Blowhole Eruptions. (n.d.). Retrieved from http://www.statsci.org/data/oz/kiama.html</p>
+<p>References The data was collected and contributed by Jim Irish, Faculty of Engineering, University of Technology, Sydney.</p>
+</div>
+</div>
+</div>
+<div class="solution-callout callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-17-contents" aria-controls="callout-17" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+🔎 Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-17" class="callout-17-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>a. Let <span class="math inline">\(X =\)</span> time (in seconds) between eruptions of the Kiama blowhole.</p>
+<p>b. It was shown in <a href="Graphical_Description_of_Data.html#exm-drawing-a-histogram-density-plot" class="quarto-xref">Example&nbsp;<span>2.9</span></a> (Chapter 2) how to create a density plot overlay of a histogram in Rguroo. The histogram of eruption times and dialog box are shown in <a href="#fig-eruption-histogram" class="quarto-xref">Figure&nbsp;<span>6.16</span></a>.</p>
+<div class="cell">
+<div id="fig-eruption-histogram" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-eruption-histogram-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div id="fig-eruption-histogram-1" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Rguroo dialog and output for creating a histogram and density plot of Kiama Blowhole eruption times. The dialog shows the dataset Blowhole_eruptions selected, with the variable Interval chosen for the histogram. The output graph displays a histogram of the eruption times with a density curve overlaid.">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-eruption-histogram-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Rguroo_dialogs/Continuous_Probability/density_erup_dialog.png" class="img-fluid figure-img" style="width:70.0%" data-ref-parent="fig-eruption-histogram" alt="Rguroo dialog and output for creating a histogram and density plot of Kiama Blowhole eruption times. The dialog shows the dataset Blowhole_eruptions selected, with the variable Interval chosen for the histogram. The output graph displays a histogram of the eruption times with a density curve overlaid.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-eruption-histogram-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(a) Dialog box
+</figcaption>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<div id="fig-eruption-histogram-2" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Rguroo dialog and output for creating a histogram and density plot of Kiama Blowhole eruption times. The dialog shows the dataset Blowhole_eruptions selected, with the variable Interval chosen for the histogram. The output graph displays a histogram of the eruption times with a density curve overlaid.">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-eruption-histogram-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Rguroo_outputs/Continuous_Probability/density_hist_erup.svg" class="img-fluid figure-img" style="width:70.0%" data-ref-parent="fig-eruption-histogram" alt="Rguroo dialog and output for creating a histogram and density plot of Kiama Blowhole eruption times. The dialog shows the dataset Blowhole_eruptions selected, with the variable Interval chosen for the histogram. The output graph displays a histogram of the eruption times with a density curve overlaid.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-eruption-histogram-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(b) Graphical output
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-eruption-histogram-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.16: Histogram and density plot for Kiama Blowhole eruption times.
+</figcaption>
+</figure>
+</div>
+</div>
+<p>The shape of the histogram is right-skewed, so the data are not consistent with a normal distribution.</p>
+<p>c. Click to expand the box below to review how to create a normal probability plot in Rguroo.</p>
+<div id="mean-inference-qqplot" class="callout callout-style-simple callout-note callout-titled" title="![](Rguroo_Icons/R_circle_logo.svg){width=22px style='vertical-align:middle;'} Creating a Normal Probability Plot in Rguroo">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<img src="Rguroo_Icons/R_circle_logo.svg" class="img-fluid" style="vertical-align:middle;" width="22"> Creating a Normal Probability Plot in Rguroo
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-16" class="callout-16-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li><p>Open the <strong>Analytics</strong> toolbox in Rguroo.</p></li>
+<li><p>From the <span class="dpd">Analysis</span> dropdown, select <span class="fun">Mean Inference</span> –&gt; <span class="fun">One Population</span>. This opens the <span class="dialog">One Population Mean Inference</span> dialog.</p></li>
+<li><p>Select the <span class="data">Blowhole_eruptions</span> dataset and the <span class="var">Interval</span> variable.</p></li>
+<li><p>Check the box labeled <span class="des">Normal Probability Plot</span>.</p></li>
+<li><p>Click the preview icon <img src="Rguroo_Icons/preview_inline.png" class="img-fluid" alt="preview icon"> to view the output.</p></li>
+</ol>
+<div class="inner-callout callout callout-style-default callout-tip callout-titled" title="Rguroo dialog: normal probability plot of Kiama Blowhole eruption times">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Rguroo dialog: normal probability plot of Kiama Blowhole eruption times
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-15" class="callout-15-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-qqplot-dialog" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Rguroo dialog for creating a normal quantile plot of Kiama Blowhole eruption times. The dialog shows the dataset Blowhole_eruptions selected, with the variable Interval chosen for the analysis. ">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-qqplot-dialog-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Rguroo_dialogs/Continuous_Probability/qqplot_dialog.png" class="img-fluid figure-img" style="width:100.0%" alt="Rguroo dialog for creating a normal quantile plot of Kiama Blowhole eruption times. The dialog shows the dataset Blowhole_eruptions selected, with the variable Interval chosen for the analysis. ">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-qqplot-dialog-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.17: Rguroo dialog for creating a normal quantile plot of Kiama Blowhole eruption times.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-qqplot-erup" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Rguroo output for a normal quantile plot of Kiama Blowhole eruption times. The plot shows the sample quantiles of the eruption times on the y-axis and the theoretical quantiles of a normal distribution on the x-axis. The points deviate from the straight reference line, indicating that the data are not normally distributed.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-qqplot-erup-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Rguroo_outputs/Continuous_Probability/qqplot_erup.svg" class="img-fluid figure-img" style="width:100.0%" alt="Rguroo output for a normal quantile plot of Kiama Blowhole eruption times. The plot shows the sample quantiles of the eruption times on the y-axis and the theoretical quantiles of a normal distribution on the x-axis. The points deviate from the straight reference line, indicating that the data are not normally distributed.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-qqplot-erup-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.18: Normal probability plot of Kiama Blowhole eruption times.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><a href="#fig-qqplot-erup" class="quarto-xref">Figure&nbsp;<span>6.18</span></a> shows the normal probability plot of the eruption times. The points deviate from the straight reference line, indicating that the data are not normally distributed.</p>
+<p>d. The histogram and normal probability plot show that the eruption times are not consistent with a normal distribution. The data are right-skewed, so a normal model is not appropriate for this dataset.</p>
+</div>
+</div>
+</div>
+<div id="exm-cholesterol-data" class="theorem example">
+<p><span class="theorem-title"><strong>Example 6.9 (Cholesterol Data)</strong></span> The dataset <span class="data">cholesterol</span> was collected on patients four days after having a heart attack. The data is in <a href="mean inference.html#tbl-Cholesterol" class="quarto-xref">Table&nbsp;<span>10.9</span></a>.</p>
+<ol type="a">
+<li><p>Create a density plot overlay of the histogram of the day 4 cholesterol values and describe the shape.</p></li>
+<li><p>Create a normal probability plot. Do the points fall close to a line?</p></li>
+<li><p>Based on the two plots, does it appear that day 4 cholesterol levels are approximately normally distributed? Explain your reasoning.</p></li>
+</ol>
+</div>
+<div class="solution-callout callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-18-contents" aria-controls="callout-18" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+🔎 Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-18" class="callout-18-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>a. Let <span class="math inline">\(X =\)</span> day 4 cholesterol levels measured in mg/dL</p>
+<p>b. The histogram of day 4 cholesterol levels with the density overlay is shown in <a href="#fig-cholesterol-hist" class="quarto-xref">Figure&nbsp;<span>6.19</span></a>.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-cholesterol-hist" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Rguroo output for creating a histogram and density plot of Day 4 Cholesterol levels. The output graph displays a histogram of the cholesterol levels with a density curve overlaid.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cholesterol-hist-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Rguroo_outputs/Continuous_Probability/cholesterol_hist.svg" class="img-fluid figure-img" style="width:70.0%" alt="Rguroo output for creating a histogram and density plot of Day 4 Cholesterol levels. The output graph displays a histogram of the cholesterol levels with a density curve overlaid.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cholesterol-hist-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.19: Histogram of day 4 cholesterol levels
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The density plot of day 4 cholesterol levels looks roughly bell-shaped and symmetric.</p>
+<p>c. The normal probability plot of day 4 cholesterol levels is shown in <a href="#fig-cholesterol-qqplot" class="quarto-xref">Figure&nbsp;<span>6.20</span></a>.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-cholesterol-qqplot" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Rguroo output for creating a normal probability of Day 4 Cholesterol levels. The output graph displays qq plot of cholesterol where the points look fairly linear.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cholesterol-qqplot-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Rguroo_outputs/Continuous_Probability/qqplot_cholesterol.svg" class="img-fluid figure-img" style="width:70.0%" alt="Rguroo output for creating a normal probability of Day 4 Cholesterol levels. The output graph displays qq plot of cholesterol where the points look fairly linear.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cholesterol-qqplot-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.20: QQ plot of day 4 cholesterol levels
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The points follow along the straight reference line, indicating that the data may be normally distributed.</p>
+<p>d. Considering the density plot is bell shaped and the normal probability plot looks linear. The conclusion is that this sample is from a population that is normally distributed.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="homework-for-sec-assessing-normality" class="level3" data-number="6.4.2">
+<h3 data-number="6.4.2" class="anchored" data-anchor-id="homework-for-sec-assessing-normality"><span class="header-section-number">6.4.2</span> Homework for <a href="#sec-assessing-normality" class="quarto-xref"><span>Section 6.4</span></a></h3>
+<ol type="1">
+<li><strong>Atlantic Cod Lengths</strong> The size of fish is very important to commercial fishing. A study conducted in 2012 collected the lengths of Atlantic cod caught in nets in Karlskrona (Ovegard, Berndt &amp; Lunneryd, 2012). Data based on information from the study is in <a href="#tbl-Cod" class="quarto-xref">Table&nbsp;<span>6.2</span></a>. Determine if the data is from a population that is normally distributed.</li>
+</ol>
+<div tabindex="0" style="width:85%; margin:auto;">
+<p><img src="Rguroo_Icons/Rguroo_repo_logo.png" class="img-fluid" alt="Rguroo dataset logo"> The dataset for this exercise is available in the Rguroo dataset repository <span class="repo">Intro to Statistics using Rguroo</span>, with the dataset name <span class="data">Cod</span>.</p>
+</div>
+<div class="cell" data-tbl-alt="Atlantic Cod Lengths">
+<div id="tbl-Cod" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-tbl-alt="Atlantic Cod Lengths">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-Cod-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6.2: Atlantic Cod Lengths
+</figcaption>
+<div aria-describedby="tbl-Cod-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: right;">length</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">48</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">50</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">50</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">55</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">53</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">50</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<ol start="2" type="1">
+<li><strong>Blood Pressure in China</strong> The WHO MONICA Project collected blood pressure data for people in China (Kuulasmaa, Hense &amp; Tolonen, 1998). Data based on information from the study is in <a href="#tbl-BP" class="quarto-xref">Table&nbsp;<span>6.3</span></a>. Determine if the data is from a population that is normally distributed.</li>
+</ol>
+<div tabindex="0" style="width:85%; margin:auto;">
+<p><img src="Rguroo_Icons/Rguroo_repo_logo.png" class="img-fluid" alt="Rguroo dataset logo"> The dataset for this exercise is available in the Rguroo dataset repository <span class="repo">Intro to Statistics using Rguroo</span>, with the dataset name <span class="data">BP</span>.</p>
+</div>
+<div class="cell" data-tbl-alt="Blood Pressure Values for People in China">
+<div id="tbl-BP" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-tbl-alt="Blood Pressure Values for People in China">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-BP-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6.3: Blood Pressure Values for People in China
+</figcaption>
+<div aria-describedby="tbl-BP-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: right;">pressure</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">114</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">141</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">154</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">137</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">131</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">132</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<ol start="3" type="1">
+<li><strong>Sydney Rainfall</strong> Annual rainfalls for Sydney, Australia are given in <a href="#tbl-Annual" class="quarto-xref">Table&nbsp;<span>6.4</span></a> (“Annual maximums of,” 2013). Can you assume rainfall is normally distributed?</li>
+</ol>
+<div tabindex="0" style="width:85%; margin:auto;">
+<p><img src="Rguroo_Icons/Rguroo_repo_logo.png" class="img-fluid" alt="Rguroo dataset logo"> The dataset for this exercise is available in the Rguroo dataset repository <span class="repo">Intro to Statistics using Rguroo</span>, with the dataset name <span class="data">Annual</span>.</p>
+</div>
+<div class="cell" data-tbl-alt="Annual Rainfall in Sydney, Australia">
+<div id="tbl-Annual" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-tbl-alt="Annual Rainfall in Sydney, Australia">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-Annual-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6.4: Annual Rainfall in Sydney, Australia
+</figcaption>
+<div aria-describedby="tbl-Annual-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: right;">amount</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">146.8</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">383.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">90.9</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">178.1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">267.5</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">95.5</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<!--
+  open-links-new-tab.html
+  Opens links to OTHER websites in a new tab, and tells screen-reader users so.
+  Links within the book (chapters, sections, figures, the skip link) open in the
+  same tab, so the browser's Back button works as readers expect.
+-->
+<style>
+  /* Small arrow after external links; hidden from screen readers, which hear
+     "(opens in a new tab)" instead. inline-block keeps it from being underlined. */
+  .new-tab-icon {
+    display: inline-block;
+    margin-left: 0.15em;
+    font-size: 0.8em;
+    text-decoration: none;
+  }
+</style>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("a[href]").forEach(function (link) {
+    var url;
+    try { url = new URL(link.getAttribute("href"), window.location.href); }
+    catch (e) { return; }
+
+    // Only web links that leave the book get a new tab.
+    if (!/^https?:$/.test(url.protocol) || url.origin === window.location.origin) return;
+
+    link.setAttribute("target", "_blank");
+    link.setAttribute("rel", "noopener noreferrer");
+
+    // Show a small arrow on screen (ignored by screen readers)...
+    if (!link.querySelector(".new-tab-icon")) {
+      var icon = document.createElement("span");
+      icon.className = "new-tab-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = "↗";   // ↗
+      link.appendChild(icon);
+    }
+
+    // ...and announce the new tab to screen readers (hidden on screen).
+    if (!link.querySelector(".new-tab-note")) {
+      var note = document.createElement("span");
+      note.className = "visually-hidden new-tab-note";
+      note.textContent = " (opens in a new tab)";
+      link.appendChild(note);
+    }
+  });
+});
+</script>
+<!--
+  accessible-callouts.html
+  Makes Quarto's collapsible callouts usable by keyboard and screen readers.
+  For every collapsible callout header it:
+    1. turns the header into a real button that Tab can reach,
+    2. opens/closes it with Enter or Space (same as a mouse click),
+    3. names the button with the callout's own title instead of "Toggle callout",
+    4. marks icon images in the title as decorative (alt="").
+  Bootstrap already keeps aria-expanded (open/closed) up to date.
+-->
+<style>
+  .callout-header[role="button"]:focus-visible {
+    outline: 3px solid #0072B2;
+    outline-offset: 2px;
+  }
+</style>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  // Icons in every callout title (collapsible or not) are decorative.
+  document.querySelectorAll(".callout-header img:not([alt]), .callout-title-container img:not([alt])").forEach(function (img) {
+    img.setAttribute("alt", "");
+  });
+
+  document.querySelectorAll('.callout-header[data-bs-toggle="collapse"]').forEach(function (header) {
+    var titleEl = header.querySelector(".callout-title-container");
+    // Callout title, without emoji (screen readers read 🔎 aloud as "magnifying glass").
+    var title = titleEl ? titleEl.textContent
+      .replace(/[\p{Extended_Pictographic}️]/gu, "")
+      .replace(/\s+/g, " ").trim() : "";
+
+    // A solution callout is named after the example right before it,
+    // e.g. "Solution to Example 4.1", so each one is distinct.
+    var callout = header.closest(".callout");
+    if (callout && callout.classList.contains("solution-callout")) {
+      var prev = callout.previousElementSibling;
+      for (var n = 0; prev && n < 5; n++, prev = prev.previousElementSibling) {
+        if (prev.classList.contains("solution-callout")) break;
+        if (prev.classList.contains("example")) {
+          var t = prev.querySelector(".theorem-title");
+          var m = t && t.textContent.match(/Example\s+[\d.]+/);
+          if (m) title = (title || "Solution") + " to " + m[0];
+          break;
+        }
+      }
+    }
+
+    header.setAttribute("role", "button");
+    header.setAttribute("tabindex", "0");
+    header.setAttribute("aria-label", title || "Show or hide content");
+
+    header.querySelectorAll("img:not([alt])").forEach(function (img) {
+      img.setAttribute("alt", "");
+    });
+
+    header.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        header.click();
+      }
+    });
+  });
+});
+</script>
+<!--
+  pronunciation.html  (included after the page body)
+  Fixes how screen readers pronounce a few words, without changing what the
+  page looks like:
+    Rguroo        -> "Arguroo"  (one word: the letter R run into "guroo")
+    p0, p₀, H0    -> "p zero", "H zero"   (VoiceOver read "p0" as "page zero")
+  Visible text keeps its spelling; a hidden spoken version is placed next to
+  it and the visible word is hidden from screen readers. Image descriptions
+  (alt) and labels (aria-label) are rewritten directly, since nobody sees them.
+-->
+<script>
+(function () {
+  // How screen readers should say "Rguroo". Spelled phonetically so it is
+  // read as one word; change this one line to adjust the pronunciation.
+  var SAY_RGUROO = "Arguroo";
+
+  var RULES = [
+    [/\bRguroo\b/g, SAY_RGUROO],
+    [/\b([pPH])(?:0|₀)(?![\w.])/g, "$1 zero"],          // p0, p₀, H0, H₀
+    [/(μ|\bmu)(?:0|₀)(?![\w.])/g, "mu zero"]        // μ0, μ₀
+  ];
+  var TEST = /Rguroo|[pPH](?:0|₀)|(?:μ|mu)(?:0|₀)/;
+
+  function spoken(text) {
+    RULES.forEach(function (r) { text = text.replace(r[0], r[1]); });
+    return text;
+  }
+
+  // 1. Attributes only screen readers use.
+  function fixAttributes(root) {
+    root.querySelectorAll("img[alt], [aria-label]").forEach(function (el) {
+      ["alt", "aria-label"].forEach(function (name) {
+        var v = el.getAttribute(name);
+        if (v && TEST.test(v)) el.setAttribute(name, spoken(v));
+      });
+    });
+  }
+
+  // 2. Links, headings and buttons (table of contents, chapter list, titles):
+  //    Safari/VoiceOver name these from their visible text, so give them a
+  //    spoken name directly.
+  function readableText(el) {
+    var copy = el.cloneNode(true);
+    copy.querySelectorAll("[aria-hidden='true']").forEach(function (h) { h.remove(); });
+    return copy.textContent.replace(/\s+/g, " ").trim();
+  }
+  function fixNames(root) {
+    root.querySelectorAll("a, h1, h2, h3, h4, h5, h6, button, [role='button'], .sidebar-title")
+      .forEach(function (el) {
+        if (el.hasAttribute("aria-label")) return;
+        var text = readableText(el);
+        if (TEST.test(text)) el.setAttribute("aria-label", spoken(text));
+      });
+  }
+
+  // 3. Other visible text: show the original, speak the corrected version.
+  var SKIP = "script, style, code, pre, mjx-container, .visually-hidden, [aria-hidden='true'], title";
+  function fixText(root) {
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        if (!TEST.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
+        var p = n.parentElement;
+        if (!p || p.closest(SKIP)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (n) {
+      var text = n.nodeValue, frag = document.createDocumentFragment(), last = 0;
+      var re = /\bRguroo\b|\b[pPH](?:0|₀)(?![\w.])|(?:μ|\bmu)(?:0|₀)(?![\w.])/g, m;
+      while ((m = re.exec(text))) {
+        frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        var seen = document.createElement("span");
+        seen.setAttribute("aria-hidden", "true");
+        seen.textContent = m[0];
+        var heard = document.createElement("span");
+        heard.className = "visually-hidden";
+        heard.textContent = spoken(m[0]);
+        frag.appendChild(seen);
+        frag.appendChild(heard);
+        last = m.index + m[0].length;
+      }
+      frag.appendChild(document.createTextNode(text.slice(last)));
+      n.parentNode.replaceChild(frag, n);
+    });
+  }
+
+  // 4. Reading flow. Safari gives VoiceOver every differently styled piece of
+  //    a sentence (type-in text, field and dropdown names, variables, buttons,
+  //    formulas) as a separate item, so VO+arrow stops at each one. Mark such
+  //    sentences as one piece of text (role="text", used only by Safari and
+  //    VoiceOver). Links and buttons are kept outside these pieces so they
+  //    stay separately reachable; items with nested blocks are left alone.
+  var STYLED = "span[class], mjx-container";
+  var BLOCKS = "ul, ol, p, div, table, figure, pre";
+  var INTERACTIVE = "a, button, input, select, textarea, [tabindex]:not([tabindex='-1']), [role='button']";
+  function isInteractive(node) {
+    return node.nodeType === 1 && (node.matches(INTERACTIVE) || node.querySelector(INTERACTIVE));
+  }
+  // Wrap a run of sibling nodes in one role="text" span, if it has styled words.
+  function wrapRun(parent, nodes) {
+    var styled = nodes.some(function (n) {
+      return n.nodeType === 1 && (n.matches(STYLED) || n.querySelector(STYLED));
+    });
+    if (!styled || nodes.length < 2) return;
+    var wrap = document.createElement("span");
+    wrap.setAttribute("role", "text");
+    parent.insertBefore(wrap, nodes[0]);
+    nodes.forEach(function (n) { wrap.appendChild(n); });
+  }
+  function fixReadingFlow(root) {
+    root.querySelectorAll("main p, main li").forEach(function (el) {
+      if (el.querySelector("[role='text']") || el.querySelector(BLOCKS)) return;
+      if (!el.querySelector(STYLED)) return;
+      // Split at links/buttons: the text between them is read as one piece,
+      // and the links themselves stay separately reachable.
+      var run = [];
+      Array.prototype.slice.call(el.childNodes).forEach(function (n) {
+        if (isInteractive(n)) { wrapRun(el, run); run = []; }
+        else run.push(n);
+      });
+      wrapRun(el, run);
+    });
+  }
+
+  // Run after the other page scripts have set their labels.
+  window.addEventListener("load", function () {
+    fixAttributes(document);
+    fixNames(document);
+    fixText(document.body);
+    fixReadingFlow(document);
+  });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    // For code content inside modals, clipBoardJS needs to be initialized with a container option
+    // TODO: Check when it could be a function (https://github.com/zenorocha/clipboard.js/issues/860)
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      // TODO in 1.5, we should make sure this works without a callout special case
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./Discrete Probability Distribution.html" class="pagination-link" aria-label="Discrete Probability Distribution">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Discrete Probability Distribution</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./Sampling Distributions.html" class="pagination-link" aria-label="Sampling Distributions and the Central Limit Theorem">
+        <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Sampling Distributions and the Central Limit Theorem</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

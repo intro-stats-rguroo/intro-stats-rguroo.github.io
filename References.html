@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.5.57">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>14&nbsp; References – Introductory Statistics: A Conceptual Approach Using Rguroo</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./accessibility.html" rel="next">
+<link href="./anova.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<!--
+  math-speech.html  (included in the page <head>, before MathJax loads)
+  Makes formulas readable by VoiceOver and other screen readers.
+  MathJax normally exposes each formula as hidden MathML, which Safari +
+  VoiceOver often skip. Here MathJax's speech engine (SRE) writes a spoken
+  version of each formula in ClearSpeak style, e.g. "x over 2 is less than or
+  equal to x bar"; "|" is read as "given" and A^c as "A complement".
+  The spoken words are placed in the sentence as hidden text and the drawn
+  formula is hidden from screen readers, so VoiceOver reads the formula as
+  part of the sentence (not as a separate "image"). Punctuation inside a
+  formula becomes a pause rather than the words "comma"/"period".
+  Formulas are also removed from the Tab order (MathJax made every formula a
+  Tab stop, about 450 per chapter); right-click still opens MathJax's menu.
+-->
+<script>
+window.MathJax = {
+  loader: { load: ["a11y/semantic-enrich"] },   // brings in the speech engine
+  options: { enableEnrichment: false },         // keep MathJax's own output unchanged
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(labelMath);
+    }
+  }
+};
+
+function labelMath() {
+  var containers = document.querySelectorAll("mjx-container");
+  containers.forEach(function (c) { c.removeAttribute("tabindex"); });
+
+  var sre = MathJax._ && MathJax._.a11y && MathJax._.a11y.sre && MathJax._.a11y.sre.Sre;
+  if (!sre) return;
+  // ClearSpeak, reading "|" as "given" (P(A | B) = "P of A given B").
+  return sre.setupEngine({ domain: "clearspeak", style: "VerticalLine_Given", locale: "en" })
+    .then(function () { return sre.sreReady(); })
+    .then(function () {
+      containers.forEach(function (c) {
+        if (c.hasAttribute("data-spoken")) return;
+        var math = c.querySelector("mjx-assistive-mml math");
+        if (!math) return;
+        var spoken;
+        try { spoken = sre.toSpeech(math.outerHTML); } catch (e) { return; }
+        if (!spoken) {
+          var raw = math.textContent.trim();
+          if (raw === "$") spoken = "dollar";            // prices written as \$1
+          else if (raw === "") {                          // spacing such as \quad
+            c.setAttribute("aria-hidden", "true");
+            return;
+          } else return;
+        }
+        spoken = spoken
+          .replace(/ sub 0\b/g, " zero")                    // p_0 -> "p zero", H_0 -> "H zero"
+          .replace(/ tilde /g, " is distributed as ")      // X ~ N(mu, sigma)
+          .replace(/ to the c-th power/g, " complement")   // A^c is the complement of A
+          .replace(/the c-th power of (\S+)/g, "$1 complement")   // same, short form
+          .replace(/percent sign/g, "percent")
+          .replace(/\b([pP]) minus values?\b/g, function (m, p) {     // \text{p-value}
+            return /values$/.test(m) ? p + "-values" : p + "-value"; })
+          // Punctuation inside a formula: pause instead of saying "comma"/"period".
+          .replace(/ comma\b/g, ",")
+          .replace(/ period\b/g, ".")
+          .replace(/ colon\b/g, ":")
+          .replace(/ semicolon\b/g, ";");
+        // Put the spoken words in the sentence as hidden text and hide the
+        // drawn formula from screen readers, so it is read in line with the
+        // surrounding text (not announced as a separate "image").
+        var say = document.createElement("span");
+        say.className = "visually-hidden math-speech";
+        say.textContent = spoken;
+        c.parentNode.insertBefore(say, c);
+        c.setAttribute("aria-hidden", "true");
+        c.setAttribute("data-spoken", "");
+      });
+    })
+    .catch(function () { /* if speech fails, MathJax's own MathML is still there */ });
+}
+</script>
+
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./References.html"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">References</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Introductory Statistics: A Conceptual Approach Using Rguroo</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Cover</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./preface.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./getting_started_with_rguroo.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Getting Started with Rguroo</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Statistical Basics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Statistical Basics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Graphical_Description_of_Data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Tabular and Graphical Description of Data</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Numerical-description-of-Data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Numerical Description of Data</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Probability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Probability</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Discrete Probability Distribution.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Discrete Probability Distribution</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Continuous Probability Distribution.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Continuous Probability Distribution</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Sampling Distributions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Sampling Distributions and the Central Limit Theorem</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./foundations_of_inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Foundations of Statistical Inference</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./proportion inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Inference for Population Proportions</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./mean inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Inference for Population Means</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Regression</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./chi_square_inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Chi-Square Tests for Categorical Data</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./anova.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Comparing Several Means: One-Way ANOVA</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./References.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">References</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./accessibility.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Accessibility Guide</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active" data-toc-expanded="3">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#works-cited" id="toc-works-cited" class="nav-link active" data-scroll-target="#works-cited"><span class="header-section-number">14.1</span> Works Cited</a></li>
+  <li><a href="#data-sources" id="toc-data-sources" class="nav-link" data-scroll-target="#data-sources"><span class="header-section-number">14.2</span> Data Sources</a>
+  <ul class="collapse">
+  <li><a href="#articles-books-and-reports" id="toc-articles-books-and-reports" class="nav-link" data-scroll-target="#articles-books-and-reports"><span class="header-section-number">14.2.1</span> Articles, Books, and Reports</a></li>
+  <li><a href="#websites-and-data-repositories" id="toc-websites-and-data-repositories" class="nav-link" data-scroll-target="#websites-and-data-repositories"><span class="header-section-number">14.2.2</span> Websites and Data Repositories</a></li>
+  </ul></li>
+  <li><a href="#data-notes" id="toc-data-notes" class="nav-link" data-scroll-target="#data-notes"><span class="header-section-number">14.3</span> Data Notes</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+<!--
+  skip-to-content.html
+  1. Adds skip buttons as the very first things on every page: to the main
+     content, to the right-hand "On this page" contents, and to the Chapters list.
+     They are hidden until a keyboard user presses Tab, then appear at the top-left.
+     They are buttons, not links, because Safari's Tab key skips links unless
+     "Press Tab to highlight each item on a webpage" is turned on.
+  2. Makes in-page links (the table of contents, the skip link, cross-references)
+     move keyboard and screen-reader focus to where they point, not just scroll.
+     Focus lands on the section's heading, so VoiceOver/NVDA announce it and
+     continue reading from there. Without this, Safari + VoiceOver stay stuck
+     in the table of contents after choosing an entry.
+-->
+<style>
+  .skip-link {
+    position: absolute;
+    font: inherit;
+    cursor: pointer;
+    left: -9999px;
+    top: 0;
+    z-index: 10000;
+    padding: 0.6rem 1rem;
+    background: #ffffff;
+    color: #0b3d91;
+    border: 3px solid #0072B2;
+    border-radius: 4px;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+  .skip-link:focus {
+    left: 0.5rem;
+    top: 0.5rem;
+  }
+  /* Keep headings clear of the fixed header when we land on them. */
+  #quarto-document-content :is(h1, h2, h3, h4, h5, h6, section, div) {
+    scroll-margin-top: 4rem;
+  }
+  /* Headings that receive focus from a link: no box around mouse clicks,
+     a clear outline for keyboard users. */
+  .focus-target:focus { outline: none; }
+  .focus-target:focus-visible { outline: 3px solid #0072B2; outline-offset: 4px; }
+</style>
+<div class="skip-links">
+  <button type="button" class="skip-link" data-target="quarto-document-content">Skip to main content</button>
+  <button type="button" class="skip-link" data-target="TOC">Skip to "On this page" (table of contents)</button>
+  <button type="button" class="skip-link" data-target="quarto-sidebar">Skip to Chapters</button>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var skips = document.querySelector(".skip-links");
+  var main = document.getElementById("quarto-document-content");
+  if (!skips || !main) return;
+
+  // Quarto places this include inside the main area, after the menus,
+  // so move the skip links to be the first thing in the page.
+  document.body.prepend(skips);
+
+  // Offer a skip button only when its target is on screen (the side menus
+  // are hidden on narrow windows and on the cover page).
+  function updateSkipLinks() {
+    skips.querySelectorAll(".skip-link").forEach(function (b) {
+      var t = document.getElementById(b.dataset.target);
+      b.hidden = !t || t.getClientRects().length === 0;
+    });
+  }
+  updateSkipLinks();
+  window.addEventListener("resize", updateSkipLinks);
+
+  // Quarto marks the right-hand contents as role="doc-toc", which Safari and
+  // VoiceOver do not list as a landmark; make it a standard navigation landmark.
+  var toc = document.getElementById("TOC");
+  if (toc) toc.setAttribute("role", "navigation");
+
+  // Give each menu a name, so screen readers list them distinctly
+  // (VoiceOver Rotor > Landmarks) instead of several plain "navigation"s.
+  [["#quarto-sidebar", "Chapters"],
+   ["#TOC", "On this page"],
+   [".quarto-secondary-nav", "Menu bar"],
+   ["nav.page-navigation", "Previous and next chapter"]
+  ].forEach(function (pair) {
+    var el = document.querySelector(pair[0]);
+    if (el && !el.hasAttribute("aria-label")) el.setAttribute("aria-label", pair[1]);
+  });
+
+  // The element that should receive focus for a link target:
+  // the heading of a section, or the element itself.
+  function focusTargetFor(el) {
+    if (el.tagName === "NAV") {
+      // A menu: land on the current entry, or else the first one.
+      return el.querySelector("a.active[href]") || el.querySelector("a[href]") || el;
+    }
+    if (el === main) {
+      // First heading that is actually shown (the cover page hides its titles).
+      var shown = Array.prototype.find.call(main.querySelectorAll("h1, h2"),
+        function (h) { return h.getClientRects().length > 0; });
+      return shown || main;
+    }
+    if (/^H[1-6]$/.test(el.tagName)) return el;
+    var first = el.firstElementChild;
+    if (first && /^H[1-6]$/.test(first.tagName)) return first;
+    return el;
+  }
+
+  function moveFocusTo(el) {
+    var target = focusTargetFor(el);
+    if (!target.hasAttribute("tabindex")) {
+      target.setAttribute("tabindex", "-1");
+      target.classList.add("focus-target");
+    }
+    target.scrollIntoView({ block: "start" });
+    target.focus({ preventScroll: true });
+  }
+
+  // Skip buttons.
+  skips.addEventListener("click", function (e) {
+    var b = e.target.closest(".skip-link");
+    var el = b && document.getElementById(b.dataset.target);
+    if (el) moveFocusTo(el);
+  });
+
+  // Quarto shows a preview popup of a figure/table when its cross-reference
+  // link is hovered OR focused. On focus, VoiceOver reads the whole preview
+  // while you are only moving past the link. Keep the mouse preview, drop the
+  // keyboard trigger: keyboard and screen-reader users press Enter to go to
+  // the figure itself (focus moves there, see below) when they want it.
+  window.addEventListener("load", function () {
+    document.querySelectorAll("a").forEach(function (a) {
+      if (a._tippy) a._tippy.setProps({ trigger: "mouseenter" });
+    });
+  });
+
+  // Any link to a spot on this same page: table of contents,
+  // cross-references to sections, figures, tables and examples.
+  document.addEventListener("click", function (e) {
+    var link = e.target.closest && e.target.closest("a[href*='#']");
+    if (!link) return;
+    var url = new URL(link.href, window.location.href);
+    if (url.origin !== window.location.origin || url.pathname !== window.location.pathname) return;
+    var id = decodeURIComponent(url.hash.slice(1));
+    var el = id && document.getElementById(id);
+    if (!el) return;
+    e.preventDefault();
+    if (window.location.hash !== url.hash) {
+      history.pushState(null, "", url.hash);   // keep Back and shareable links working
+    }
+    moveFocusTo(el);
+  });
+});
+</script>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">References</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="works-cited" class="level2" data-number="14.1">
+<h2 data-number="14.1" class="anchored" data-anchor-id="works-cited"><span class="header-section-number">14.1</span> Works Cited</h2>
+<p>Jamshidian, M., &amp; Jamshidian, P. (2026). Unraveling the mystery of equality in the null hypothesis: How using inequality enhances conceptual understanding of hypothesis testing for our introductory students. <em>Journal of Statistics and Data Science Education</em>, 1–11. <a href="https://doi.org/10.1080/26939169.2025.2610942" class="uri">https://doi.org/10.1080/26939169.2025.2610942</a></p>
+</section>
+<section id="data-sources" class="level2" data-number="14.2">
+<h2 data-number="14.2" class="anchored" data-anchor-id="data-sources"><span class="header-section-number">14.2</span> Data Sources</h2>
+<section id="articles-books-and-reports" class="level3" data-number="14.2.1">
+<h3 data-number="14.2.1" class="anchored" data-anchor-id="articles-books-and-reports"><span class="header-section-number">14.2.1</span> Articles, Books, and Reports</h3>
+<p>American Statistical Association. (n.d.). <em>ASA calls time on “statistically significant” in science research</em>. Retrieved July 16, 2019, from <a href="https://www.amstat.org/asa/News/ASA-Calls-Time-on-Statistically-Significant-in-Science-Research.aspx" class="uri">https://www.amstat.org/asa/News/ASA-Calls-Time-on-Statistically-Significant-in-Science-Research.aspx</a></p>
+<p>Australian Human Rights Commission. (1996). <em>Indigenous deaths in custody 1989–1996</em>. <a href="http://www.humanrights.gov.au/publications/indigenous-deaths-custody" class="uri">http://www.humanrights.gov.au/publications/indigenous-deaths-custody</a></p>
+<p>Bhat, R., &amp; Kushtagi, P. (2006). A re-look at the duration of human pregnancy. <em>Singapore Medical Journal</em>, <em>47</em>(12), 1044–1048. <a href="http://www.ncbi.nlm.nih.gov/pubmed/17139400" class="uri">http://www.ncbi.nlm.nih.gov/pubmed/17139400</a></p>
+<p>Boyle, P., Flowerdew, R., &amp; Williams, A. (1997). Evaluating the goodness of fit in models of sparse medical data: A simulation approach. <em>International Journal of Epidemiology</em>, <em>26</em>(3), 651–656. <a href="http://ije.oxfordjournals.org/content/26/3/651.full.pdf" class="uri">http://ije.oxfordjournals.org/content/26/3/651.full.pdf</a></p>
+<p>Centers for Disease Control and Prevention. (2012). <em>Autism and Developmental Disabilities Monitoring Network: 2012 community report</em>. <a href="http://www.cdc.gov/ncbddd/autism/documents/ADDM-2012-Community-Report.pdf" class="uri">http://www.cdc.gov/ncbddd/autism/documents/ADDM-2012-Community-Report.pdf</a></p>
+<p>College Board. (2012). <em>Total group profile report</em>. <a href="http://media.collegeboard.com/digitalServices/pdf/research/TotalGroup-2012.pdf" class="uri">http://media.collegeboard.com/digitalServices/pdf/research/TotalGroup-2012.pdf</a></p>
+<p>11 little-known facts about left-handers. (2012, October 29). <em>HuffPost</em>. <a href="http://www.huffingtonpost.com/2012/10/29/left-handed-facts-lefties_n_2005864.html" class="uri">http://www.huffingtonpost.com/2012/10/29/left-handed-facts-lefties_n_2005864.html</a></p>
+<p>Federal Trade Commission. (2008). <em>Consumer fraud and identity theft complaint data: January–December 2007</em>. <a href="http://www.ftc.gov/opa/2008/02/fraud.pdf" class="uri">http://www.ftc.gov/opa/2008/02/fraud.pdf</a></p>
+<p>Flanagan, R., Rooney, C., &amp; Griffiths, C. (2005). Fatal poisoning in childhood, England &amp; Wales 1968–2000. <em>Forensic Science International</em>, <em>148</em>, 121–129. <a href="http://www.cdc.gov/nchs/data/ice/fatal_poisoning_child.pdf" class="uri">http://www.cdc.gov/nchs/data/ice/fatal_poisoning_child.pdf</a></p>
+<p>Gettler, L. T., McDade, T. W., Feranil, A. B., &amp; Kuzawa, C. W. (2011). Longitudinal evidence that fatherhood decreases testosterone in human males. <em>Proceedings of the National Academy of Sciences</em>. <a href="https://doi.org/10.1073/pnas.1105403108" class="uri">https://doi.org/10.1073/pnas.1105403108</a></p>
+<p>Ho, P. M., Bryson, C. L., &amp; Rumsfeld, J. S. (2009). Medication adherence. <em>Circulation</em>, <em>119</em>(23), 3028–3035. <a href="http://circ.ahajournals.org/content/119/23/3028" class="uri">http://circ.ahajournals.org/content/119/23/3028</a></p>
+<p>Janssen, P. A., Thiessen, P., Klein, M. C., Whitfield, M. F., MacNab, Y. C., &amp; Cullis-Kuhl, S. C. (2007). Standards for the measurement of birth weight, length and head circumference at term in neonates of European, Chinese and South Asian ancestry. <em>Open Medicine</em>, <em>1</em>(2), e74–e88. <a href="http://www.ncbi.nlm.nih.gov/pmc/articles/PMC2802014/" class="uri">http://www.ncbi.nlm.nih.gov/pmc/articles/PMC2802014/</a></p>
+<p>Kuulasmaa, K., Hense, H., &amp; Tolonen, H. (1998). <em>Quality assessment of data on blood pressure in the WHO MONICA Project</em> (ISSN 2242-1246). World Health Organization, WHO MONICA Project. <a href="http://www.thl.fi/publications/monica/bp/bpqa.htm" class="uri">http://www.thl.fi/publications/monica/bp/bpqa.htm</a></p>
+<p>Lange, T. L., Royals, H. E., &amp; Connor, L. L. (1993). Influence of water chemistry on mercury concentration in largemouth bass from Florida lakes. <em>Transactions of the American Fisheries Society</em>, <em>122</em>, 74–84.</p>
+<p>Lawes, C., Hoorn, S., Law, M., &amp; Rodgers, A. (2004). High cholesterol. In M. Ezzati, A. Lopez, A. Rodgers, &amp; C. Murray (Eds.), <em>Comparative quantification of health risks</em> (Vol. 1, pp.&nbsp;391–496). World Health Organization. <a href="http://www.who.int/publications/cra/chapters/volume1/0391-0496.pdf" class="uri">http://www.who.int/publications/cra/chapters/volume1/0391-0496.pdf</a></p>
+<p>Lee, A. (1994). <em>Data analysis: An introduction based on R</em>. Auckland. <a href="http://www.statsci.org/data/oz/nzrivers.html" class="uri">http://www.statsci.org/data/oz/nzrivers.html</a></p>
+<p>Office of the Assistant Secretary for Planning and Evaluation. (2013). <em>Health insurance marketplace premiums for 2014</em> [Issue brief]. U.S. Department of Health and Human Services. <a href="http://aspe.hhs.gov/health/reports/2013/marketplacepremiums/ib_premiumslandscape.pdf" class="uri">http://aspe.hhs.gov/health/reports/2013/marketplacepremiums/ib_premiumslandscape.pdf</a></p>
+<p>Olson, K., &amp; Hanson, J. (1997). Using Reiki to manage pain: A preliminary report. <em>Cancer Prevention &amp; Control</em>, <em>1</em>(2), 108–113. <a href="http://www.ncbi.nlm.nih.gov/pubmed/9765732" class="uri">http://www.ncbi.nlm.nih.gov/pubmed/9765732</a></p>
+<p>Ovegård, M., Berndt, K., &amp; Lunneryd, S. (2012). Condition indices of Atlantic cod (<em>Gadus morhua</em>) biased by capturing method. <em>ICES Journal of Marine Science</em>. <a href="https://doi.org/10.1093/icesjms/fss145" class="uri">https://doi.org/10.1093/icesjms/fss145</a></p>
+<p>Saiki, M. K., Slotton, D. G., May, T. W., Ayers, S. M., &amp; Alpers, C. N. (2004). <em>Summary of total mercury concentrations in fillets of selected sport fishes collected during 2000–2003 from Lake Natoma, Sacramento County, California</em> (Data Series 103). U.S. Geological Survey.</p>
+<p>Sanchez, Y. W. (2016, October 20). Poll: Arizona voters still favor legalizing marijuana. <em>The Arizona Republic</em>. <a href="https://www.azcentral.com/story/news/politics/elections/2016/10/20/poll-arizona-marijuana-legalization-proposition-205/92417690/" class="uri">https://www.azcentral.com/story/news/politics/elections/2016/10/20/poll-arizona-marijuana-legalization-proposition-205/92417690/</a></p>
+<p>Schultz, S. T., Klonoff-Cohen, H. S., Wingard, D. L., Akshoomoff, N. A., Macera, C. A., Ji, M., &amp; Bacher, C. (2006). Breastfeeding, infant formula supplementation, and autistic disorder: The results of a parent survey. <em>International Breastfeeding Journal</em>, <em>1</em>, Article 16. <a href="https://doi.org/10.1186/1746-4358-1-16" class="uri">https://doi.org/10.1186/1746-4358-1-16</a></p>
+<p>U.S. Census Bureau. (2012). <em>Households by age of householder and size of household: 1990 to 2010</em> (Statistical Abstract of the United States: 2012, Table 62). <a href="http://www.census.gov/compendia/statab/2012/tables/12s0062.pdf" class="uri">http://www.census.gov/compendia/statab/2012/tables/12s0062.pdf</a></p>
+</section>
+<section id="websites-and-data-repositories" class="level3" data-number="14.2.2">
+<h3 data-number="14.2.2" class="anchored" data-anchor-id="websites-and-data-repositories"><span class="header-section-number">14.2.2</span> Websites and Data Repositories</h3>
+<p><em>Aboriginal deaths in custody</em>. (n.d.). Retrieved September 26, 2013, from <a href="http://www.statsci.org/data/oz/custody.html" class="uri">http://www.statsci.org/data/oz/custody.html</a></p>
+<p><em>Activities of dolphin groups</em>. (n.d.). Retrieved July 12, 2019, from <a href="http://www.statsci.org/data/general/dolpacti.html" class="uri">http://www.statsci.org/data/general/dolpacti.html</a></p>
+<p><em>Annual maximums of daily rainfall in Sydney</em>. (n.d.). Retrieved September 25, 2013, from <a href="http://www.statsci.org/data/oz/sydrain.html" class="uri">http://www.statsci.org/data/oz/sydrain.html</a></p>
+<p><em>AP exam scores</em>. (n.d.). Retrieved November 20, 2013, from <a href="http://wiki.stat.ucla.edu/socr/index.php/SOCR_Data_Dinov_030708_APExamScores" class="uri">http://wiki.stat.ucla.edu/socr/index.php/SOCR_Data_Dinov_030708_APExamScores</a></p>
+<p><em>Appliance life expectancy</em>. (n.d.). Retrieved November 8, 2013, from <a href="http://www.mrappliance.com/expert/life-guide/" class="uri">http://www.mrappliance.com/expert/life-guide/</a></p>
+<p><em>The best kids’ cereal</em>. (n.d.). Retrieved July 18, 2019, from <a href="https://www.ranker.com/list/best-kids-cereal/ranker-food" class="uri">https://www.ranker.com/list/best-kids-cereal/ranker-food</a></p>
+<p><em>Brain2BodyWeight</em>. (n.d.). Retrieved November 16, 2013, from <a href="http://wiki.stat.ucla.edu/socr/index.php/SOCR_Data_Brain2BodyWeight" class="uri">http://wiki.stat.ucla.edu/socr/index.php/SOCR_Data_Brain2BodyWeight</a></p>
+<p><em>The breakfast cereal data set</em>. (n.d.). Retrieved July 18, 2019, from <a href="https://www.idvbook.com/teaching-aid/data-sets/the-breakfast-cereal-data-set/" class="uri">https://www.idvbook.com/teaching-aid/data-sets/the-breakfast-cereal-data-set/</a></p>
+<p><em>Buy sushi grade fish online</em>. (n.d.). Retrieved November 20, 2013, from <a href="http://www.catalinaop.com/" class="uri">http://www.catalinaop.com/</a></p>
+<p><em>Calories datafile</em>. (n.d.). Retrieved December 7, 2013, from <a href="http://lib.stat.cmu.edu/DASL/Datafiles/Calories.html" class="uri">http://lib.stat.cmu.edu/DASL/Datafiles/Calories.html</a></p>
+<p><em>Cancer survival story</em>. (n.d.). Retrieved December 4, 2013, from <a href="http://lib.stat.cmu.edu/DASL/Stories/CancerSurvival.html" class="uri">http://lib.stat.cmu.edu/DASL/Stories/CancerSurvival.html</a></p>
+<p><em>Capital and rental values of Auckland properties</em>. (n.d.). Retrieved September 26, 2013, from <a href="http://www.statsci.org/data/oz/rentcap.html" class="uri">http://www.statsci.org/data/oz/rentcap.html</a></p>
+<p><em>Car preferences</em>. (n.d.). Retrieved July 11, 2019, from <a href="http://www.statsci.org/data/oz/carprefs.html" class="uri">http://www.statsci.org/data/oz/carprefs.html</a></p>
+<p><em>CDC features: New data on autism spectrum disorders</em>. (n.d.). Retrieved November 26, 2013, from <a href="http://www.cdc.gov/features/countingautism/" class="uri">http://www.cdc.gov/features/countingautism/</a></p>
+<p><em>CO2 emissions (metric tons per capita)</em>. (n.d.). Retrieved July 18, 2019, from <a href="https://data.worldbank.org/indicator/EN.ATM.CO2E.PC" class="uri">https://data.worldbank.org/indicator/EN.ATM.CO2E.PC</a></p>
+<p><em>Consumer Price Index data from 1913 to 2019</em>. (2019, June 12). Retrieved July 10, 2019, from <a href="https://www.usinflationcalculator.com/inflation/consumer-price-index-and-annual-percent-changes-from-1913-to-2008/" class="uri">https://www.usinflationcalculator.com/inflation/consumer-price-index-and-annual-percent-changes-from-1913-to-2008/</a></p>
+<p><em>CPS news releases</em>. (n.d.). Retrieved July 8, 2019, from <a href="https://www.bls.gov/cps/" class="uri">https://www.bls.gov/cps/</a></p>
+<p><em>Cuckoo eggs in nest of other birds</em>. (n.d.). Retrieved December 4, 2013, from <a href="http://lib.stat.cmu.edu/DASL/Stories/cuckoo.html" class="uri">http://lib.stat.cmu.edu/DASL/Stories/cuckoo.html</a></p>
+<p><em>Current health expenditure (% of GDP)</em>. (n.d.). Retrieved July 9, 2019, from <a href="https://data.worldbank.org/indicator/SH.XPD.CHEX.GD.ZS" class="uri">https://data.worldbank.org/indicator/SH.XPD.CHEX.GD.ZS</a></p>
+<p><em>Data and statistics: Autism spectrum disorders</em>. (n.d.). Retrieved October 21, 2013, from <a href="http://www.cdc.gov/ncbddd/autism/data.html" class="uri">http://www.cdc.gov/ncbddd/autism/data.html</a></p>
+<p><em>Deaths from firearms</em>. (n.d.). Retrieved September 26, 2013, from <a href="http://www.statsci.org/data/oz/firearms.html" class="uri">http://www.statsci.org/data/oz/firearms.html</a></p>
+<p><em>Education by age datafile</em>. (n.d.). Retrieved December 5, 2013, from <a href="http://lib.stat.cmu.edu/DASL/Datafiles/Educationbyage.html" class="uri">http://lib.stat.cmu.edu/DASL/Datafiles/Educationbyage.html</a></p>
+<p><em>Encyclopedia Titanica</em>. (n.d.). Retrieved November 9, 2013, from <a href="http://www.encyclopedia-titanica.org/" class="uri">http://www.encyclopedia-titanica.org/</a></p>
+<p><em>Fertility rate, total (births per woman)</em>. (n.d.). Retrieved July 8, 2019, from <a href="https://data.worldbank.org/indicator/SP.DYN.TFRT.IN" class="uri">https://data.worldbank.org/indicator/SP.DYN.TFRT.IN</a></p>
+<p><em>Find out how many calories in beer?</em> (n.d.). Retrieved July 21, 2019, from <a href="https://www.beer100.com/beer-calories/" class="uri">https://www.beer100.com/beer-calories/</a></p>
+<p><em>Friday the thirteenth data</em>. (n.d.). <a href="https://www3.nd.edu/~busiforc/handouts/Data%20and%20Stories/t%20test/Friday%20The%20Thirteenth/Friday%20The%20Thirteenth%20Data.html" class="uri">https://www3.nd.edu/~busiforc/handouts/Data%20and%20Stories/t%20test/Friday%20The%20Thirteenth/Friday%20The%20Thirteenth%20Data.html</a></p>
+<p><em>Global Health Observatory data repository: African Region</em>. (n.d.). Retrieved October 9, 2013, from <a href="http://apps.who.int/gho/athena/data/download.xsl?format=xml&amp;target=GHO/MORT_400&amp;profile=excel&amp;filter=AGEGROUP:YEARS05-14;AGEGROUP:YEARS15-29;AGEGROUP:YEARS30-49;AGEGROUP:YEARS50-69;AGEGROUP:YEARS70+;MGHEREG:REG6_AFR;GHECAUSES:*;SEX:*" class="uri">http://apps.who.int/gho/athena/data/download.xsl?format=xml&amp;target=GHO/MORT_400&amp;profile=excel&amp;filter=AGEGROUP:YEARS05-14;AGEGROUP:YEARS15-29;AGEGROUP:YEARS30-49;AGEGROUP:YEARS50-69;AGEGROUP:YEARS70+;MGHEREG:REG6_AFR;GHECAUSES:*;SEX:*</a></p>
+<p><em>Global Health Observatory data repository: European Region</em>. (n.d.). <a href="http://apps.who.int/gho/athena/data/download.xsl?format=xml&amp;target=GHO/WHOSIS_000001&amp;profile=excel&amp;filter=COUNTRY:*;SEX:*;REGION:EUR" class="uri">http://apps.who.int/gho/athena/data/download.xsl?format=xml&amp;target=GHO/WHOSIS_000001&amp;profile=excel&amp;filter=COUNTRY:*;SEX:*;REGION:EUR</a></p>
+<p><em>Helmet sizes for New Zealand Air Force</em>. (n.d.). Retrieved July 20, 2019, from <a href="http://www.statsci.org/data/oz/nzhelmet.html" class="uri">http://www.statsci.org/data/oz/nzhelmet.html</a></p>
+<p><em>Kiama blowhole eruptions</em>. (n.d.). Retrieved September 25, 2013, from <a href="http://www.statsci.org/data/oz/kiama.html" class="uri">http://www.statsci.org/data/oz/kiama.html</a></p>
+<p>Kozak, K. (2019). <em>Survey results from surveys collected in statistics class at Coconino Community College</em> [Unpublished raw data].</p>
+<p><em>Labor force participation rate, female (% of female population ages 15+) (modeled ILO estimate)</em>. (n.d.). Retrieved July 20, 2019, from <a href="https://data.worldbank.org/indicator/SL.TLF.CACT.FE.ZS" class="uri">https://data.worldbank.org/indicator/SL.TLF.CACT.FE.ZS</a></p>
+<p><em>Life expectancy at birth</em>. (n.d.). Retrieved October 14, 2013, from <a href="http://data.worldbank.org/indicator/SP.DYN.LE00.IN" class="uri">http://data.worldbank.org/indicator/SP.DYN.LE00.IN</a></p>
+<p><em>Life expectancy in Southeast Asia</em>. (n.d.). Retrieved September 23, 2013, from <a href="http://apps.who.int/gho/data/node.main.688" class="uri">http://apps.who.int/gho/data/node.main.688</a></p>
+<p>Madison, J. (2007, December 2). <em>M&amp;M’s color distribution analysis</em>. <a href="https://joshmadison.com/2007/12/02/mms-color-distribution-analysis/" class="uri">https://joshmadison.com/2007/12/02/mms-color-distribution-analysis/</a></p>
+<p><em>Magazine ads readability</em>. (n.d.). Retrieved December 4, 2013, from <a href="http://lib.stat.cmu.edu/DASL/Datafiles/magadsdat.html" class="uri">http://lib.stat.cmu.edu/DASL/Datafiles/magadsdat.html</a></p>
+<p><em>Maintaining balance while concentrating</em>. (n.d.). Retrieved July 19, 2019, from <a href="http://www.statsci.org/data/general/balaconc.html" class="uri">http://www.statsci.org/data/general/balaconc.html</a></p>
+<p><em>MLB heights and weights</em>. (n.d.). Retrieved November 16, 2013, from <a href="http://wiki.stat.ucla.edu/socr/index.php/SOCR_Data_MLB_HeightsWeights" class="uri">http://wiki.stat.ucla.edu/socr/index.php/SOCR_Data_MLB_HeightsWeights</a></p>
+<p>National Weather Service. (2016, November 15). <em>1950 Oklahoma tornadoes</em>. <a href="https://www.weather.gov/oun/tornadodata-ok-1950" class="uri">https://www.weather.gov/oun/tornadodata-ok-1950</a></p>
+<p><em>NISER 081107 ID data</em>. (n.d.). Retrieved July 18, 2019, from <a href="http://wiki.stat.ucla.edu/socr/index.php/NISER_081107_ID_Data" class="uri">http://wiki.stat.ucla.edu/socr/index.php/NISER_081107_ID_Data</a></p>
+<p><em>OECD economic development</em>. (n.d.). Retrieved December 4, 2013, from <a href="http://lib.stat.cmu.edu/DASL/Datafiles/oecdat.html" class="uri">http://lib.stat.cmu.edu/DASL/Datafiles/oecdat.html</a></p>
+<p><em>Popular kids datafile</em>. (n.d.). Retrieved December 5, 2013, from <a href="http://lib.stat.cmu.edu/DASL/Datafiles/PopularKids.html" class="uri">http://lib.stat.cmu.edu/DASL/Datafiles/PopularKids.html</a></p>
+<p><em>Population density (people per sq. km of land area)</em>. (n.d.). Retrieved July 9, 2019, from <a href="https://data.worldbank.org/indicator/EN.POP.DNST" class="uri">https://data.worldbank.org/indicator/EN.POP.DNST</a></p>
+<p>Population Reference Bureau. (n.d.). <em>DataFinder: Rankings</em>. Retrieved October 8, 2013, from <a href="http://www.prb.org/DataFinder/Topic/Rankings.aspx?ind=25" class="uri">http://www.prb.org/DataFinder/Topic/Rankings.aspx?ind=25</a></p>
+<p><em>Prediction of height from metacarpal bone length</em>. (n.d.). Retrieved July 9, 2019, from <a href="http://www.statsci.org/data/general/stature.html" class="uri">http://www.statsci.org/data/general/stature.html</a></p>
+<p><em>Pregnant women receiving prenatal care (%)</em>. (n.d.). Retrieved July 9, 2019, from <a href="https://data.worldbank.org/indicator/SH.STA.ANVC.ZS" class="uri">https://data.worldbank.org/indicator/SH.STA.ANVC.ZS</a></p>
+<p><em>Pulse rates before and after exercise</em>. (n.d.). Retrieved September 25, 2013, from <a href="http://www.statsci.org/data/oz/ms212.html" class="uri">http://www.statsci.org/data/oz/ms212.html</a></p>
+<p>Reserve Bank of Australia. (2019, May 13). <em>Statistical tables</em>. Retrieved July 10, 2019, from <a href="https://www.rba.gov.au/statistics/tables/" class="uri">https://www.rba.gov.au/statistics/tables/</a></p>
+<p>Ryan, B. F., Joiner, B. L., &amp; Ryan, T. A., Jr.&nbsp;(1985). <em>Cholesterol levels after heart attack</em>. <a href="http://www.statsci.org/data/general/cholest.html" class="uri">http://www.statsci.org/data/general/cholest.html</a></p>
+<p><em>Seafood online</em>. (n.d.). Retrieved November 20, 2013, from <a href="http://www.allfreshseafood.com/" class="uri">http://www.allfreshseafood.com/</a></p>
+<p><em>Smoking and cancer</em>. (n.d.). Retrieved December 4, 2013, from <a href="http://lib.stat.cmu.edu/DASL/Datafiles/cigcancerdat.html" class="uri">http://lib.stat.cmu.edu/DASL/Datafiles/cigcancerdat.html</a></p>
+<p><em>SOCR 012708 ID data: Hot dogs</em>. (n.d.). Retrieved November 13, 2013, from <a href="http://wiki.stat.ucla.edu/socr/index.php/SOCR_012708_ID_Data_HotDogs" class="uri">http://wiki.stat.ucla.edu/socr/index.php/SOCR_012708_ID_Data_HotDogs</a></p>
+<p><em>SOCR data 2008 world countries rankings</em>. (n.d.). Retrieved July 19, 2019, from <a href="http://wiki.stat.ucla.edu/socr/index.php/SOCR_Data_2008_World_CountriesRankings#SOCR_Data_-_Ranking_of_the_top_100_Countries_based_on_Political.2C_Economic.2C_Health.2C_and_Quality-of-Life_Factors" class="uri">http://wiki.stat.ucla.edu/socr/index.php/SOCR_Data_2008_World_CountriesRankings#SOCR_Data_-_Ranking_of_the_top_100_Countries_based_on_Political.2C_Economic.2C_Health.2C_and_Quality-of-Life_Factors</a></p>
+<p><em>SOCR data NIPS infant vitamin K shot data</em>. (n.d.). Retrieved November 16, 2013, from <a href="http://wiki.stat.ucla.edu/socr/index.php/SOCR_Data_NIPS_InfantVitK_ShotData" class="uri">http://wiki.stat.ucla.edu/socr/index.php/SOCR_Data_NIPS_InfantVitK_ShotData</a></p>
+<p><em>SOCR data Oct2009 ID NI</em>. (n.d.). Retrieved November 16, 2013, from <a href="http://wiki.stat.ucla.edu/socr/index.php/SOCR_Data_Oct2009_ID_NI" class="uri">http://wiki.stat.ucla.edu/socr/index.php/SOCR_Data_Oct2009_ID_NI</a></p>
+<p><em>Staff nurse – RN salary</em>. (n.d.). Retrieved November 8, 2013, from <a href="http://www1.salary.com/Staff-Nurse-RN-salary.html" class="uri">http://www1.salary.com/Staff-Nurse-RN-salary.html</a></p>
+<p><em>Time between nerve pulses</em>. (n.d.). Retrieved July 3, 2019, from <a href="http://www.statsci.org/data/general/nerve.html" class="uri">http://www.statsci.org/data/general/nerve.html</a></p>
+<p><em>Time of passages of play in rugby</em>. (n.d.). Retrieved September 25, 2013, from <a href="http://www.statsci.org/data/oz/rugby.html" class="uri">http://www.statsci.org/data/oz/rugby.html</a></p>
+<p>Tuition and fees, 1998–99 through 2018–19. (2018, December 31). <em>The Chronicle of Higher Education</em>. <a href="https://www.chronicle.com/interactives/tuition-and-fees" class="uri">https://www.chronicle.com/interactives/tuition-and-fees</a></p>
+<p>U.S. Census Bureau. (n.d.). <em>Current Population Survey, Annual Social and Economic Supplements</em>.</p>
+<p>U.S. Department of Agriculture, Agricultural Research Service. (2012). <em>What we eat in America</em>. <a href="http://www.ars.usda.gov/Services/docs.htm?docid=18349" class="uri">http://www.ars.usda.gov/Services/docs.htm?docid=18349</a></p>
+<p><em>UV radiation: Burden of disease by country</em>. (n.d.). Retrieved September 4, 2013, from <a href="http://apps.who.int/gho/data/node.main.165?lang=en" class="uri">http://apps.who.int/gho/data/node.main.165?lang=en</a></p>
+<p><em>Waste run up</em>. (n.d.). Retrieved December 4, 2013, from <a href="http://lib.stat.cmu.edu/DASL/Stories/wasterunup.html" class="uri">http://lib.stat.cmu.edu/DASL/Stories/wasterunup.html</a></p>
+<p><em>What percentage of people have green eyes?</em> (n.d.). Retrieved October 21, 2013, from <a href="http://www.ask.com/question/what-percentage-of-people-have-green-eyes" class="uri">http://www.ask.com/question/what-percentage-of-people-have-green-eyes</a></p>
+</section>
+</section>
+<section id="data-notes" class="level2" data-number="14.3">
+<h2 data-number="14.3" class="anchored" data-anchor-id="data-notes"><span class="header-section-number">14.3</span> Data Notes</h2>
+<p>Data from a company were provided by John Matic, who worked with the company. The company’s name is fictitious, but the data are from an actual company.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<!--
+  open-links-new-tab.html
+  Opens links to OTHER websites in a new tab, and tells screen-reader users so.
+  Links within the book (chapters, sections, figures, the skip link) open in the
+  same tab, so the browser's Back button works as readers expect.
+-->
+<style>
+  /* Small arrow after external links; hidden from screen readers, which hear
+     "(opens in a new tab)" instead. inline-block keeps it from being underlined. */
+  .new-tab-icon {
+    display: inline-block;
+    margin-left: 0.15em;
+    font-size: 0.8em;
+    text-decoration: none;
+  }
+</style>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("a[href]").forEach(function (link) {
+    var url;
+    try { url = new URL(link.getAttribute("href"), window.location.href); }
+    catch (e) { return; }
+
+    // Only web links that leave the book get a new tab.
+    if (!/^https?:$/.test(url.protocol) || url.origin === window.location.origin) return;
+
+    link.setAttribute("target", "_blank");
+    link.setAttribute("rel", "noopener noreferrer");
+
+    // Show a small arrow on screen (ignored by screen readers)...
+    if (!link.querySelector(".new-tab-icon")) {
+      var icon = document.createElement("span");
+      icon.className = "new-tab-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = "↗";   // ↗
+      link.appendChild(icon);
+    }
+
+    // ...and announce the new tab to screen readers (hidden on screen).
+    if (!link.querySelector(".new-tab-note")) {
+      var note = document.createElement("span");
+      note.className = "visually-hidden new-tab-note";
+      note.textContent = " (opens in a new tab)";
+      link.appendChild(note);
+    }
+  });
+});
+</script>
+<!--
+  accessible-callouts.html
+  Makes Quarto's collapsible callouts usable by keyboard and screen readers.
+  For every collapsible callout header it:
+    1. turns the header into a real button that Tab can reach,
+    2. opens/closes it with Enter or Space (same as a mouse click),
+    3. names the button with the callout's own title instead of "Toggle callout",
+    4. marks icon images in the title as decorative (alt="").
+  Bootstrap already keeps aria-expanded (open/closed) up to date.
+-->
+<style>
+  .callout-header[role="button"]:focus-visible {
+    outline: 3px solid #0072B2;
+    outline-offset: 2px;
+  }
+</style>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  // Icons in every callout title (collapsible or not) are decorative.
+  document.querySelectorAll(".callout-header img:not([alt]), .callout-title-container img:not([alt])").forEach(function (img) {
+    img.setAttribute("alt", "");
+  });
+
+  document.querySelectorAll('.callout-header[data-bs-toggle="collapse"]').forEach(function (header) {
+    var titleEl = header.querySelector(".callout-title-container");
+    // Callout title, without emoji (screen readers read 🔎 aloud as "magnifying glass").
+    var title = titleEl ? titleEl.textContent
+      .replace(/[\p{Extended_Pictographic}️]/gu, "")
+      .replace(/\s+/g, " ").trim() : "";
+
+    // A solution callout is named after the example right before it,
+    // e.g. "Solution to Example 4.1", so each one is distinct.
+    var callout = header.closest(".callout");
+    if (callout && callout.classList.contains("solution-callout")) {
+      var prev = callout.previousElementSibling;
+      for (var n = 0; prev && n < 5; n++, prev = prev.previousElementSibling) {
+        if (prev.classList.contains("solution-callout")) break;
+        if (prev.classList.contains("example")) {
+          var t = prev.querySelector(".theorem-title");
+          var m = t && t.textContent.match(/Example\s+[\d.]+/);
+          if (m) title = (title || "Solution") + " to " + m[0];
+          break;
+        }
+      }
+    }
+
+    header.setAttribute("role", "button");
+    header.setAttribute("tabindex", "0");
+    header.setAttribute("aria-label", title || "Show or hide content");
+
+    header.querySelectorAll("img:not([alt])").forEach(function (img) {
+      img.setAttribute("alt", "");
+    });
+
+    header.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        header.click();
+      }
+    });
+  });
+});
+</script>
+<!--
+  pronunciation.html  (included after the page body)
+  Fixes how screen readers pronounce a few words, without changing what the
+  page looks like:
+    Rguroo        -> "Arguroo"  (one word: the letter R run into "guroo")
+    p0, p₀, H0    -> "p zero", "H zero"   (VoiceOver read "p0" as "page zero")
+  Visible text keeps its spelling; a hidden spoken version is placed next to
+  it and the visible word is hidden from screen readers. Image descriptions
+  (alt) and labels (aria-label) are rewritten directly, since nobody sees them.
+-->
+<script>
+(function () {
+  // How screen readers should say "Rguroo". Spelled phonetically so it is
+  // read as one word; change this one line to adjust the pronunciation.
+  var SAY_RGUROO = "Arguroo";
+
+  var RULES = [
+    [/\bRguroo\b/g, SAY_RGUROO],
+    [/\b([pPH])(?:0|₀)(?![\w.])/g, "$1 zero"],          // p0, p₀, H0, H₀
+    [/(μ|\bmu)(?:0|₀)(?![\w.])/g, "mu zero"]        // μ0, μ₀
+  ];
+  var TEST = /Rguroo|[pPH](?:0|₀)|(?:μ|mu)(?:0|₀)/;
+
+  function spoken(text) {
+    RULES.forEach(function (r) { text = text.replace(r[0], r[1]); });
+    return text;
+  }
+
+  // 1. Attributes only screen readers use.
+  function fixAttributes(root) {
+    root.querySelectorAll("img[alt], [aria-label]").forEach(function (el) {
+      ["alt", "aria-label"].forEach(function (name) {
+        var v = el.getAttribute(name);
+        if (v && TEST.test(v)) el.setAttribute(name, spoken(v));
+      });
+    });
+  }
+
+  // 2. Links, headings and buttons (table of contents, chapter list, titles):
+  //    Safari/VoiceOver name these from their visible text, so give them a
+  //    spoken name directly.
+  function readableText(el) {
+    var copy = el.cloneNode(true);
+    copy.querySelectorAll("[aria-hidden='true']").forEach(function (h) { h.remove(); });
+    return copy.textContent.replace(/\s+/g, " ").trim();
+  }
+  function fixNames(root) {
+    root.querySelectorAll("a, h1, h2, h3, h4, h5, h6, button, [role='button'], .sidebar-title")
+      .forEach(function (el) {
+        if (el.hasAttribute("aria-label")) return;
+        var text = readableText(el);
+        if (TEST.test(text)) el.setAttribute("aria-label", spoken(text));
+      });
+  }
+
+  // 3. Other visible text: show the original, speak the corrected version.
+  var SKIP = "script, style, code, pre, mjx-container, .visually-hidden, [aria-hidden='true'], title";
+  function fixText(root) {
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        if (!TEST.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
+        var p = n.parentElement;
+        if (!p || p.closest(SKIP)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (n) {
+      var text = n.nodeValue, frag = document.createDocumentFragment(), last = 0;
+      var re = /\bRguroo\b|\b[pPH](?:0|₀)(?![\w.])|(?:μ|\bmu)(?:0|₀)(?![\w.])/g, m;
+      while ((m = re.exec(text))) {
+        frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        var seen = document.createElement("span");
+        seen.setAttribute("aria-hidden", "true");
+        seen.textContent = m[0];
+        var heard = document.createElement("span");
+        heard.className = "visually-hidden";
+        heard.textContent = spoken(m[0]);
+        frag.appendChild(seen);
+        frag.appendChild(heard);
+        last = m.index + m[0].length;
+      }
+      frag.appendChild(document.createTextNode(text.slice(last)));
+      n.parentNode.replaceChild(frag, n);
+    });
+  }
+
+  // 4. Reading flow. Safari gives VoiceOver every differently styled piece of
+  //    a sentence (type-in text, field and dropdown names, variables, buttons,
+  //    formulas) as a separate item, so VO+arrow stops at each one. Mark such
+  //    sentences as one piece of text (role="text", used only by Safari and
+  //    VoiceOver). Links and buttons are kept outside these pieces so they
+  //    stay separately reachable; items with nested blocks are left alone.
+  var STYLED = "span[class], mjx-container";
+  var BLOCKS = "ul, ol, p, div, table, figure, pre";
+  var INTERACTIVE = "a, button, input, select, textarea, [tabindex]:not([tabindex='-1']), [role='button']";
+  function isInteractive(node) {
+    return node.nodeType === 1 && (node.matches(INTERACTIVE) || node.querySelector(INTERACTIVE));
+  }
+  // Wrap a run of sibling nodes in one role="text" span, if it has styled words.
+  function wrapRun(parent, nodes) {
+    var styled = nodes.some(function (n) {
+      return n.nodeType === 1 && (n.matches(STYLED) || n.querySelector(STYLED));
+    });
+    if (!styled || nodes.length < 2) return;
+    var wrap = document.createElement("span");
+    wrap.setAttribute("role", "text");
+    parent.insertBefore(wrap, nodes[0]);
+    nodes.forEach(function (n) { wrap.appendChild(n); });
+  }
+  function fixReadingFlow(root) {
+    root.querySelectorAll("main p, main li").forEach(function (el) {
+      if (el.querySelector("[role='text']") || el.querySelector(BLOCKS)) return;
+      if (!el.querySelector(STYLED)) return;
+      // Split at links/buttons: the text between them is read as one piece,
+      // and the links themselves stay separately reachable.
+      var run = [];
+      Array.prototype.slice.call(el.childNodes).forEach(function (n) {
+        if (isInteractive(n)) { wrapRun(el, run); run = []; }
+        else run.push(n);
+      });
+      wrapRun(el, run);
+    });
+  }
+
+  // Run after the other page scripts have set their labels.
+  window.addEventListener("load", function () {
+    fixAttributes(document);
+    fixNames(document);
+    fixText(document.body);
+    fixReadingFlow(document);
+  });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    // For code content inside modals, clipBoardJS needs to be initialized with a container option
+    // TODO: Check when it could be a function (https://github.com/zenorocha/clipboard.js/issues/860)
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      // TODO in 1.5, we should make sure this works without a callout special case
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./anova.html" class="pagination-link" aria-label="Comparing Several Means: One-Way ANOVA">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Comparing Several Means: One-Way ANOVA</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./accessibility.html" class="pagination-link" aria-label="Accessibility Guide">
+        <span class="nav-page-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Accessibility Guide</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

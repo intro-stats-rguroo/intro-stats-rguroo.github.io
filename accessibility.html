@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.5.57">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Appendix A — Accessibility Guide – Introductory Statistics: A Conceptual Approach Using Rguroo</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./References.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<!--
+  math-speech.html  (included in the page <head>, before MathJax loads)
+  Makes formulas readable by VoiceOver and other screen readers.
+  MathJax normally exposes each formula as hidden MathML, which Safari +
+  VoiceOver often skip. Here MathJax's speech engine (SRE) writes a spoken
+  version of each formula in ClearSpeak style, e.g. "x over 2 is less than or
+  equal to x bar"; "|" is read as "given" and A^c as "A complement".
+  The spoken words are placed in the sentence as hidden text and the drawn
+  formula is hidden from screen readers, so VoiceOver reads the formula as
+  part of the sentence (not as a separate "image"). Punctuation inside a
+  formula becomes a pause rather than the words "comma"/"period".
+  Formulas are also removed from the Tab order (MathJax made every formula a
+  Tab stop, about 450 per chapter); right-click still opens MathJax's menu.
+-->
+<script>
+window.MathJax = {
+  loader: { load: ["a11y/semantic-enrich"] },   // brings in the speech engine
+  options: { enableEnrichment: false },         // keep MathJax's own output unchanged
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(labelMath);
+    }
+  }
+};
+
+function labelMath() {
+  var containers = document.querySelectorAll("mjx-container");
+  containers.forEach(function (c) { c.removeAttribute("tabindex"); });
+
+  var sre = MathJax._ && MathJax._.a11y && MathJax._.a11y.sre && MathJax._.a11y.sre.Sre;
+  if (!sre) return;
+  // ClearSpeak, reading "|" as "given" (P(A | B) = "P of A given B").
+  return sre.setupEngine({ domain: "clearspeak", style: "VerticalLine_Given", locale: "en" })
+    .then(function () { return sre.sreReady(); })
+    .then(function () {
+      containers.forEach(function (c) {
+        if (c.hasAttribute("data-spoken")) return;
+        var math = c.querySelector("mjx-assistive-mml math");
+        if (!math) return;
+        var spoken;
+        try { spoken = sre.toSpeech(math.outerHTML); } catch (e) { return; }
+        if (!spoken) {
+          var raw = math.textContent.trim();
+          if (raw === "$") spoken = "dollar";            // prices written as \$1
+          else if (raw === "") {                          // spacing such as \quad
+            c.setAttribute("aria-hidden", "true");
+            return;
+          } else return;
+        }
+        spoken = spoken
+          .replace(/ sub 0\b/g, " zero")                    // p_0 -> "p zero", H_0 -> "H zero"
+          .replace(/ tilde /g, " is distributed as ")      // X ~ N(mu, sigma)
+          .replace(/ to the c-th power/g, " complement")   // A^c is the complement of A
+          .replace(/the c-th power of (\S+)/g, "$1 complement")   // same, short form
+          .replace(/percent sign/g, "percent")
+          .replace(/\b([pP]) minus values?\b/g, function (m, p) {     // \text{p-value}
+            return /values$/.test(m) ? p + "-values" : p + "-value"; })
+          // Punctuation inside a formula: pause instead of saying "comma"/"period".
+          .replace(/ comma\b/g, ",")
+          .replace(/ period\b/g, ".")
+          .replace(/ colon\b/g, ":")
+          .replace(/ semicolon\b/g, ";");
+        // Put the spoken words in the sentence as hidden text and hide the
+        // drawn formula from screen readers, so it is read in line with the
+        // surrounding text (not announced as a separate "image").
+        var say = document.createElement("span");
+        say.className = "visually-hidden math-speech";
+        say.textContent = spoken;
+        c.parentNode.insertBefore(say, c);
+        c.setAttribute("aria-hidden", "true");
+        c.setAttribute("data-spoken", "");
+      });
+    })
+    .catch(function () { /* if speech fails, MathJax's own MathML is still there */ });
+}
+</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./accessibility.html">Appendices</a></li><li class="breadcrumb-item"><a href="./accessibility.html"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Accessibility Guide</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Introductory Statistics: A Conceptual Approach Using Rguroo</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Cover</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./preface.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./getting_started_with_rguroo.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Getting Started with Rguroo</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Statistical Basics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Statistical Basics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Graphical_Description_of_Data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Tabular and Graphical Description of Data</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Numerical-description-of-Data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Numerical Description of Data</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Probability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Probability</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Discrete Probability Distribution.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Discrete Probability Distribution</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Continuous Probability Distribution.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Continuous Probability Distribution</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Sampling Distributions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Sampling Distributions and the Central Limit Theorem</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./foundations_of_inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Foundations of Statistical Inference</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./proportion inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Inference for Population Proportions</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./mean inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Inference for Population Means</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Regression</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./chi_square_inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Chi-Square Tests for Categorical Data</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./anova.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Comparing Several Means: One-Way ANOVA</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./References.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">References</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./accessibility.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Accessibility Guide</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active" data-toc-expanded="3">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-access-quick-start" id="toc-sec-access-quick-start" class="nav-link active" data-scroll-target="#sec-access-quick-start"><span class="header-section-number">A.1</span> Quick start</a></li>
+  <li><a href="#sec-access-layout" id="toc-sec-access-layout" class="nav-link" data-scroll-target="#sec-access-layout"><span class="header-section-number">A.2</span> How each page is organized</a></li>
+  <li><a href="#sec-access-keyboard" id="toc-sec-access-keyboard" class="nav-link" data-scroll-target="#sec-access-keyboard"><span class="header-section-number">A.3</span> Moving around with the keyboard</a></li>
+  <li><a href="#sec-access-boxes" id="toc-sec-access-boxes" class="nav-link" data-scroll-target="#sec-access-boxes"><span class="header-section-number">A.4</span> Collapsible boxes</a></li>
+  <li><a href="#sec-access-math" id="toc-sec-access-math" class="nav-link" data-scroll-target="#sec-access-math"><span class="header-section-number">A.5</span> Formulas</a></li>
+  <li><a href="#sec-access-figures" id="toc-sec-access-figures" class="nav-link" data-scroll-target="#sec-access-figures"><span class="header-section-number">A.6</span> Figures, tables, and links</a></li>
+  <li><a href="#sec-access-visual" id="toc-sec-access-visual" class="nav-link" data-scroll-target="#sec-access-visual"><span class="header-section-number">A.7</span> Text, color, and visual settings</a></li>
+  <li><a href="#sec-access-mac" id="toc-sec-access-mac" class="nav-link" data-scroll-target="#sec-access-mac"><span class="header-section-number">A.8</span> Using VoiceOver on a Mac</a></li>
+  <li><a href="#sec-access-windows" id="toc-sec-access-windows" class="nav-link" data-scroll-target="#sec-access-windows"><span class="header-section-number">A.9</span> Using a screen reader on Windows</a></li>
+  <li><a href="#sec-access-rguroo" id="toc-sec-access-rguroo" class="nav-link" data-scroll-target="#sec-access-rguroo"><span class="header-section-number">A.10</span> Using Rguroo with assistive technology</a></li>
+  <li><a href="#sec-access-limitations" id="toc-sec-access-limitations" class="nav-link" data-scroll-target="#sec-access-limitations"><span class="header-section-number">A.11</span> Known limitations</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+<!--
+  skip-to-content.html
+  1. Adds skip buttons as the very first things on every page: to the main
+     content, to the right-hand "On this page" contents, and to the Chapters list.
+     They are hidden until a keyboard user presses Tab, then appear at the top-left.
+     They are buttons, not links, because Safari's Tab key skips links unless
+     "Press Tab to highlight each item on a webpage" is turned on.
+  2. Makes in-page links (the table of contents, the skip link, cross-references)
+     move keyboard and screen-reader focus to where they point, not just scroll.
+     Focus lands on the section's heading, so VoiceOver/NVDA announce it and
+     continue reading from there. Without this, Safari + VoiceOver stay stuck
+     in the table of contents after choosing an entry.
+-->
+<style>
+  .skip-link {
+    position: absolute;
+    font: inherit;
+    cursor: pointer;
+    left: -9999px;
+    top: 0;
+    z-index: 10000;
+    padding: 0.6rem 1rem;
+    background: #ffffff;
+    color: #0b3d91;
+    border: 3px solid #0072B2;
+    border-radius: 4px;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+  .skip-link:focus {
+    left: 0.5rem;
+    top: 0.5rem;
+  }
+  /* Keep headings clear of the fixed header when we land on them. */
+  #quarto-document-content :is(h1, h2, h3, h4, h5, h6, section, div) {
+    scroll-margin-top: 4rem;
+  }
+  /* Headings that receive focus from a link: no box around mouse clicks,
+     a clear outline for keyboard users. */
+  .focus-target:focus { outline: none; }
+  .focus-target:focus-visible { outline: 3px solid #0072B2; outline-offset: 4px; }
+</style>
+<div class="skip-links">
+  <button type="button" class="skip-link" data-target="quarto-document-content">Skip to main content</button>
+  <button type="button" class="skip-link" data-target="TOC">Skip to "On this page" (table of contents)</button>
+  <button type="button" class="skip-link" data-target="quarto-sidebar">Skip to Chapters</button>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var skips = document.querySelector(".skip-links");
+  var main = document.getElementById("quarto-document-content");
+  if (!skips || !main) return;
+
+  // Quarto places this include inside the main area, after the menus,
+  // so move the skip links to be the first thing in the page.
+  document.body.prepend(skips);
+
+  // Offer a skip button only when its target is on screen (the side menus
+  // are hidden on narrow windows and on the cover page).
+  function updateSkipLinks() {
+    skips.querySelectorAll(".skip-link").forEach(function (b) {
+      var t = document.getElementById(b.dataset.target);
+      b.hidden = !t || t.getClientRects().length === 0;
+    });
+  }
+  updateSkipLinks();
+  window.addEventListener("resize", updateSkipLinks);
+
+  // Quarto marks the right-hand contents as role="doc-toc", which Safari and
+  // VoiceOver do not list as a landmark; make it a standard navigation landmark.
+  var toc = document.getElementById("TOC");
+  if (toc) toc.setAttribute("role", "navigation");
+
+  // Give each menu a name, so screen readers list them distinctly
+  // (VoiceOver Rotor > Landmarks) instead of several plain "navigation"s.
+  [["#quarto-sidebar", "Chapters"],
+   ["#TOC", "On this page"],
+   [".quarto-secondary-nav", "Menu bar"],
+   ["nav.page-navigation", "Previous and next chapter"]
+  ].forEach(function (pair) {
+    var el = document.querySelector(pair[0]);
+    if (el && !el.hasAttribute("aria-label")) el.setAttribute("aria-label", pair[1]);
+  });
+
+  // The element that should receive focus for a link target:
+  // the heading of a section, or the element itself.
+  function focusTargetFor(el) {
+    if (el.tagName === "NAV") {
+      // A menu: land on the current entry, or else the first one.
+      return el.querySelector("a.active[href]") || el.querySelector("a[href]") || el;
+    }
+    if (el === main) {
+      // First heading that is actually shown (the cover page hides its titles).
+      var shown = Array.prototype.find.call(main.querySelectorAll("h1, h2"),
+        function (h) { return h.getClientRects().length > 0; });
+      return shown || main;
+    }
+    if (/^H[1-6]$/.test(el.tagName)) return el;
+    var first = el.firstElementChild;
+    if (first && /^H[1-6]$/.test(first.tagName)) return first;
+    return el;
+  }
+
+  function moveFocusTo(el) {
+    var target = focusTargetFor(el);
+    if (!target.hasAttribute("tabindex")) {
+      target.setAttribute("tabindex", "-1");
+      target.classList.add("focus-target");
+    }
+    target.scrollIntoView({ block: "start" });
+    target.focus({ preventScroll: true });
+  }
+
+  // Skip buttons.
+  skips.addEventListener("click", function (e) {
+    var b = e.target.closest(".skip-link");
+    var el = b && document.getElementById(b.dataset.target);
+    if (el) moveFocusTo(el);
+  });
+
+  // Quarto shows a preview popup of a figure/table when its cross-reference
+  // link is hovered OR focused. On focus, VoiceOver reads the whole preview
+  // while you are only moving past the link. Keep the mouse preview, drop the
+  // keyboard trigger: keyboard and screen-reader users press Enter to go to
+  // the figure itself (focus moves there, see below) when they want it.
+  window.addEventListener("load", function () {
+    document.querySelectorAll("a").forEach(function (a) {
+      if (a._tippy) a._tippy.setProps({ trigger: "mouseenter" });
+    });
+  });
+
+  // Any link to a spot on this same page: table of contents,
+  // cross-references to sections, figures, tables and examples.
+  document.addEventListener("click", function (e) {
+    var link = e.target.closest && e.target.closest("a[href*='#']");
+    if (!link) return;
+    var url = new URL(link.href, window.location.href);
+    if (url.origin !== window.location.origin || url.pathname !== window.location.pathname) return;
+    var id = decodeURIComponent(url.hash.slice(1));
+    var el = id && document.getElementById(id);
+    if (!el) return;
+    e.preventDefault();
+    if (window.location.hash !== url.hash) {
+      history.pushState(null, "", url.hash);   // keep Back and shareable links working
+    }
+    moveFocusTo(el);
+  });
+});
+</script>
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./accessibility.html">Appendices</a></li><li class="breadcrumb-item"><a href="./accessibility.html"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Accessibility Guide</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-accessibility" class="quarto-section-identifier">Appendix A — Accessibility Guide</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>This book is designed to be read with a keyboard, with a screen reader, or with the visual settings of your choice. This appendix explains how the online book is organized, how to move around it, and how to use it with the screen readers most students have: <strong>VoiceOver</strong> on a Mac and <strong>NVDA</strong>, <strong>JAWS</strong>, or <strong>Narrator</strong> on Windows.</p>
+<p>If you only want the essentials, read <a href="#sec-access-quick-start" class="quarto-xref"><span>Section A.1</span></a> and the section for your computer: <a href="#sec-access-mac" class="quarto-xref"><span>Section A.8</span></a> for a Mac, or <a href="#sec-access-windows" class="quarto-xref"><span>Section A.9</span></a> for Windows.</p>
+<section id="sec-access-quick-start" class="level2" data-number="A.1">
+<h2 data-number="A.1" class="anchored" data-anchor-id="sec-access-quick-start"><span class="header-section-number">A.1</span> Quick start</h2>
+<ul>
+<li><strong>Jump past the menus.</strong> Press <strong>Tab</strong> once at the top of any page to reveal <strong>Skip to main content</strong>. Press <strong>Tab</strong> again for <strong>Skip to “On this page”</strong> (the list of sections in the current chapter), and once more for <strong>Skip to Chapters</strong> (the list of all chapters). Press <strong>Enter</strong> to go there.</li>
+<li><strong>Open hidden boxes.</strong> Solutions, Rguroo steps, and dataset code books are in collapsible boxes. Move to the box’s title and press <strong>Enter</strong> or <strong>Space</strong> to open or close it.</li>
+<li><strong>Formulas are read as words.</strong> For example, <span class="math inline">\(P(A \mid B)\)</span> is read as “P of A given B” and <span class="math inline">\(\bar{x}\)</span> as “x bar”.</li>
+<li><strong>Go to a figure or table.</strong> Choose a reference such as “Figure 4.1” and press <strong>Enter</strong>. You move to the figure itself. Use your browser’s <strong>Back</strong> command to return.</li>
+<li><strong>Links to other websites</strong> are marked with a small arrow (↗), open in a new tab, and are announced as “opens in a new tab”.</li>
+<li><strong>Use the book online.</strong> Some features (search and the spoken versions of formulas) need the book to be opened from its website rather than from a file on your computer, and formulas need an internet connection.</li>
+</ul>
+</section>
+<section id="sec-access-layout" class="level2" data-number="A.2">
+<h2 data-number="A.2" class="anchored" data-anchor-id="sec-access-layout"><span class="header-section-number">A.2</span> How each page is organized</h2>
+<p>Every chapter page has the same layout. Screen readers list these areas as <em>landmarks</em> (also called <em>regions</em>), so you can jump straight to any of them.</p>
+<div id="tbl-access-layout" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-alt="Table describing the four areas of each page: the Chapters list on the left, the main chapter text in the center, the On this page section list on the right, and the Previous and next chapter links at the bottom, with the name a screen reader announces for each.">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-access-layout-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;A.1: The areas of each page
+</figcaption>
+<div aria-describedby="tbl-access-layout-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 23%">
+<col style="width: 23%">
+<col style="width: 30%">
+<col style="width: 23%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Area</th>
+<th>Where it is on screen</th>
+<th>What it contains</th>
+<th>Name announced by a screen reader</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Chapter list</td>
+<td>Left side</td>
+<td>Every chapter of the book</td>
+<td>Chapters</td>
+</tr>
+<tr class="even">
+<td>Chapter text</td>
+<td>Center</td>
+<td>The chapter itself</td>
+<td>main</td>
+</tr>
+<tr class="odd">
+<td>Section list</td>
+<td>Right side</td>
+<td>The sections of the current chapter</td>
+<td>On this page</td>
+</tr>
+<tr class="even">
+<td>Chapter links</td>
+<td>Bottom of the page</td>
+<td>The previous and next chapters</td>
+<td>Previous and next chapter</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>On a narrow window or a phone, the two side lists are tucked away behind a menu button at the top of the page, and the “Skip to” buttons for them are hidden until the lists are shown again. Widen the window, or open the menu, to see them.</p>
+<p>The search box is at the top of the Chapters list. Type a word and choose a result from the list that appears.</p>
+</section>
+<section id="sec-access-keyboard" class="level2" data-number="A.3">
+<h2 data-number="A.3" class="anchored" data-anchor-id="sec-access-keyboard"><span class="header-section-number">A.3</span> Moving around with the keyboard</h2>
+<p>You do not need a mouse to use this book. The keys below work in any browser, with or without a screen reader.</p>
+<div id="tbl-access-keyboard" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-alt="Table of keyboard commands: Tab and Shift Tab move between links, buttons, and box titles; Enter follows a link; Enter or Space opens or closes a collapsible box; Command left bracket on a Mac or Alt left arrow on Windows goes back; arrow keys and Page Up and Page Down scroll; Command or Ctrl with plus or minus changes the text size.">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-access-keyboard-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;A.2: Keyboard commands for reading the book
+</figcaption>
+<div aria-describedby="tbl-access-keyboard-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 63%">
+<col style="width: 36%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>To do this</th>
+<th>Press</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Move to the next link, button, or box title</td>
+<td>Tab</td>
+</tr>
+<tr class="even">
+<td>Move to the previous one</td>
+<td>Shift + Tab</td>
+</tr>
+<tr class="odd">
+<td>Follow a link or press a button</td>
+<td>Enter</td>
+</tr>
+<tr class="even">
+<td>Open or close a collapsible box</td>
+<td>Enter or Space</td>
+</tr>
+<tr class="odd">
+<td>Go back to where you were after following a link</td>
+<td>Mac: Command + [ · Windows: Alt + Left Arrow</td>
+</tr>
+<tr class="even">
+<td>Scroll the page</td>
+<td>Arrow keys, Page Up, Page Down, Space</td>
+</tr>
+<tr class="odd">
+<td>Make text larger or smaller</td>
+<td>Mac: Command + plus / minus · Windows: Ctrl + plus / minus</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>When you choose a section in the <strong>On this page</strong> list, or a reference to a section, figure, table, or example, the keyboard focus moves to that place, so the next <strong>Tab</strong> continues from there. Formulas are not Tab stops, so Tab moves only between things you can act on.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Safari on a Mac: let Tab reach links
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>By default, Safari’s <strong>Tab</strong> key skips links. The three “Skip to” buttons and the box titles still work, but to Tab through links as well, turn on this setting once: <strong>Safari → Settings → Advanced → Press Tab to highlight each item on a webpage</strong>. Without the setting, <strong>Option + Tab</strong> moves to the next link.</p>
+</div>
+</div>
+</section>
+<section id="sec-access-boxes" class="level2" data-number="A.4">
+<h2 data-number="A.4" class="anchored" data-anchor-id="sec-access-boxes"><span class="header-section-number">A.4</span> Collapsible boxes</h2>
+<p>Much of the book’s supporting material is in boxes that start closed, so that you can try a problem before seeing its solution. Each box title says what is inside:</p>
+<ul>
+<li><strong>Solutions</strong> are titled with the example they belong to, for example “Solution to Example 4.1”.</li>
+<li><strong>Rguroo instructions</strong> have titles such as “Importing Data to Rguroo” or “Finding the Regression Equation for the Beer Data”. Inside are numbered steps.</li>
+<li><strong>Rguroo dialog screenshots</strong> have titles that begin “Rguroo dialog:”, for example “Rguroo dialog: histogram of distance to campus”.</li>
+<li><strong>Code books</strong>, which describe each variable in a dataset, have titles such as “Code book for Dataset GSS2024”.</li>
+</ul>
+<p>A screen reader announces each title as a button, followed by “collapsed” or “expanded”. Press <strong>Enter</strong> or <strong>Space</strong> to open a box. The box opens in place, and the reading position stays on its title; move forward (for example with the screen reader’s <em>next item</em> command) to read what is inside.</p>
+<p>Some boxes contain a second, smaller box, such as a dialog screenshot inside a set of Rguroo steps. These work the same way.</p>
+</section>
+<section id="sec-access-math" class="level2" data-number="A.5">
+<h2 data-number="A.5" class="anchored" data-anchor-id="sec-access-math"><span class="header-section-number">A.5</span> Formulas</h2>
+<p>Formulas are displayed with a tool called MathJax. For screen readers, each formula is turned into words and read as part of its sentence, in a style designed for students (called <em>ClearSpeak</em>). A few readings you will hear often:</p>
+<div id="tbl-access-math" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-alt="Table showing how common symbols are read aloud: x bar and p hat; mu, sigma, and alpha; p zero, H zero, and H sub a; P of A given B; A complement; A intersection B and A union B; X is distributed as N of mu comma sigma; a over b or the fraction with numerator a and denominator b; the square root of n; and is less than or equal to, is greater than or equal to, is not equal to.">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-access-math-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;A.3: How common symbols are read aloud
+</figcaption>
+<div aria-describedby="tbl-access-math-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 39%">
+<col style="width: 60%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Written</th>
+<th>Read as</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\bar{x}\)</span>, <span class="math inline">\(\hat{p}\)</span></td>
+<td>x bar, p hat</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\mu\)</span>, <span class="math inline">\(\sigma\)</span>, <span class="math inline">\(\alpha\)</span></td>
+<td>mu, sigma, alpha</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(p_0\)</span>, <span class="math inline">\(H_0\)</span>, <span class="math inline">\(H_a\)</span></td>
+<td>p zero, H zero, H sub a</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(P(A \mid B)\)</span></td>
+<td>P of A given B</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(A^c\)</span></td>
+<td>A complement</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(A \cap B\)</span>, <span class="math inline">\(A \cup B\)</span></td>
+<td>A intersection B, A union B</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(X \sim N(\mu, \sigma)\)</span></td>
+<td>X is distributed as N of mu comma sigma</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\dfrac{a}{b}\)</span></td>
+<td>a over b, or “the fraction with numerator a and denominator b” for longer fractions</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\sqrt{n}\)</span></td>
+<td>the square root of n</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\leq\)</span>, <span class="math inline">\(\geq\)</span>, <span class="math inline">\(\neq\)</span></td>
+<td>is less than or equal to, is greater than or equal to, is not equal to</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>To see a formula larger, or to copy it, right-click it (on a Mac trackpad, click with two fingers) to open the MathJax menu.</p>
+<p>The spoken versions are produced in your browser when a page loads, using MathJax’s speech feature, which is downloaded from the internet. Without an internet connection, formulas are still displayed and your screen reader may still read them, but less clearly.</p>
+</section>
+<section id="sec-access-figures" class="level2" data-number="A.6">
+<h2 data-number="A.6" class="anchored" data-anchor-id="sec-access-figures"><span class="header-section-number">A.6</span> Figures, tables, and links</h2>
+<p><strong>Images and screenshots.</strong> Every image has a text description (<em>alternative text</em>). For a graph or diagram, the description explains what it shows. For an Rguroo screenshot, it names the dialog and lists the settings shown, so you can check your own work against it. Decorative images, such as the small Rguroo logo next to box titles, are skipped.</p>
+<p><strong>Tables.</strong> Tables have column headings. With a screen reader, use its table commands to move cell by cell and hear the heading for each cell (see the sections for your computer below).</p>
+<p><strong>References to figures and tables.</strong> A reference such as “Figure 4.1” or “Table 4.1” is a link. Press <strong>Enter</strong> to go to the figure or table, and your browser’s Back command to return. If you use a mouse, hovering over the reference shows a preview instead.</p>
+<p><strong>Rguroo output.</strong> Some results are shown as Rguroo output pages embedded in the chapter, for example a table of test results. Screen readers treat each one as a <em>frame</em>. NVDA and JAWS read into it as you move through the page; with VoiceOver, move to the frame and press <strong>VO + Shift + Down Arrow</strong> to go inside it, and <strong>VO + Shift + Up Arrow</strong> to come back out.</p>
+<p><strong>Links.</strong> Links describe where they go, for example “Code book for Dataset GSS2024” or “Watch a video of how to create a table”, so a list of a page’s links makes sense on its own. Links to other websites open in a new tab and are marked with ↗; screen readers announce “opens in a new tab”. Links within the book open in the same tab.</p>
+<p><strong>Videos.</strong> Some instructions link to videos on YouTube. Use YouTube’s <strong>CC</strong> button to turn on captions.</p>
+</section>
+<section id="sec-access-visual" class="level2" data-number="A.7">
+<h2 data-number="A.7" class="anchored" data-anchor-id="sec-access-visual"><span class="header-section-number">A.7</span> Text, color, and visual settings</h2>
+<p><strong>Text size.</strong> Zoom in with <strong>Command + plus</strong> (Mac) or <strong>Ctrl + plus</strong> (Windows). The page rearranges itself to fit, so you can zoom a long way without scrolling sideways.</p>
+<p><strong>Colors.</strong> The colors in this book were chosen to be distinguishable by readers with common forms of color blindness, and colored text meets the WCAG contrast standard of at least 4.5 to 1. Color is never the only way information is given: in the Rguroo steps, each colored style also differs in font or weight, and the words themselves say what each item is (for example, “the Dataset dropdown”).</p>
+<div id="tbl-access-styles" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-alt="Table of the text styles used in the Rguroo instructions: text you type appears in a box in a typewriter font; buttons look like small buttons; tabs appear in a small box; dialog names are bold; menu items, dropdowns, variables, and dataset names are italic; field names are plain colored text.">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-access-styles-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;A.4: Text styles used in the Rguroo instructions
+</figcaption>
+<div aria-describedby="tbl-access-styles-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 26%">
+<col style="width: 36%">
+<col style="width: 37%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Style in the Rguroo steps</th>
+<th>Used for</th>
+<th>How it looks besides color</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="typein">Text you type</span></td>
+<td>Text you type into Rguroo</td>
+<td>In a box, in a typewriter font</td>
+</tr>
+<tr class="even">
+<td><span class="button">Button</span></td>
+<td>Buttons to click</td>
+<td>Shaped like a small button</td>
+</tr>
+<tr class="odd">
+<td><span class="tab">Tab</span></td>
+<td>Tabs in a dialog</td>
+<td>In a small box</td>
+</tr>
+<tr class="even">
+<td><span class="dialog">Dialog name</span></td>
+<td>Names of dialogs</td>
+<td>Bold</td>
+</tr>
+<tr class="odd">
+<td><span class="fun">Menu item</span></td>
+<td>Items to choose from a menu</td>
+<td>Italic</td>
+</tr>
+<tr class="even">
+<td><span class="dpd">Dropdown</span></td>
+<td>Dropdown menus and their choices</td>
+<td>Italic</td>
+</tr>
+<tr class="odd">
+<td><span class="des">Field name</span></td>
+<td>Labels of fields and checkboxes</td>
+<td>Plain text in color</td>
+</tr>
+<tr class="even">
+<td><span class="var">Variable</span></td>
+<td>Variables in a dataset</td>
+<td>Italic</td>
+</tr>
+<tr class="odd">
+<td><span class="data">Dataset</span></td>
+<td>Dataset names</td>
+<td>Italic</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>High-contrast modes.</strong> If you use Windows high-contrast (Contrast themes) or a similar setting, the book follows your chosen colors, and boxes and buttons keep visible borders.</p>
+</section>
+<section id="sec-access-mac" class="level2" data-number="A.8">
+<h2 data-number="A.8" class="anchored" data-anchor-id="sec-access-mac"><span class="header-section-number">A.8</span> Using VoiceOver on a Mac</h2>
+<p>VoiceOver is built into every Mac. It works best with <strong>Safari</strong>.</p>
+<p><strong>Turning it on and off.</strong> Press <strong>Command + F5</strong>. (On some keyboards, hold <strong>Fn</strong> as well, or press the Touch ID button three times while holding Command.) To learn VoiceOver from the beginning, open the built-in tutorial: turn VoiceOver on, then press <strong>Control + Option + Command + F5</strong>.</p>
+<p><strong>The VO keys.</strong> In VoiceOver instructions, “VO” means holding <strong>Control + Option</strong> together. For example, “VO + A” means: hold Control and Option, and press A. You can choose to use <strong>Caps Lock</strong> as the VO key instead: open <strong>VoiceOver Utility → General</strong> and select “Use Caps Lock as the VoiceOver modifier”.</p>
+<div id="tbl-access-voiceover" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-alt="Table of useful VoiceOver commands: VO A reads from the current position; Control stops reading; VO right or left arrow reads the next or previous item; VO Command H jumps to the next heading; VO U opens the Rotor; VO Space activates a link or button; VO Home goes to the top of the page; VO Shift down or up arrow enters or leaves a table, frame, or group; VO arrow keys move between table cells; Command left bracket goes back.">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-access-voiceover-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;A.5: Useful VoiceOver commands
+</figcaption>
+<div aria-describedby="tbl-access-voiceover-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 62%">
+<col style="width: 37%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>To do this</th>
+<th>Press</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Read from the current position onward</td>
+<td>VO + A</td>
+</tr>
+<tr class="even">
+<td>Stop reading</td>
+<td>Control</td>
+</tr>
+<tr class="odd">
+<td>Read the next or previous item</td>
+<td>VO + Right Arrow / VO + Left Arrow</td>
+</tr>
+<tr class="even">
+<td>Jump to the next heading</td>
+<td>VO + Command + H</td>
+</tr>
+<tr class="odd">
+<td>Open the Rotor (lists of headings, links, landmarks, tables)</td>
+<td>VO + U, then Left / Right Arrow to change list</td>
+</tr>
+<tr class="even">
+<td>Activate a link or button</td>
+<td>VO + Space (or Enter)</td>
+</tr>
+<tr class="odd">
+<td>Go to the top of the page</td>
+<td>VO + Home (or VO + Fn + Left Arrow)</td>
+</tr>
+<tr class="even">
+<td>Enter or leave a table, frame, or group</td>
+<td>VO + Shift + Down Arrow / VO + Shift + Up Arrow</td>
+</tr>
+<tr class="odd">
+<td>Move between cells in a table (after entering it)</td>
+<td>VO + Arrow keys</td>
+</tr>
+<tr class="even">
+<td>Go back to the previous page or position</td>
+<td>Command + [</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Getting around this book with VoiceOver</strong></p>
+<ol type="1">
+<li>Press <strong>Tab</strong> once to hear “Skip to main content”, then <strong>Enter</strong>. VoiceOver announces the chapter title. Press <strong>VO + A</strong> to read the chapter.</li>
+<li>To go to a section, press <strong>Tab</strong> twice from the top of the page to reach <strong>Skip to “On this page”</strong>, press <strong>Enter</strong>, then use <strong>VO + Right Arrow</strong> to move down the list and <strong>Enter</strong> to choose a section. VoiceOver announces the section heading.</li>
+<li>To change chapter, use <strong>Skip to Chapters</strong> (press <strong>Tab</strong> three times from the top) in the same way.</li>
+<li>Alternatively, press <strong>VO + U</strong>, use the arrow keys to reach <strong>Landmarks</strong>, and choose <strong>Chapters</strong>, <strong>On this page</strong>, or <strong>main</strong>.</li>
+<li>For a collapsible box, move to its title (VoiceOver says, for example, “Solution to Example 4.1, collapsed, button”), press <strong>VO + Space</strong>, then <strong>VO + Right Arrow</strong> to read inside.</li>
+</ol>
+</section>
+<section id="sec-access-windows" class="level2" data-number="A.9">
+<h2 data-number="A.9" class="anchored" data-anchor-id="sec-access-windows"><span class="header-section-number">A.9</span> Using a screen reader on Windows</h2>
+<p>On Windows, the most widely used screen readers are <strong>NVDA</strong> (free, from nvaccess.org), <strong>JAWS</strong> (commercial, from Freedom Scientific), and <strong>Narrator</strong> (built into Windows). NVDA works well with <strong>Firefox</strong>, <strong>Chrome</strong>, or <strong>Edge</strong>; JAWS with <strong>Chrome</strong> or <strong>Edge</strong>.</p>
+<p>Windows screen readers have two ways of working on a web page:</p>
+<ul>
+<li><strong>Browse mode</strong> (called <em>virtual cursor</em> in JAWS and <em>scan mode</em> in Narrator) is for reading. The arrow keys move through the text, and single letters jump between headings, links, and other parts of the page. This mode is on automatically when a page opens.</li>
+<li><strong>Focus mode</strong> (<em>forms mode</em> in JAWS) is for typing, for example into the search box. Screen readers usually switch into it on their own when you move into a text box.</li>
+</ul>
+<p>In the tables below, <strong>NVDA</strong> means the NVDA key and <strong>Insert</strong> means the JAWS or Narrator key; on most computers this is the <strong>Insert</strong> key, or <strong>Caps Lock</strong> if you have chosen that setting.</p>
+<div id="tbl-access-windows" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-alt="Table of useful commands for NVDA, JAWS, and Narrator. Reading from here onward is NVDA or Insert or Narrator key plus down arrow; Control stops reading; H moves to the next heading in all three; landmarks are D in NVDA and Narrator and R in JAWS; K moves to the next link in NVDA and Narrator; B moves to the next button; T moves to the next table; NVDA F7, Insert F6 or F7, or Narrator F7 lists headings, links, and landmarks; NVDA Space or Narrator Space switches browse and focus mode; Enter activates; Alt left arrow goes back.">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-access-windows-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;A.6: Useful commands for NVDA, JAWS, and Narrator
+</figcaption>
+<div aria-describedby="tbl-access-windows-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 40%">
+<col style="width: 19%">
+<col style="width: 19%">
+<col style="width: 19%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>To do this</th>
+<th>NVDA</th>
+<th>JAWS</th>
+<th>Narrator</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Turn the screen reader on or off</td>
+<td>Ctrl + Alt + N to start; NVDA + Q to quit</td>
+<td>Start from the Start menu; Insert + F4 to quit</td>
+<td>Ctrl + Windows + Enter</td>
+</tr>
+<tr class="even">
+<td>Read from here onward</td>
+<td>NVDA + Down Arrow</td>
+<td>Insert + Down Arrow</td>
+<td>Narrator + Down Arrow</td>
+</tr>
+<tr class="odd">
+<td>Stop reading</td>
+<td>Ctrl</td>
+<td>Ctrl</td>
+<td>Ctrl</td>
+</tr>
+<tr class="even">
+<td>Read the next or previous line</td>
+<td>Down / Up Arrow</td>
+<td>Down / Up Arrow</td>
+<td>Down / Up Arrow</td>
+</tr>
+<tr class="odd">
+<td>Next / previous heading</td>
+<td>H / Shift + H</td>
+<td>H / Shift + H</td>
+<td>H / Shift + H</td>
+</tr>
+<tr class="even">
+<td>Heading of level 1 to 6</td>
+<td>1 to 6</td>
+<td>1 to 6</td>
+<td>1 to 6</td>
+</tr>
+<tr class="odd">
+<td>Next landmark (region)</td>
+<td>D</td>
+<td>R</td>
+<td>D</td>
+</tr>
+<tr class="even">
+<td>Next link</td>
+<td>K</td>
+<td>Tab or U</td>
+<td>K</td>
+</tr>
+<tr class="odd">
+<td>Next button (box titles, skip buttons)</td>
+<td>B</td>
+<td>B</td>
+<td>B</td>
+</tr>
+<tr class="even">
+<td>Next table</td>
+<td>T</td>
+<td>T</td>
+<td>T</td>
+</tr>
+<tr class="odd">
+<td>List of headings, links, and landmarks</td>
+<td>NVDA + F7</td>
+<td>Insert + F6 (headings), Insert + F7 (links)</td>
+<td>Narrator + F7</td>
+</tr>
+<tr class="even">
+<td>Switch between browse and focus mode</td>
+<td>NVDA + Space</td>
+<td>Enter / Esc in a form field</td>
+<td>Narrator + Space</td>
+</tr>
+<tr class="odd">
+<td>Activate a link or button</td>
+<td>Enter</td>
+<td>Enter</td>
+<td>Enter</td>
+</tr>
+<tr class="even">
+<td>Go back to the previous page</td>
+<td>Alt + Left Arrow</td>
+<td>Alt + Left Arrow</td>
+<td>Alt + Left Arrow</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Getting around this book on Windows</strong></p>
+<ol type="1">
+<li>Press <strong>Tab</strong> once to reach <strong>Skip to main content</strong>, then <strong>Enter</strong>. The screen reader announces the chapter title. Press the <em>read from here</em> command (for example <strong>NVDA + Down Arrow</strong>) to read the chapter, or use <strong>H</strong> to jump from heading to heading.</li>
+<li>To go to a section, press <strong>D</strong> (NVDA, Narrator) or <strong>R</strong> (JAWS) until you hear <strong>On this page</strong>, then <strong>K</strong> or the Down Arrow to move through the section names and <strong>Enter</strong> to choose one. The screen reader announces the section heading.</li>
+<li>To change chapter, move to the <strong>Chapters</strong> landmark in the same way, or use <strong>Skip to Chapters</strong>.</li>
+<li>For a collapsible box, press <strong>B</strong> to move from one box title to the next (you will hear, for example, “Solution to Example 4.1, button, collapsed”), press <strong>Enter</strong> to open it, and then <strong>Down Arrow</strong> to read inside.</li>
+<li>In a table, use <strong>Ctrl + Alt + Arrow keys</strong> (NVDA, JAWS, and Narrator) to move cell by cell; the column heading is read as you move.</li>
+</ol>
+</section>
+<section id="sec-access-rguroo" class="level2" data-number="A.10">
+<h2 data-number="A.10" class="anchored" data-anchor-id="sec-access-rguroo"><span class="header-section-number">A.10</span> Using Rguroo with assistive technology</h2>
+<p>Rguroo is a web application, so the same screen reader and browser you use for this book also work in Rguroo. Throughout the book, the step-by-step instructions name every dialog, dropdown, field, and button exactly as Rguroo labels it, so you can find each one by name, for example with your screen reader’s list of buttons or form fields. Every dialog screenshot also has a text description listing the settings it shows, so you can compare your choices with the book’s. Rguroo also provides written descriptions of the graphs it produces. For help with Rguroo itself, see the <a href="./getting_started_with_rguroo.html#sec-user-guide">Rguroo User Guide section of Getting Started</a>.</p>
+</section>
+<section id="sec-access-limitations" class="level2" data-number="A.11">
+<h2 data-number="A.11" class="anchored" data-anchor-id="sec-access-limitations"><span class="header-section-number">A.11</span> Known limitations</h2>
+<ul>
+<li><strong>Formula speech needs the internet</strong> and the online book. If you open the book’s files directly from your computer, or have no connection, formulas are read less clearly.</li>
+<li><strong>Search needs the online book.</strong> Opened directly from a file on your computer, the search box shows a message instead of results.</li>
+<li><strong>The joined reading of sentences</strong> that contain styled words (so that VoiceOver does not pause at each styled word) is a VoiceOver feature. NVDA, JAWS, and Narrator already read these sentences continuously in browse mode.</li>
+<li><strong>Videos</strong> are hosted on YouTube; caption quality depends on the video.</li>
+<li><strong>A PDF version</strong> of the book is planned; its accessibility will be described when it is available.</li>
+</ul>
+<p>If something in the book does not work with your screen reader or settings, please let the authors know. Mention the chapter, what you were trying to do, and the screen reader and browser you use.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<!--
+  open-links-new-tab.html
+  Opens links to OTHER websites in a new tab, and tells screen-reader users so.
+  Links within the book (chapters, sections, figures, the skip link) open in the
+  same tab, so the browser's Back button works as readers expect.
+-->
+<style>
+  /* Small arrow after external links; hidden from screen readers, which hear
+     "(opens in a new tab)" instead. inline-block keeps it from being underlined. */
+  .new-tab-icon {
+    display: inline-block;
+    margin-left: 0.15em;
+    font-size: 0.8em;
+    text-decoration: none;
+  }
+</style>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("a[href]").forEach(function (link) {
+    var url;
+    try { url = new URL(link.getAttribute("href"), window.location.href); }
+    catch (e) { return; }
+
+    // Only web links that leave the book get a new tab.
+    if (!/^https?:$/.test(url.protocol) || url.origin === window.location.origin) return;
+
+    link.setAttribute("target", "_blank");
+    link.setAttribute("rel", "noopener noreferrer");
+
+    // Show a small arrow on screen (ignored by screen readers)...
+    if (!link.querySelector(".new-tab-icon")) {
+      var icon = document.createElement("span");
+      icon.className = "new-tab-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = "↗";   // ↗
+      link.appendChild(icon);
+    }
+
+    // ...and announce the new tab to screen readers (hidden on screen).
+    if (!link.querySelector(".new-tab-note")) {
+      var note = document.createElement("span");
+      note.className = "visually-hidden new-tab-note";
+      note.textContent = " (opens in a new tab)";
+      link.appendChild(note);
+    }
+  });
+});
+</script>
+<!--
+  accessible-callouts.html
+  Makes Quarto's collapsible callouts usable by keyboard and screen readers.
+  For every collapsible callout header it:
+    1. turns the header into a real button that Tab can reach,
+    2. opens/closes it with Enter or Space (same as a mouse click),
+    3. names the button with the callout's own title instead of "Toggle callout",
+    4. marks icon images in the title as decorative (alt="").
+  Bootstrap already keeps aria-expanded (open/closed) up to date.
+-->
+<style>
+  .callout-header[role="button"]:focus-visible {
+    outline: 3px solid #0072B2;
+    outline-offset: 2px;
+  }
+</style>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  // Icons in every callout title (collapsible or not) are decorative.
+  document.querySelectorAll(".callout-header img:not([alt]), .callout-title-container img:not([alt])").forEach(function (img) {
+    img.setAttribute("alt", "");
+  });
+
+  document.querySelectorAll('.callout-header[data-bs-toggle="collapse"]').forEach(function (header) {
+    var titleEl = header.querySelector(".callout-title-container");
+    // Callout title, without emoji (screen readers read 🔎 aloud as "magnifying glass").
+    var title = titleEl ? titleEl.textContent
+      .replace(/[\p{Extended_Pictographic}️]/gu, "")
+      .replace(/\s+/g, " ").trim() : "";
+
+    // A solution callout is named after the example right before it,
+    // e.g. "Solution to Example 4.1", so each one is distinct.
+    var callout = header.closest(".callout");
+    if (callout && callout.classList.contains("solution-callout")) {
+      var prev = callout.previousElementSibling;
+      for (var n = 0; prev && n < 5; n++, prev = prev.previousElementSibling) {
+        if (prev.classList.contains("solution-callout")) break;
+        if (prev.classList.contains("example")) {
+          var t = prev.querySelector(".theorem-title");
+          var m = t && t.textContent.match(/Example\s+[\d.]+/);
+          if (m) title = (title || "Solution") + " to " + m[0];
+          break;
+        }
+      }
+    }
+
+    header.setAttribute("role", "button");
+    header.setAttribute("tabindex", "0");
+    header.setAttribute("aria-label", title || "Show or hide content");
+
+    header.querySelectorAll("img:not([alt])").forEach(function (img) {
+      img.setAttribute("alt", "");
+    });
+
+    header.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        header.click();
+      }
+    });
+  });
+});
+</script>
+<!--
+  pronunciation.html  (included after the page body)
+  Fixes how screen readers pronounce a few words, without changing what the
+  page looks like:
+    Rguroo        -> "Arguroo"  (one word: the letter R run into "guroo")
+    p0, p₀, H0    -> "p zero", "H zero"   (VoiceOver read "p0" as "page zero")
+  Visible text keeps its spelling; a hidden spoken version is placed next to
+  it and the visible word is hidden from screen readers. Image descriptions
+  (alt) and labels (aria-label) are rewritten directly, since nobody sees them.
+-->
+<script>
+(function () {
+  // How screen readers should say "Rguroo". Spelled phonetically so it is
+  // read as one word; change this one line to adjust the pronunciation.
+  var SAY_RGUROO = "Arguroo";
+
+  var RULES = [
+    [/\bRguroo\b/g, SAY_RGUROO],
+    [/\b([pPH])(?:0|₀)(?![\w.])/g, "$1 zero"],          // p0, p₀, H0, H₀
+    [/(μ|\bmu)(?:0|₀)(?![\w.])/g, "mu zero"]        // μ0, μ₀
+  ];
+  var TEST = /Rguroo|[pPH](?:0|₀)|(?:μ|mu)(?:0|₀)/;
+
+  function spoken(text) {
+    RULES.forEach(function (r) { text = text.replace(r[0], r[1]); });
+    return text;
+  }
+
+  // 1. Attributes only screen readers use.
+  function fixAttributes(root) {
+    root.querySelectorAll("img[alt], [aria-label]").forEach(function (el) {
+      ["alt", "aria-label"].forEach(function (name) {
+        var v = el.getAttribute(name);
+        if (v && TEST.test(v)) el.setAttribute(name, spoken(v));
+      });
+    });
+  }
+
+  // 2. Links, headings and buttons (table of contents, chapter list, titles):
+  //    Safari/VoiceOver name these from their visible text, so give them a
+  //    spoken name directly.
+  function readableText(el) {
+    var copy = el.cloneNode(true);
+    copy.querySelectorAll("[aria-hidden='true']").forEach(function (h) { h.remove(); });
+    return copy.textContent.replace(/\s+/g, " ").trim();
+  }
+  function fixNames(root) {
+    root.querySelectorAll("a, h1, h2, h3, h4, h5, h6, button, [role='button'], .sidebar-title")
+      .forEach(function (el) {
+        if (el.hasAttribute("aria-label")) return;
+        var text = readableText(el);
+        if (TEST.test(text)) el.setAttribute("aria-label", spoken(text));
+      });
+  }
+
+  // 3. Other visible text: show the original, speak the corrected version.
+  var SKIP = "script, style, code, pre, mjx-container, .visually-hidden, [aria-hidden='true'], title";
+  function fixText(root) {
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        if (!TEST.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
+        var p = n.parentElement;
+        if (!p || p.closest(SKIP)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (n) {
+      var text = n.nodeValue, frag = document.createDocumentFragment(), last = 0;
+      var re = /\bRguroo\b|\b[pPH](?:0|₀)(?![\w.])|(?:μ|\bmu)(?:0|₀)(?![\w.])/g, m;
+      while ((m = re.exec(text))) {
+        frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        var seen = document.createElement("span");
+        seen.setAttribute("aria-hidden", "true");
+        seen.textContent = m[0];
+        var heard = document.createElement("span");
+        heard.className = "visually-hidden";
+        heard.textContent = spoken(m[0]);
+        frag.appendChild(seen);
+        frag.appendChild(heard);
+        last = m.index + m[0].length;
+      }
+      frag.appendChild(document.createTextNode(text.slice(last)));
+      n.parentNode.replaceChild(frag, n);
+    });
+  }
+
+  // 4. Reading flow. Safari gives VoiceOver every differently styled piece of
+  //    a sentence (type-in text, field and dropdown names, variables, buttons,
+  //    formulas) as a separate item, so VO+arrow stops at each one. Mark such
+  //    sentences as one piece of text (role="text", used only by Safari and
+  //    VoiceOver). Links and buttons are kept outside these pieces so they
+  //    stay separately reachable; items with nested blocks are left alone.
+  var STYLED = "span[class], mjx-container";
+  var BLOCKS = "ul, ol, p, div, table, figure, pre";
+  var INTERACTIVE = "a, button, input, select, textarea, [tabindex]:not([tabindex='-1']), [role='button']";
+  function isInteractive(node) {
+    return node.nodeType === 1 && (node.matches(INTERACTIVE) || node.querySelector(INTERACTIVE));
+  }
+  // Wrap a run of sibling nodes in one role="text" span, if it has styled words.
+  function wrapRun(parent, nodes) {
+    var styled = nodes.some(function (n) {
+      return n.nodeType === 1 && (n.matches(STYLED) || n.querySelector(STYLED));
+    });
+    if (!styled || nodes.length < 2) return;
+    var wrap = document.createElement("span");
+    wrap.setAttribute("role", "text");
+    parent.insertBefore(wrap, nodes[0]);
+    nodes.forEach(function (n) { wrap.appendChild(n); });
+  }
+  function fixReadingFlow(root) {
+    root.querySelectorAll("main p, main li").forEach(function (el) {
+      if (el.querySelector("[role='text']") || el.querySelector(BLOCKS)) return;
+      if (!el.querySelector(STYLED)) return;
+      // Split at links/buttons: the text between them is read as one piece,
+      // and the links themselves stay separately reachable.
+      var run = [];
+      Array.prototype.slice.call(el.childNodes).forEach(function (n) {
+        if (isInteractive(n)) { wrapRun(el, run); run = []; }
+        else run.push(n);
+      });
+      wrapRun(el, run);
+    });
+  }
+
+  // Run after the other page scripts have set their labels.
+  window.addEventListener("load", function () {
+    fixAttributes(document);
+    fixNames(document);
+    fixText(document.body);
+    fixReadingFlow(document);
+  });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    // For code content inside modals, clipBoardJS needs to be initialized with a container option
+    // TODO: Check when it could be a function (https://github.com/zenorocha/clipboard.js/issues/860)
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      // TODO in 1.5, we should make sure this works without a callout special case
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./References.html" class="pagination-link" aria-label="References">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">References</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
