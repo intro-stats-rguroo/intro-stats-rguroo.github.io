@@ -1,0 +1,1669 @@
+---
+title: "Tabular and Graphical Description of Data"
+format: html
+editor: visual
+number-sections: true
+---
+
+::: callout-note
+## Chapter 2 Objectives
+
+-   Organize data using tables, frequency distributions, and relative frequency distributions
+-   Distinguish between different types of data (such as categorical and numerical) and choose appropriate methods of organization
+-   Construct and interpret common graphical displays, including barplots, pie charts, histograms, and line graphs
+-   Select appropriate graphs to represent data accurately and effectively
+-   Analyze graphical displays to identify patterns, trends, and comparisons within data sets
+-   Communicate information clearly by using well‑labeled tables and graphs
+:::
+
+**Before you begin, review the process for importing a dataset.** Click on the box below to expand the directions for importing a dataset into your Data Toolbox.
+
+::: {#Importing-Data-to-Rguroo-Chapter-2 .callout-note appearance="simple" collapse="true" icon="none" title="![](Rguroo_Icons/R_circle_logo.svg){width=22px style='vertical-align:middle;'}  Importing Data to Rguroo"}
+1. Open the **Data** toolbox in Rguroo.
+2. From the [Data Import]{.dpd} dropdown, select [Dataset Repository]{.fun}.
+3. In the [Quick Filter]{.des} textbox, type [stats with rguroo]{.typein}, followed by a space. Then begin typing the dataset name. The results update as you type, so you can stop typing as soon as the dataset appears in the results panel.
+4. Select the dataset from the results panel.
+5. Click [Import]{.button} to import the dataset into your Rguroo account.
+6. Click [Close]{.button} to exit the dialog.
+7. To view the dataset, double-click its name in the **Data** toolbox list.
+:::
+
+In chapter 1, you were introduced to the concepts of population, which again is a collection of all the individuals of interest. Remember, in most cases you can’t access the entire population, so you have to take a sample. Once you collect that sample, you often end up with a large number of data values. What can you do with them? No one likes to look at just a set of numbers. One option is to organize the data into a table or a graph. Ultimately, you want to be able to use that table or graph to interpret the data, to describe the distribution of the data, and to explore different characteristics of the data.
+
+This chapter will focus on organizing data using tables, creating graphs of the data, and using the tables and graphs to understand various characteristics of the data.
+
+This textbook uses Rguroo to perform all graphical and descriptive statistics, and all statistical inferences. When using Rguroo, you will need to either import a dataset from a repository or create a dataset. For directions on how to create a dataset in Rguroo, please refer to Chapter 0.
+
+```{r setup2, include=FALSE,echo=FALSE}
+library("mosaicCore")
+library("mosaic")
+#library("NHANES")
+library("Lock5Data")
+library("MASS")
+```
+
+## Categorical Data {#sec-categorical-data}
+
+Remember, categorical (qualitative) data are words describing a characteristic of the individual. Once you’ve gathered raw data, the real work begins. A long list of observations doesn’t tell you much on its own. Raw data are usually messy, unstructured, and difficult to understand or use. The next step is to organize the data in a way that reveals patterns and meaning.
+
+### Organizing Categorical Data
+
+A simple way to organize categorical data is to create a table such as a frequency distribution or a relative frequency distribution. Both of these organize non‑numerical categories into groups and show how often each category occurs.
+
+A **frequency distribution for categorical data** is a table that lists each category along with its corresponding frequency.
+
+A **relative frequency distribution for categorical data** is a table that lists each category along with its corresponding relative frequency. We calculate relative frequencies by dividing the frequency (count) of each category by the total number of observations. Relative frequencies can be expressed in the form of a reduced fraction, proportion (decimal), or percentage.
+
+These displays of categorical data help you quickly see which categories are most common, how the data is spread across different groups, and whether any categories stand out as unusually frequent or rare.
+
+::: {#exm-creating-a-frequency-and-relative-frequency-distribution}
+## Creating a Frequency and Relative Frequency Distribution
+
+Data was collected for two semesters in a statistics class on students’ transportation, demographics, living expenses, preferences, and academic majors. Create a frequency distribution and relative frequency distribution for [vehicle]{.var} type.
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this example is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [class_survey1]{.data}. @tbl-Class shows the variables and the first 6 rows of the data set. A complete description of the variables is provided in the [dataset code book](#code-book-class) that follows.
+:::
+
+```{r class-data1-table,echo=FALSE}
+#| tbl-alt: "Table showing first 6 rows of statistics class survey dataset"
+#| label: tbl-Class
+#| tbl-cap: "Class Survey"
+Class <- read.csv("FJK_datasets/class_survey.csv")
+knitr::kable(head(Class))
+```
+
+Every dataset has a code book that describes the data set, the source of the data set, and a listing and description of the variables in the dataset. Click the box below to expand the code book for the dataset [class_survey1]{.data}.
+
+::: {#code-book-class .callout-tip .codebook collapse="true"}
+## Code book for Dataset Class Survey1
+
+**Description** The dataset gives survey results from two semesters of statistics classes at Coconino Community College in the years 2018-2019.
+
+Format
+
+This dataset contains the following columns:
+
+[vehicle]{.var}: Type of car a student drives
+
+[gender]{.var}: Self-declared gender of a student
+
+[distance_campus]{.var}: How far a student lives from the Lone Tree Campus of Coconino Community College (miles)
+
+[ice_cream]{.var}: Favorite ice cream flavor
+
+[rent]{.var}: How much a student pays in rent
+
+[major]{.var}: Students declared major
+
+[height]{.var}: Height of the student (inches)
+
+[winter]{.var}: Student's opinion of winter (Love it, Like it, Don't like, No opinion)
+
+Source
+
+Kozak K (2019). Survey results form surveys collected in statistics class at Coconino Community College.
+
+References
+
+Kozak, 2019
+:::
+
+::::: {.callout-tip .solution-callout collapse="true" icon="false"}
+## 🔎 Solution
+
+Click to expand the box below see how to create a frequency and relative frequency distribution for [vehicle]{.var} type.
+
+:::: {#Creating-Frequency-Distribution-of-Vehicle-Type-in-Rguroo .callout-note appearance="simple" collapse="true" icon="none" title="![](Rguroo_Icons/R_circle_logo.svg){width=22px style='vertical-align:middle;'} Creating Frequency and Relative Frequency Distributions of Vehicle Type in Rguroo"}
+**Before you begin:** Make sure you have already imported the [class_survey1]{.data} dataset into your Rguroo account, as shown in [Importing Data to Rguroo](#Importing-Data-to-Rguroo-Chapter-2).
+
+1.  Open the **Analytics** toolbox in Rguroo.\
+2.  Open the [Analysis]{.dpd} dropdown, and select [Tabulation]{.fun} and [Categorical]{.fun}. This opens the Data Tabulation dialog.\
+3.  In the Data Tabulation dialog, choose the [class_survey1]{.data} dataset from the [Dataset]{.dpd} dropdown.\
+4.  Type in a title for your table (the cursor automatically jumps to the Table column). Since this table represents vehicle type, we will use "Frequency Distribution of Vehicle Type" as the title for the frequency distribution and "Relative Frequency Distribution of Vehicle Type" for the relative frequency distribution.
+5.  Choose the [vehicle]{.var} variable from the [Factor 1]{.dpd} dropdown. For frequency, select counts. For relative frequency, select proportions.\
+6.  Click the preview icon ![preview icon](Rguroo_Icons/preview_inline.png) to see a preview of the frequency distribution.
+
+::: {.callout-tip .inner-callout appearance="simple" collapse="true" icon="none" title="Rguroo dialog: frequency distribution of vehicle type"}
+![Data Tabulation dialog showing settings for creating frequency distribution of vehicle type.](Rguroo_dialogs/Graphical_Description_of_Data/dialog_vehicle_freq_dist.png){width="500px" fig-alt="Rguroo Data Tabulation dialog with the class_survey1 dataset, Factor 1 set to vehicle, and Counts checked."}
+:::
+::::
+
+```{r,echo=FALSE}
+#| fig-alt: "a list of vehicles with the corresponding counts"
+#| warning: FALSE
+#| label: fig-freq_dist
+#| fig-cap: "Frequency Distribution for Vehicle Type"
+knitr::include_graphics(
+  "Rguroo_outputs/Graphical_Description_of_Data/frequency_distribution_vehicle.png"
+)
+```
+
+```{r,echo=FALSE}
+#| fig-alt: "a list of vehicles with the corresponding proportions"
+#| warning: FALSE
+#| label: fig-rel_freq_dist
+#| fig-cap: "Relative Frequency Distribution for Vehicle Type"
+knitr::include_graphics(
+  "Rguroo_outputs/Graphical_Description_of_Data/rel_frequency_distribution_vehicle.png"
+)
+```
+:::::
+
+### Graphical Displays of Categorical Data
+
+Another way to display data is with a graph. There are several different graphs that are used for categorical data. Typical categorical graphs include barplots, Pareto charts, and pie charts.
+
+**barplots or bar graphs** consist of the frequencies or relative frequencies on one axis and the categories on the other axis. Drawing the barplot using Rguroo is performed by importing the dataset (or creating a dataset) and using the **Plots** toolbox in Rguroo.
+
+::: {#exm-drawing-a-bar-chart}
+## Drawing a Barplot
+
+Use the [class_survey1]{.data} dataset to create a barplot of [vehicle]{.var} type.
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this example is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [class_survey1]{.data}. A complete description of the variables is provided in the [dataset code book](#code-book-class).
+:::
+
+::::: {.callout-tip .solution-callout collapse="true" icon="false"}
+## 🔎 Solution
+
+Click to expand the box below see how to create the barplot for [vehicle]{.var} type.
+
+:::: {#Creating-Bar-Graph-of-Vehicle-Type-in-Rguroo .callout-note appearance="simple" collapse="true" icon="none" title="![](Rguroo_Icons/R_circle_logo.svg){width=22px style='vertical-align:middle;'} Creating Barplot of Vehicle Type in Rguroo"}
+**Before you begin:** Make sure you have already imported the [class_survey1]{.data} dataset into your Rguroo account, as shown in [Importing Data to Rguroo](#Importing-Data-to-Rguroo-Chapter-2).
+
+1.  Open the **Plots** toolbox in Rguroo.\
+2.  Open the [Create Plot]{.dpd} dropdown, and select [Barplot]{.fun}. This opens the [Barplot]{.dialog} dialog.\
+3.  In the [Barplot]{.dialog} dialog, choose the [class_survey1]{.data} dataset from the [Dataset]{.dpd} dropdown.\
+4.  Choose the [vehicle]{.var} variable from the [Factor 1]{.dpd} dropdown.\
+5.  Click the preview icon ![preview icon](Rguroo_Icons/preview_inline.png) to see a preview of the barplot.
+6.  In the **Label** section of the dialog:
+    -   Enter [Barplot for Vehicle Type]{.typein} in the [Title]{.des} textbox.\
+    -   Enter [Vehicle Type]{.typein} in the [X-Axis]{.des} textbox.\
+    -   Enter [Number of Vehicles]{.typein} in the [Y-Axis]{.des} textbox.\
+7.  Click the preview icon ![preview icon](Rguroo_Icons/preview_inline.png) to see a preview of the barplot.
+8.  In the ![Save as](Rguroo_Icons/save_as.png) textbox, enter the name [VehicleBarGraph]{.typein} for the barplot. Click the button to save the barplot to your Rguroo account.
+
+::: {.callout-tip .inner-callout appearance="simple" collapse="true" icon="none" title="Rguroo dialog: barplot of vehicle type"}
+![Barplot dialog showing settings for creating barplot of vehicle type.](Rguroo_dialogs/Graphical_Description_of_Data/car_dialog_bargraph_2.png){width="500px" fig-alt="Rguroo Barplot dialog with the class_survey1 dataset, Factor 1 set to vehicle, Side by side and Counts selected, title 'Bar Graph for Vehicle Type', x-axis 'Vehicle Type', and y-axis 'Number of Vehicles'."}
+:::
+::::
+
+```{r,echo=FALSE}
+#| fig-alt: "See the description of the graph below the graph"
+#| warning: FALSE
+#| label: fig-bar_graph
+#| fig-cap: "Barplot of vehicles driven by students in statistics class"
+knitr::include_graphics(
+  "Rguroo_outputs/Graphical_Description_of_Data/barplot_vehicle_2.svg"
+)
+```
+
+@fig-bar_graph is a Barplot with bars for Audi, Buick, Honda, Hyundai, Mercury, Nissan with height of 1, Dodge and None with height of 2, Jeep, Subaru, Toyota with heights of 3, and Chevrolet and Ford at height of 4.
+
+Notice from @fig-bar_graph, that Chevrolet and Ford are the most popular cars, with Jeep, Subaru, and Toyota not far behind. Many other vehicle types seem to be less commonly used, and are tied for the lowest frequency of 1.
+:::::
+
+**All graphs should have labels on each axis and a title for the graph.**
+
+Another version of a barplot that is useful is a relative frequency barplot. A relative frequency barplot provides a clear way to compare categories by showing the proportion (or percentage) of observations in each category, which is especially useful when comparing datasets of different sizes. By converting counts into proportions, the graph allows us to compare categories based on their relative sizes rather than their raw counts. This can make differences between categories easier to see, especially when the total number of observations differs across datasets. As a result, relative frequency barplots make it easier to compare groups and clearly communicate those comparisons to others.
+
+Rguroo can generate a relative frequency barplot from the same [Barplot]{.dialog} in the **Plot** toolbox.
+
+::: {#exm-drawing-a-relative-frequency-bar-chart}
+## Drawing a Relative Frequency Barplot for Vehicle Type
+
+Use the [class_survey1]{.data} dataset to create a relative frequency barplot of [vehicle]{.var} type.
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this example is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [class_survey1]{.data}. A complete description of the variables is provided in the [dataset code book](#code-book-class).
+:::
+
+::: {.callout-tip .solution-callout collapse="true" icon="false"}
+## 🔎 Solution
+
+To create a relative frequency barplot, follow the [directions for creating a barplot](#Creating-Bar-Graph-of-Vehicle-Type-in-Rguroo). Then, select the [Proportion]{.des} checkbox to obtain a relative frequency barplot. Don't forget to change your y-axis label to proportion as well.
+
+```{r,echo=FALSE}
+#| fig-alt: "Dialog box for creating a relative frequency distribution"
+#| warning: FALSE
+#| label: fig-rel_freq_dialog
+#| fig-cap: "Dialog Box for Relative Frequency Barplot"
+#| out.width: "80%"
+knitr::include_graphics(
+  "Rguroo_dialogs/Graphical_Description_of_Data/dialog_rel_freq_vehicle_2.png"
+)
+```
+
+```{r,echo=FALSE}
+#| fig-alt: "See the description of the graph below the graph"
+#| warning: FALSE
+#| label: fig-class_data_dot-car
+#| fig-cap: "Relative Frequency barplot of vehicles driven by students in statistics class"
+knitr::include_graphics(
+  "Rguroo_outputs/Graphical_Description_of_Data/barplot_rel_freq_vehicle_2.svg"
+)
+```
+
+@fig-class_data_dot-car is a relative frequency barplot of vehicles showing the vehicle types on the horizontal axis and proportions (relative frequency) on the vertical axis.
+
+Notice that a frequency barplot and relative frequency barplot give you similar information. However, a relative frequency barplot shows you the proportions of the total vehicles.
+:::
+
+The beauty of datasets with multiple variables is that you can answer many questions from the data. Suppose you want to see if gender makes a difference for the type of car a person drives. If you are a car manufacturer, if you knew that certain genders like certain cars, then you would advertise specific models to the different genders.
+
+::: {#exm-drawing-a-bar-chart-by-gender}
+## Drawing a Bar Chart of Vehicle Type by Gender
+
+Use the [class_survey1]{.data} to create a bar chart of [vehicle]{.var} type by [gender]{.var}.
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this example is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [class_survey1]{.data}. A complete description of the variables is provided in the [dataset code book](#code-book-class).
+:::
+
+::: {.callout-tip .solution-callout collapse="true" icon="false"}
+## 🔎 Solution
+
+To create a barplot of [vehicle]{.var} by [gender]{.var}, follow the [directions for creating a barplot](#Creating-Bar-Graph-of-Vehicle-Type-in-Rguroo). Then, in the barplot dialog box, select the [gender]{.var} variable from the [Factor 1]{.dpd} dropdown and the [vehicle]{.var} variable from the [Factor 2]{.dpd} dropdown. Don't forget to title your graph appropriately. A picture of the dialog box is shown below.
+
+```{r,echo=FALSE}
+#| fig-alt: "Dialog box for barplot of vehicle type by gender"
+#| warning: FALSE
+#| label: fig-dialog_vehicle_gender
+#| fig-cap: "Dialog Box for Barplot of Vehicles Driven by Gender"
+#| out.width: "80%"
+knitr::include_graphics(
+  "Rguroo_dialogs/Graphical_Description_of_Data/dialog_vehicle_gender_2.png"
+)
+```
+
+```{r,echo=FALSE}
+#| fig-alt: "See the description of the graph below the graph"
+#| warning: FALSE
+#| label: fig-class_data_bar_gender
+#| fig-cap: "Barplot of Vehicles driven by students in statistics class, disaggregated by gender"
+knitr::include_graphics(
+  "Rguroo_outputs/Graphical_Description_of_Data/barplot_vehicle_gender_2.svg"
+)
+```
+
+@fig-class_data_bar_gender is a barplot that compares vehicle type by gender. We see that Ford is the most common vehicle in this sample and is used only by females. Chevrolet ranks second and is used equally by males and females. Jeep, Subaru, and Toyota are favored more by females than males, although the differences are small. Many other vehicle types (for example, Audi, Buick, Honda, Hyundai, Mercury, and Nissan) appear only once or twice, indicating they are less common in this sample.
+
+Overall, we see some differences in vehicle preferences by gender, but the counts are small, so we should be cautious about drawing strong conclusions.
+:::
+
+Frequency barplots can sometimes be misleading because they emphasize raw counts rather than how those counts relate to the total within each group. When comparing different categories, larger numbers may stand out visually even if they do not represent a larger proportion of the group. This leads to drawing incorrect conclusions, especially when group sizes are unequal. Without clearly showing the relationship between parts and the whole, frequency barplots can make comparisons less clear and potentially distort the true differences between groups.
+
+A stacked barplot is often better than a side-by-side frequency barplot when comparing how groups are distributed because it clearly shows the proportions within each category. In a stacked barplot, each bar represents the percentage within a group, and the segments within the bar make it easy to see how each part contributes to the whole. This helps to quickly compare relative differences, such as percentages or shares, without being distracted by differences in total counts. In contrast, a side-by-side barplot focuses on individual frequencies, which can be misleading because larger values may stand out even if they do not represent a larger proportion within a group. As a result, stacked barplots provide a clearer and more meaningful way to compare how categories are composed.
+
+::: {#exm-comparing-freq-to-stacked}
+## Comparing Side-by-Side and Stacked Barplots
+
+Use the [class_survey1]{.data} dataset to
+
+a. create a frequency barplot of [winter]{.var} type by [gender]{.var}.
+
+b. create a stacked relative frequency barplot of [winter]{.var} type by [gender]{.var}.
+
+c. compare and contrast the two barplots.
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this example is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [class_survey1]{.data}. A complete description of the variables is provided in the [dataset code book](#code-book-class).
+:::
+
+::::: {.callout-tip .solution-callout collapse="true" icon="false"}
+## 🔎 Solution
+
+a\. To create a barplot of [winter]{.var} by [gender]{.var}, follow the [directions for creating a barplot](#exm-drawing-a-bar-chart-by-gender). In the barplot dialog box, select the [winter]{.var} variable from the [Factor 1]{.dpd} dropdown and the [gender]{.var} variable from the [Factor 2]{.dpd} dropdown. Click below to see the Rguroo dialog. The Rguroo barplot output follows.
+
+::: {.callout-tip .inner-callout appearance="simple" collapse="true" icon="none" title="Rguroo dialog: side-by-side barplot of winter opinion by gender"}
+![Barplot dialog showing settings for frequency barplot of winter by gender.](Rguroo_dialogs/Graphical_Description_of_Data/dialog_winter_gender_freq.png){width="500px" fig-alt="Rguroo Barplot dialog with the class_survey1 dataset, Factor 1 winter and Factor 2 gender, Side by side and Counts selected (highlighted), title 'Barplot of Opinion About Winter', x-axis 'Gender', and y-axis 'Number of Students'."}
+:::
+
+```{r,echo=FALSE}
+#| fig-alt: "See the description of the graph below the graph"
+#| warning: FALSE
+#| label: fig-winter-gender-freq
+#| fig-cap: "Frequency Barplot of Opinion of Winter by Gender"
+knitr::include_graphics(
+  "Rguroo_outputs/Graphical_Description_of_Data/barplot_winter_gender_freq.svg"
+)
+```
+
+b\. To make it a stacked relative frequency barplot, click the "stacked" and "proportion" options. Click below to see the Rguroo dialog. The Rguroo barplot output follows.
+
+::: {.callout-tip .inner-callout appearance="simple" collapse="true" icon="none" title="Rguroo dialog: stacked relative frequency barplot of winter opinion by gender"}
+![Barplot dialog showing settings for a stacked relative frequency barplot.](Rguroo_dialogs/Graphical_Description_of_Data/dialog_winter_gender_freq_stacked.png){width="500px" fig-alt="Rguroo Barplot dialog with the class_survey1 dataset, Factor 1 winter and Factor 2 gender, Stacked and Proportions selected (highlighted), title 'Barplot of Opinion About Winter', x-axis 'Gender', and y-axis 'Proportion of Students'."}
+:::
+
+```{r,echo=FALSE}
+#| fig-alt: "See the description of the graph below the graph"
+#| warning: FALSE
+#| label: fig-winter-gender-stacked
+#| fig-cap: "Stacked Relative Frequency Barplot of Opinion of Winter by Gender"
+knitr::include_graphics(
+  "Rguroo_outputs/Graphical_Description_of_Data/barplot_winter_gender_freq_stacked.svg"
+)
+```
+
+c\. The two barplots display the same data about opinions on winter by gender, but they communicate the information in very different ways. The side-by-side frequency barplot shows the raw number of students for each opinion category, which can make certain responses appear more important simply because their bars are taller. For example, the “liked it” category for females and the “loved it” category for males stand out due to their higher counts, but it is harder to compare overall patterns within each gender because the bars are separated and not connected to a total.
+
+In contrast, the stacked barplot combines all responses for each gender into a single bar and displays them as proportions of each gender. This makes it much easier to see how each gender’s opinions are distributed. For instance, it becomes clear that a larger proportion of males selected “loved it,” while females have a more balanced spread across categories, especially with a higher proportion selecting “liked it.”
+
+Looking specifically at the female “liked it” category and the male “loved it” category, they appear to be about the same height (both around 6 students) in the frequency barplot. This can give the impression that these two responses are equally important or equally common across the two groups. While both categories had similar counts, the male “loved it” portion takes up a noticeably larger share of the male bar than the female “liked it” portion does of the female bar in the stacked barplot. This shows that “loved it” makes up a larger proportion of male responses than “liked it” does for females. The stacked barplot, therefore, provides a more accurate representation because it highlights how significant each category is within its group, rather than just comparing raw numbers across groups.
+:::::
+
+Another type of graph that is also useful for categorical data is a pie chart. A pie chart is a circular graph where each slice represents a percentage of the whole, proportional to the numerical value it represents. Pie charts allow for easy visualization of how each part contributes to the whole.
+
+::: {#exm-drawing-a-pie-chart}
+## Drawing a Pie Chart for Vehicle Type
+
+Use the [class_survey1]{.data} dataset to create a pie chart of [vehicle]{.var} type.
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this example is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [class_survey1]{.data}. A complete description of the variables is provided in the [dataset code book](#code-book-class).
+:::
+
+::::: {.callout-tip .solution-callout collapse="true" icon="false"}
+## 🔎 Solution
+
+Click to expand the box below to see how to create the pie chart for vehicle type.
+
+:::: {#Creating-Pie-Chart-of-Vehicle-in-Rguroo .callout-note appearance="simple" collapse="true" icon="none" title="![](Rguroo_Icons/R_circle_logo.svg){width=22px style='vertical-align:middle;'} Creating Pie Chart of Vehicle Type in Rguroo"}
+**Before you begin:** Make sure you have already imported the [class_survey1]{.data} dataset into your Rguroo account, as shown in [Importing Data to Rguroo](#Importing-Data-to-Rguroo-Chapter-2).
+
+1.  Open the **Plots** toolbox in Rguroo.\
+2.  Open the [Create Plot]{.dpd} dropdown, and select [Pie Chart]{.fun}. This opens the Pie Chart dialog.\
+3.  In the Pie Chart dialog, choose the [class_survey1]{.data} dataset from the [Dataset]{.dpd} dropdown.\
+4.  Choose the [vehicle]{.var} variable from the [Factor]{.dpd} dropdown.
+5.  In the **Label** section of the dialog:
+    -   Enter [Pie Chart for Vehicle Type]{.typein} in the [Title]{.des} textbox.\
+6.  Click the preview icon ![preview icon](Rguroo_Icons/preview_inline.png) to see a preview of the pie chart.
+7.  In the ![Save as](Rguroo_Icons/save_as.png) textbox, enter the name [VehiclePieChart]{.typein} for the pie chart. Click the button to save the pie chart to your Rguroo account.
+
+::: {.callout-tip .inner-callout appearance="simple" collapse="true" icon="none" title="Rguroo dialog: pie chart of vehicle type"}
+![Pie Chart dialog showing settings for creating pie chart of vehicle type.](Rguroo_dialogs/Graphical_Description_of_Data/dialog_pie_chart_vehicle_2.png){width="500px" fig-alt="Rguroo Pie Chart dialog with the class_survey1 dataset and factor vehicle, horizontal slice labels inside the slices, value labels set to None, legend showing percent, and title 'Pie Chart of Vehicle Type'."}
+:::
+::::
+
+```{r,echo=FALSE}
+#| fig-alt: "See the description of the graph below the graph"
+#| warning: FALSE
+#| label: fig-class_pie_chart
+#| fig-cap: "Pie chart of vehicles driven by students in statistics class"
+knitr::include_graphics(
+  "Rguroo_outputs/Graphical_Description_of_Data/pie_chart_vehicle_2.svg"
+)
+```
+
+@fig-class_pie_chart is a pie chart of type of vehicles owned by students (Toyota, Subaru, none, Nissan, Mercury, Jeep, Honda, Ford, Dodge, Chevrolet, and Buick, Hyundai, and Audi). Each vehicle percentage is displayed in the legend on the right.
+
+From the pie chart, we see that Ford and Chevrolet make up the largest portions of the sample, each accounting for about 15% of the vehicles. Jeep, Subaru, and Toyota each represent about 11%. Several other vehicle types appear only once (about 3.7% each), indicating that most brands are relatively uncommon in this group
+:::::
+
+```{r car-data-gender-jitter,echo=FALSE,eval=FALSE}
+#| fig-alt: "See the description of the graph below the graph"
+#| warning: FALSE
+#| label: fig-class_data_jitter
+#| fig-cap: "Cars driven by students in statistics class"
+gf_jitter(
+  vehicle ~ gender,
+  data = Class,
+  title = "Cars driving by students in statistics class",
+  xlab = "Gender",
+  ylab = "Vehicle"
+)
+```
+
+There are many other types of graphs that can be used to display categorical data. The choice of graphs depends on your data and what you want to emphasize, but the frequency barplot, relative frequency barplot, and pie chart are the most commonly used and most useful.
+
+### Homework for @sec-categorical-data
+
+1.  **Dutch Farms** Data was collected from Dutch farms about the ecological factors of farm management. Create a frequency and relative frequency distribution for grassland usage. Describe any findings you see from your distributions.
+
+::: {tabindex="0" style="width:85%; margin:auto;"}
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [farms]{.data}.
+:::
+
+```{r, echo=FALSE}
+#| tbl-alt: "Table showing first 6 rows of sample from farms dataset"
+#| label: tbl-farms
+#| tbl-cap: "Head of Farms Dataset"
+
+knitr::kable(head(farms))
+
+```
+
+::: {#code-book-farms .callout-tip .codebook collapse="true"}
+## Code book for Dataset Farms
+
+**Description** The farms dataset has 20 rows and 4 columns. The rows are farms on the Dutch island of Terschelling and the columns are factors describing the management of grassland.
+
+Format
+
+This dataseet contains the following columns:
+
+[Mois]{.var}: Five levels of soil moisture – level 3 does not occur at these 20 farms.
+
+[Manag]{.var}: Grassland management type (SF = standard, BF = biological, HF = hobby farming, NM = nature conservation).
+
+[Use]{.var}: Grassland use (U1 = hay production, U2 = intermediate, U3 = grazing).
+
+[Manure]{.var}: Manure usage – classes C0 to C4.
+
+Source J.C. Gower and D.J. Hand (1996) Biplots. Chapman & Hall, Table 4.6.
+
+Quoted from: R.H.G. Jongman, C.J.F. ter Braak and O.F.R. van Tongeren (1987) Data Analysis in Community and Landscape Ecology. PUDOC, Wageningen.
+
+References Venables, W. N. and Ripley, B. D. (2002) Modern Applied Statistics with S. Fourth edition. Springer.
+:::
+
+2.  **Eyeglass Manufacturing Activities** Eyeglassomatic manufactures eyeglasses for different retailers. The activities completed to manufacture the eyglasses were recorded. The first six rows of the dataset are in @tbl-eyeglasses. Make a frequency barplot of this data. State any findings you can see from the graph.
+
+::: {tabindex="0" style="width:85%; margin:auto;"}
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [Eyglasses]{.data}.
+:::
+
+```{r eyeglass-tab,echo=FALSE}
+#| tbl-alt: "Table showing first 6 rows of Eyeglasses dataset"
+#| label: tbl-eyeglasses
+#| tbl-cap: "Head of Eyeglasses Dataset"
+Eyeglasses <- read.csv("FJK_datasets/eyglasses.csv")
+knitr::kable(head(Eyeglasses))
+```
+
+::: {#code-book-eyeglasses .callout-tip .codebook collapse="true"}
+## Code book for Dataset Eyeglasses
+
+**Description** Activities that an Eyeglass company performs when making eyeglasses, Grind means ground the lenses and put them in frames, multicoat means put tinting or coatings on lenses and then put them in frames, assemble means received frames and lenses from other sources and put them together, make frames means made the frames and put lenses in from other sources, receive finished means received glasses from other source unknown means do not know where the lenses came from.
+
+Format
+
+This dataset contains the following columns:
+
+[activity]{.var}: The activity that is completed to make the eyeglasses by Eyeglassomatic
+
+Source John Matic provided the data from a company he worked with. The company's name is fictitious, but the data is from an actual company.
+
+References John Matic (2013)
+:::
+
+3.  **Favorite Ice Cream** Data was collected for two semesters in a statistics class. Create a relative frequency barplot of the variable ice cream. State any findings you can see from the graphs. The first six rows of the dataset are in @tbl-Class.
+
+::: {tabindex="0" style="width:85%; margin:auto;"}
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [class_survey1]{.data}.
+:::
+
+**Code book for Dataset Class Survey is below @tbl-Class**
+
+4.  **Carbon Monoxide Deaths** The number of deaths in the US due to carbon monoxide (CO) poisoning from generators from the years 1999 to 2011 (Hinatov, 2012). The first six rows of the dataset are in @tbl-Area. Create a frequency barplot of the dataset. State any findings you see from the graph.
+
+::: {tabindex="0" style="width:85%; margin:auto;"}
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [area]{.data}.
+:::
+
+```{r area-table,echo=FALSE}
+#| tbl-alt: "Table showing first 6 rows of Area dataset"
+#| label: tbl-Area
+#| tbl-cap: "Head of Area Dataset"
+Area <- read.csv("FJK_datasets/area.csv")
+knitr::kable(head(Area))
+```
+
+5.  **Students' Majors** Data was collected for two semesters in a statistics class drive. The dataset is in @tbl-Class. Create a relative frequency barplot and pie chart of the variable major. Create a frequency barplot of major, disaggregated by gender. State any findings you can see from the graphs.
+
+::: {tabindex="0" style="width:85%; margin:auto;"}
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [class_survey1]{.data}.
+:::
+
+**Code book for Dataset Calss Survey is below @tbl-Class**
+
+6.  **Eyeglass Lens Defects** Eyeglassomatic manufactures eyeglasses for different retailers. They test to see how many defective lenses they made during the time period of January 1 to March 31. The first six rows of the dataset are shown in @tbl-Defects. Create a relative frequency barplot of the dataset and then describe what this tells you about what causes the most defects.
+
+::: {tabindex="0" style="width:85%; margin:auto;"}
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [defects]{.data}.
+:::
+
+```{r defects-table2a,echo=FALSE}
+#| tbl-alt: "Table showing first 6 rows of Defects dataset"
+#| label: tbl-Defects
+#| tbl-cap: "Head of Defects Dataset"
+Defects <- read.csv("FJK_datasets/defects.csv")
+knitr::kable(head(Defects))
+```
+
+::: {#code-book-defects .callout-tip .codebook collapse="true"}
+## Code book for Dataset Defects
+
+**Description** Types of defects that an Eyeglass company sees in the lenses they make into eyeglasses.
+
+Format
+
+This dataset contains the following columns:
+
+[type]{.var}: The type of defect that is Seen when making eyeglasses by Eyeglassomatic
+
+Source John Matic provided the data from a company he worked with. The company's name is fictitious, but the data is from an actual company.
+
+References John Matic (2013)
+:::
+
+## Numerical Data {#sec-numerical-data}
+
+As with numerical (quantitative) data, it is also advantageous to organize numerical data since a long list of raw numbers usually does not provide insight into the patterns or important characteristics of a sample or population.
+
+### Organizing Numerical Data
+
+Frequency and relative frequency distributions can also be constructed for numerical data. In this case, the categories are numerical values that occur in the data with their corresponding frequency counts or proportions. However, many numerical variables contain many distinct values, so listing every individual value in a regular frequency or relative frequency distribution is usually not meaningful.
+
+For numerical data that are widely spread, we can group the data values into classes, also known as binning. When you group data into classes/bins, you create a **grouped frequency distribution**.
+
+Lower and upper class limits define the boundaries of each class in a grouped frequency distribution. The **lower class limit** is the smallest value that can belong to a class, while the **upper class limit** is the largest value that can belong to that same class. Together, these limits specify exactly which data values fall into each interval. Each class has a **class width**, which is the difference between the lower and upper class limits.
+
+Most of the time, classes are displayed using interval notation. For example, suppose we want to group the ages of students into a group from 20-25. This could be displayed using interval notation, \[20,25). This interval would include every student whose age is 20 to 25 years, including 20 years old, but not 25 years old. These limits keep the classes organized, prevent overlap, and ensure every data value has a clear place within the distribution. In this example, the class width is $25-20=5$.
+
+Rguroo has three built-in methods to calculate the number of bins. However, we will use Freedman–Diaconis method it takes into account both how much data we have and how spread out the data are. This helps create bins that better represent messy real-world data and data that may contain outliers. In addition to the built-in methods, you can manually specify the bin settings in Rguroo if you want more control over the bins.
+
+::: {#exm-grouped-frequency-distribution}
+## Creating a Grouped Frequency Distribution
+
+Use the [class_survey1]{.data} to create a grouped frequency distribution for the distance a student lives from the Lone Tree Campus of Coconino Community College.
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this example is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [class_survey1]{.data}. A complete description of the variables is provided in the [dataset code book](#code-book-class).
+:::
+
+::::: {.callout-tip .solution-callout collapse="true" icon="false"}
+## 🔎 Solution
+
+Click to expand the box below see how to create a grouped frequency distribution for [distance_campus]{.var}.
+
+:::: {#Creating-Grouped-Frequency-Distribution-of-Distance-in-Rguroo .callout-note appearance="simple" collapse="true" icon="none" title="![](Rguroo_Icons/R_circle_logo.svg){width=22px style='vertical-align:middle;'} Creating Grouped Frequency Distribution in Rguroo"}
+**Before you begin:** Make sure you have already imported the [class_survey1]{.data} dataset into your Rguroo account, as shown in [Importing Data to Rguroo](#Importing-Data-to-Rguroo-Chapter-2).
+
+1.  Open the **Analytics** toolbox in Rguroo.\
+2.  Open the [Analysis]{.dpd} dropdown, and select [Tabulation]{.fun} and [Numerical (Binning)]{.fun}. This opens the Binning dialog.\
+3.  In the Binning dialog, choose the [class_survey1]{.data} dataset from the [Dataset]{.dpd} dropdown.\
+4.  Type in a title for your table (the cursor automatically moves to the title entry).
+5.  Choose the [distance_campus]{.var} variable from the [Factor 1]{.dpd} dropdown. **Note:** For frequency, select [Counts]{.des}. For relative frequency, select [Proportions]{.des}.\
+6.  Click the preview icon ![preview icon](Rguroo_Icons/preview_inline.png) to see a preview of the frequency distribution.
+
+::: {.callout-tip .inner-callout appearance="simple" collapse="true" icon="none" title="Rguroo dialog: grouped frequency distribution of distance to campus"}
+![Binning dialog showing settings for creating frequency distribution of distance to campus.](Rguroo_dialogs/Graphical_Description_of_Data/dialog_gfd_distance.png){width="500px" fig-alt="Rguroo Binning dialog with the class_survey1 dataset, variable distance_campus, the Freedman-Diaconis bin method, Include Left Endpoint, and Counts checked."}
+:::
+::::
+
+```{r,echo=FALSE}
+#| fig-alt: "See the description of the graph below the graph"
+#| warning: FALSE
+#| label: fig-gfd_distance_campus
+#| fig-cap: "Grouped Frequency Distribution for Distance_Campus"
+#| out.width: "80%"
+knitr::include_graphics(
+  "Rguroo_outputs/Graphical_Description_of_Data/gfd_distance.png"
+)
+```
+
+The grouped frequency distribution above used the default method, Freedman-Diaconis, creating 11 classes. Each class has a class width of 5. Now that the data is organized, it is easily seen that most students live within 15 miles of campus. There are also two students who live farther from campus than the rest of the class, one living over 25 miles away and another living over 50 miles away.
+:::::
+
+As mentioned above, Rguroo also allows us to manually create bins. If we want a specific number of bins, we can enter the desired number in the **Binning** toolbox dialog by selecting [Number]{.des} under the **Bins** section and typing in the number of bins we want.
+
+Another option in Rguroo is to choose the starting value for the first class and the class width. To manually find the class width, calculate the following and then round up to a nice number.
+
+$$ 
+\mbox{Class width} = \frac{\mbox{maximum value – minimum value}}{\mbox{number of classes}} 
+$$
+
+After you have determined the class width, choose a starting value that is the minimum value in the data or lower than the minimum value.
+
+::: {#exm-grouped-frequency-distribution-6-classes}
+## Creating a Grouped Frequency Distribution with Specified Number of Classes
+
+Use the [class_survey1]{.data} to create a grouped frequency distribution with 6 classes for the distance a student lives from the Lone Tree Campus of Coconino Community College.
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this example is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [class_survey1]{.data}. A complete description of the variables is provided in the [dataset code book](#code-book-class).
+:::
+
+::::: {.callout-tip .solution-callout collapse="true" icon="false"}
+## 🔎 Solution
+
+To create a grouped frequency distribution with 6 classes, we need to calculate the class width. For the class width, we need to find the minumum and maximum values of the dataset.
+
+Click to expand the box below to see how to calculate theminimum and maximum values in Rguroo.
+
+:::: {#Calculating-min-max-in-Rguroo .callout-note appearance="simple" collapse="true" icon="none" title="![](Rguroo_Icons/R_circle_logo.svg){width=22px style='vertical-align:middle;'} Calculating the Minimum and Maximum Values for Distance to Campus"}
+**Before you begin:** Make sure you have already imported the [class_survy1]{.data} dataset into your **Data** Toolbox, as shown in [Importing Data to Rguroo](#Importing-Data-to-Rguroo-Chapter-2).
+
+1.  Open the **Data** toolbox.\
+2.  Click on the [Functions]{.dpd} dropdown, and select [Summary Statistic]{.fun}. This opens the [Basic Summary Statistic]{.dialog}.\
+3.  From the [Dataset]{.dpd} dropdown, select the [class_survey1]{.data} dataset.\
+4.  From the [Numerical]{.dpd} dropdown, select the [distance_campus]{.var} variable.\
+5.  In the **Statistics** section of the dialog, select the checkbox for [Minimum]{.des} and [Maximum]{.des}.\
+6.  Click the preview icon ![preview icon](Rguroo_Icons/preview_inline.png) to see the summary statistics which is shown in @fig-summary-cats.
+
+::: {.callout-note appearance="simple" collapse="true" icon="none" title="Rguroo dialog: minimum and maximum distance to campus"}
+![Basic Summary Statistic dialog in Rguroo](Rguroo_dialogs/Graphical_Description_of_Data/dialog_distance_min_max.png){width="500px" fig-alt="Rguroo Basic Summary Statistic dialog with the class_survey1 dataset and numerical variable distance_campus, with Minimum and Maximum checked (highlighted)."}
+:::
+::::
+
+```{r,echo=FALSE}
+#| fig-alt: "Minimum and Maximum Output from Rguroo"
+#| warning: FALSE
+#| label: fig-summary-distance
+#| fig-cap: "Minimum and Maximum Distance to Campus"
+#| out-width: "80%"
+knitr::include_graphics("Rguroo_outputs/Graphical_Description_of_Data/output_distance_min_max.png")
+```
+
+For this variable the maximum value is 50 and the minimum value is 0.6. Use these values in the class width formula to find the class width.
+
+$$\text{class width}=\frac{50-0.6}{6}=8.233$$
+
+Next, we round the class width up to a nice number, such as class width = 10. Now we need a starting value. Since the minimum value was 0.6, we can use 0 as the starting value just as we did in the last grouped frequency distribution. Enter the information in the Binning dialog box as shown in the image below.
+
+```{r,echo=FALSE}
+#| fig-alt: "Dialog box for grouped frequency distribution with 6 classes starting at 0 and class width of 10"
+#| warning: FALSE
+#| label: fig-gfd_dialog_distance_campus
+#| fig-cap: "Dialog Box for Grouped Frequency Distribution for Distance_Campus with 6 Classes"
+#| out.width: "80%"
+knitr::include_graphics(
+  "Rguroo_dialogs/Graphical_Description_of_Data/dialog_gfd_distance_6_classes.png"
+)
+```
+
+```{r,echo=FALSE}
+#| fig-alt: "Grouped frequency distribution with 6 classes starting at 0 and class width of 10"
+#| warning: FALSE
+#| label: fig-gfd_distance_campus_6_classes
+#| fig-cap: "Grouped Frequency Distribution for Distance_Campus with 6 Classes"
+#| out.width: "80%"
+knitr::include_graphics(
+  "Rguroo_outputs/Graphical_Description_of_Data/gfd_distance_6_classes.png"
+)
+```
+:::::
+
+### Graphical Displays of Numerical Data
+
+There are several different graphs we can use to display numerical data. These graphs help us see how the numerical values are spread out and how they vary. When we describe how the values are arranged or spread out, we are describing the distribution of the data. From these graphs, we can identify important features of the distribution, such as its shape, center, and spread. The following are a few common graphs for numerical data:
+
+**Histogram:** The graphical counterpart to a frequency or relative frequency table for continuous numerical data. A histogram is a graph with frequencies (counts) or relative frequencies (proportions) on the vertical axis and classes on the horizontal axis. Each class is represented by a rectangle. The height of each rectangle shows the frequency (or relative frequency), and the width of the rectangle is the class width. For a given data range, choosing more bins produces narrower class widths, while choosing fewer bins produces wider class widths. Histograms are generally used for continuous data.
+
+**Density Plot:** A graph similar to a histogram, but instead of using bars, it displays a smooth curve to represent the distribution of the data. The curve is created by smoothing the data using advanced statistical methods.  We will use Rguroo to perform this smoothing for us. Because a density plot does not use bins, it is not affected by the choice of the number of bins. As a result, it often provides a clearer view of the overall shape of the distribution.
+
+**Stem and Leaf Plot:** A graph, used primarily for smaller datasets, that organizes numerical data by splitting each value into a “stem” (the leading digit or digits) and a “leaf” (the last digit). This plot allows us to see the distribution, frequency, and shape  of the data while still preserving the original data values (possibly in some rounded form).
+
+When we look at data, some values may stand out from the others. An **outlier** is a data value that lies far from the rest of the values in a data set. Because outliers can strongly affect summaries and graphs, they should always be investigated to determine whether they represent a data entry or measurement error, or a genuine but unusual observation.
+
+::: {#exm-drawing-a-histogram-density-plot}
+## Drawing Histogram and Density Plot for Distance from Campus
+
+Data was collected for two semesters in a statistics class. Draw a histogram and density plot for the variable the distance a student lives from the Lone Tree Campus of Coconino Community College. Describe the story the graphs tell.
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this example is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [class_survey1]{.data}. A complete description of the variables is provided in the [dataset code book](#code-book-class).
+:::
+
+::::: {.callout-tip .solution-callout collapse="true" icon="false"}
+## 🔎 Solution
+
+Click to expand the box below see how to create a histogram for distance to campus.
+
+:::: {#Creating-Histogram-of-Distance-in-Rguroo .callout-note appearance="simple" collapse="true" icon="none" title="![](Rguroo_Icons/R_circle_logo.svg){width=22px style='vertical-align:middle;'} Creating Histogram of Distance to Campus in Rguroo"}
+**Before you begin:** Make sure you have already imported the [class_survey1]{.data} dataset into your Rguroo account, as shown in [Importing Data to Rguroo](#Importing-Data-to-Rguroo-Chapter-2).
+
+1.  Open the **Plots** toolbox in Rguroo.\
+2.  Open the [Create Plot]{.dpd} dropdown, and select [Histogram]{.fun}. This opens the Histogram dialog.\
+3.  In the Histogram dialog, choose the [class_survey1]{.data} dataset from the [Dataset]{.dpd} dropdown.\
+4.  Choose the [distance_campus]{.var} variable from the [Variable]{.dpd} dropdown.
+5.  Click the preview icon ![preview icon](Rguroo_Icons/preview_inline.png) to see a preview of the histogram.
+6.  **(Optional)** In the **Label** section of the dialog:
+    -   Enter [Histogram for Distance to Campus]{.typein} in the [Title]{.des} textbox.\
+    -   Enter [Distance (in miles)]{.typein} in the [X-Axis]{.des} textbox.\
+    -   Enter [Number of Students]{.typein} in the [Y-Axis]{.des} textbox.\
+7.  Click the preview icon ![preview icon](Rguroo_Icons/preview_inline.png) to see a preview of the histogram.
+8.  In the ![Save as](Rguroo_Icons/save_as.png) textbox, enter the name [DistanceHistogram]{.typein} for the histogram. Click the button to save the histogram to your Rguroo account.
+
+::: {.callout-tip .inner-callout appearance="simple" collapse="true" icon="none" title="Rguroo dialog: histogram of distance to campus"}
+![Histogram dialog showing settings for creating histogram of distance to campus.](Rguroo_dialogs/Graphical_Description_of_Data/dialog_distance_histogram.png){width="500px" fig-alt="Rguroo Histogram dialog with the class_survey1 dataset, variable distance_campus, the Freedman-Diaconis bin method, Include Right Endpoint, type Frequency, title 'Histogram for Distance to Campus', x-axis 'Distance (in miles)', and y-axis 'Number of Students'."}
+:::
+::::
+
+```{r,echo=FALSE}
+#| fig-alt: "See the description of the graph below the graph"
+#| warning: FALSE
+#| label: fig-class_data_histogram
+#| fig-cap: "Distance in miles from the Lone Tree Campus"
+knitr::include_graphics(
+  "Rguroo_outputs/Graphical_Description_of_Data/histogram_distance_2.svg"
+)
+```
+
+@fig-class_data_histogram is a histogram with the highest bar on left and lowest bars on right with several gaps. This histogram shows that most students live within approximately 15 miles of campus. It also shows two outliers: one student who lives 20–25 miles from campus and another who lives 40–45 miles from campus.
+
+To create an overlay of the density plot for [distance_campus]{.var}, follow the [directions for creating a histogram](#Creating-Histogram-of-Distance-in-Rguroo). Once you are in the histogram dialog box, edit the options in the **Type** and **Smoothing** sections by selecting "density" in both. An image of the revised dialog box is shown below. Remember to change your title and y-axis to reflect that this is now a density plot.
+
+```{r,echo=FALSE}
+#| fig-alt: "Dialog box for density plot"
+#| warning: FALSE
+#| label: fig-class_data_density_dialog
+#| fig-cap: "Dialog Box for Density Plot for Distance in miles from the Lone Tree Campus"
+#| out.width: "80%"
+knitr::include_graphics(
+  "Rguroo_dialogs/Graphical_Description_of_Data/dialog_distance_density.png"
+)
+```
+
+```{r,echo=FALSE}
+#| fig-alt: "See the description of the graph below the graph"
+#| warning: FALSE
+#| label: fig-class_data_density
+#| fig-cap: "Density Plot for Distance in miles from the Lone Tree Campus"
+knitr::include_graphics(
+  "Rguroo_outputs/Graphical_Description_of_Data/density_distance_2.svg"
+)
+```
+
+@fig-class_data_density is a density plot showing the overlay of the smooth density curve. When a density curve is displayed, the vertical axis is labeled as density rather than frequency or proportion. The values of the density are scaled so that the total area under the curve is equal to 1. Instead of the height representing the proportion in a single class, the area under the curve over an interval represents the proportion of observations that fall within that interval.
+
+Notice the histogram and density plot are very similar, but the density plot is smoother. Both the histogram and density plot give you similar insights about the shape of the distribution; however, the smooth density curve highlights the underlying shape of the distribution by smoothing out the jaggedness of the histogram.
+
+Reviewing the graphs you can see that most of the students live within 15 miles of the Lone Tree Campus, in fact most live within 5 miles of the campus. However, there is a student who lives around 50 miles from the Lone Tree Campus and another lives between 20 to 25 miles away. These distances are much further than the rest of the data and they can be considered as outliers.
+:::::
+
+### Shapes of the Distribution
+
+When you examine a distribution, begin by looking at its overall shape. The most common shapes are **bell-shape**, **skewed** (to the right or to the left), and **uniform**. Although, some distributions may not follow a clear pattern. Another shape of interest occurs when a graph has more than one peak; we call this a multimodal shape.
+
+Modality refers to the number of peaks in a distribution. A **unimodal** distribution has one peak, and a **bimodal** distribution has two peaks. A distribution with more than two peaks is called **multimodal**. Usually, if a graph has more than two peaks, it suggests that the data come from multiple groups with different characteristics related to the measured variable.
+
+Other important features to consider are how spread out are the data, and where the center of the graph is. These concepts will be explored in Chapter 3.
+
+### Examples of Graphs
+
+**Bell-Shape Distribution**
+
+```{r,echo=FALSE}
+#| fig-alt: "See the description of the graph below the graph"
+#| warning: FALSE
+#| label: fig-bell_shape
+#| fig-cap: "Bell Shape Graph"
+#| out.width: "80%"
+knitr::include_graphics(
+  "Rguroo_outputs/Graphical_Description_of_Data/symmetric.png"
+)
+```
+
+@fig-bell_shape is a bell-shaped histogram. Bell shaped graphs have a balanced, mirror‑like appearance, with the bars rising to a peak near the center and then decreasing at roughly the same rate on both sides. The left and right halves of the distribution look similar in both height and spread, so if you folded the graph down the middle, the two sides would line up closely. There are no long tails pulling the shape in one direction, and the overall pattern often forms a smooth, mound‑shaped curve. Note that bell-shape doesn’t require perfect symmetry.
+
+**Skewed Right Distribution**
+
+```{r,echo=FALSE}
+#| fig-alt: "See the description of the graph below the graph"
+#| warning: FALSE
+#| label: fig-skewed_right
+#| fig-cap: "Skewed Right Graph"
+#| out.width: "80%"
+knitr::include_graphics(
+  "Rguroo_outputs/Graphical_Description_of_Data/skewed_right.png"
+)
+```
+
+@fig-skewed_right is a skewed right histogram that has most of its highest bars on the left side, with the heights tapering off gradually as you move to the right. The bulk of the data forms a tall block on the left, while a long, stretched‑out tail extends as you move right. The most frequently occurring data sits closer to the left, and the right tail is noticeably longer and thinner than the left.
+
+**Skewed Left Distribution**
+
+```{r,echo=FALSE}
+#| fig-alt: "See the description of the graph below the graph"
+#| warning: FALSE
+#| label: fig-skewed_left
+#| fig-cap: "Skewed Left Graph"
+#| out.width: "80%"
+knitr::include_graphics(
+  "Rguroo_outputs/Graphical_Description_of_Data/skewed_left2.png"
+)
+```
+
+@fig-skewed_left is a skewed left histogram that has most of its highest bars on the right side, with the heights tapering off gradually as you move to the left. The bulk of the data forms a tall block on the right, while a long, stretched‑out tail extends as you move left.The most frequently occurring data sits closer to the right, and the left tail is noticeably longer and thinner than the left.
+
+**Bimodal Distribution**
+
+```{r,echo=FALSE}
+#| fig-alt: "See the description of the graph below the graph"
+#| warning: FALSE
+#| label: fig-bimodal
+#| fig-cap: "Bimodal Graph"
+#| out.width: "80%"
+knitr::include_graphics(
+  "Rguroo_outputs/Graphical_Description_of_Data/bimodal_symmetric.png"
+)
+```
+
+@fig-bimodal is a bimodal histogram which has two distinct peaks, meaning the bars rise to form one cluster of high values, dip down in the middle, and then rise again to form a second cluster. Visually, the histogram looks like a pair of hills or humps separated by a noticeable valley. In this histogram, the overall shape is symmetric; however, this is not a requirement for a bimodal graph. In addition, the separation between the peaks can be sharp or gradual.
+
+**Uniform Distribution**
+
+```{r,echo=FALSE}
+#| fig-alt: "See the description of the graph below the graph"
+#| warning: FALSE
+#| label: fig-uniform
+#| fig-cap: "Uniform Graph"
+#| out.width: "80%"
+knitr::include_graphics(
+  "Rguroo_outputs/Graphical_Description_of_Data/uniform.png"
+)
+```
+
+@fig-uniform is a uniform histogram where the bars are roughly the same height, giving the graph a flat and even appearance across the entire range of values. No single interval stands out as especially common or rare; instead, the data are spread evenly, with each bar occurring at about the same frequency. Visually, the graph looks like a row of nearly level rectangles, without peaks, clusters. Note that the graph above is perfectly uniform (all bar heights are equal); however, a distribution does not need to have exactly equal bar heights to be considered uniform. As long as the bars are approximately the same height, with no clear peaks or areas that stand out as noticeably higher or lower than the others, the distribution can be described as uniform.
+
+::: {#exm-drawing-a-histogram-density-plot-tuition}
+## Drawing Histogram and Density Plot for Tuition
+
+Data was collected from the Chronicle of Higher Education for tuition from public four-year colleges, private four-year colleges, and for-profit four-year colleges. The first 6 rows of the dataset is in @tbl-Tuition. Draw a density plot of instate tuition levels for all four year institutions, and describe the shape of the distribution. Then separate the density plot for instate tuition based on type of institution. Describe any findings from the graph.
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this example is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [tuition_4_year]{.data}. The first six rows of the dataset are in @tbl-Tuition. A complete description of the variables is provided in the [dataset code book](#code-book-tuition) that follows.
+:::
+
+```{r tuition-table,echo=FALSE}
+#| tbl-alt: "Table showing first 6 rows of Tuition dataset with difference column added"
+#| warning: FALSE
+#| label: tbl-Tuition
+#| tbl-cap: "Head of Tuition Dataset"
+Tuition <- read.csv("FJK_datasets/Tuition_4_year.csv")
+knitr::kable(head(Tuition))
+```
+
+::: {#code-book-tuition .callout-tip .codebook collapse="true"}
+## Code book for Dataset Tuition
+
+**Description** Cost of four year institutions.
+
+Format
+
+This dataset contains the following columns:
+
+[INSTITUTION]{.var}: Name of four-year institution
+
+[TYPE]{.var}: Type of four-year institution, Public_4_year, Private_4_year, For_profit_4_year.
+
+[STATE]{.var}: What state the institution resides
+
+[ROOM_BOARD]{.var}: The cost of room and board at the institution (\\\$)
+
+[INSTATE_TUTION]{.var}: The cost of instate tuition (\\\$)
+
+[INSTATE_TOTAL]{.var}: The cost of room and board and instate tuition (\\\$ per year)
+
+[OUTOFSTATE_TUTION]{.var}: The cost of out of state tuition (\\\$ per year)
+
+[OUTOFSTATE_TOTAL]{.var}: The cost of room and board and out of state tuition (\\\$ per year)
+
+Source Tuition and Fees, 1998-99 Through 2018-19. (2018, December 31). Retrieved from https://www.chronicle.com/interactives/tuition-and-fees
+
+References Chronicle of Higher Education \*, December 31, 2018.
+:::
+
+::: {.callout-tip .solution-callout collapse="true" icon="false"}
+## 🔎 Solution
+
+**Before you begin:** Make sure you have already imported the [tuition_4_year]{.data} dataset into your Rguroo account, as shown in [Importing Data to Rguroo](#Importing-Data-to-Rguroo-Chapter-2).
+
+To create a density plot, follow the [directions for creating a histogram](#Creating-Histogram-of-Distance-in-Rguroo). For this example, you will select the [tuition_4_year]{.data} dataset from the [Dataset]{.dpd} dropdown, and choose the [INSTATE_TUITION]{.var} variable from the [Variable]{.dpd} dropdown. Since this is a density plot, remember to select "density" in both the **Type** and **Smoothing** sections. Also, remember to label your graph appropriately. An image of the dialog box is shown below.
+
+```{r,echo=FALSE}
+#| fig-alt: "Dialog Box for Density Plot of Instate Tuition"
+#| warning: FALSE
+#| label: fig-dialog_density_instate_tuition
+#| fig-cap: "Dialog Box for Density Plot of Instate Tuition"
+#| out.width: "80%"
+knitr::include_graphics(
+  "Rguroo_dialogs/Graphical_Description_of_Data/dialog_density_tuition_instate_2.png"
+)
+```
+
+```{r tuition-instate,echo=FALSE}
+#| fig-alt: "See the description of the graph below the graph"
+#| fig-cap: "Density Plot for Instate Tuition Levels at all Four-Year Colleges"
+#| label: fig-density_instate_tuition
+#| warning: FALSE
+knitr::include_graphics(
+  "Rguroo_outputs/Graphical_Description_of_Data/density_tuition_instate_2.svg"
+)
+```
+
+@fig-density_instate_tuition  shows a histogram with a density curve for in-state tuition. The distribution has the highest peak on left, followed by a dip and then a smaller peak in the middle. As tuition increases, the bar heights gradually decrease as you move to the right. Because there are two noticeable peaks, the distribution is bimodal. Since the tail extends to the right, the distribution is skewed to the right. This graph is an example of a distribution that has more than one common characteristic at the same time; it is both bimodal and skewed right.
+
+To create a density plot of instate tuition by type, click the ![Basics](Rguroo_Icons/basics.png) button to open the [Histogram]{.dialog} dialog box. Leave everything you have for creating the density plot. In the **Plot by Group** section of the dialog, choose the [TYPE]{.var} variable from the [Factor]{.dpd} dropdown. An image of the dialog box is shown below.
+
+```{r,echo=FALSE}
+#| fig-alt: "Dialog Box for Density Plot of Instate Tuition by Type"
+#| warning: FALSE
+#| label: fig-density_instate_tuition_type
+#| fig-cap: "Dialog Box for Density Plot of Instate Tuition by Type"
+#| out.width: "80%"
+knitr::include_graphics(
+  "Rguroo_dialogs/Graphical_Description_of_Data/dialog_density_tuition_instate_type_2.png"
+)
+```
+
+```{r,echo=FALSE}
+#| fig-alt: "See the description of the graph below the graph"
+#| warning: FALSE
+#| label: fig-tuition_data_density_type
+#| fig-cap: "Instate Tuition at all Four Year institutions"
+#| out.width: "90%"
+knitr::include_graphics(
+  "Rguroo_outputs/Graphical_Description_of_Data/density_tuition_instate_type_2.svg"
+)
+```
+
+@fig-tuition_data_density_type shows density plots for in-state tuitionfor forprofit, private nonprofit, and public 4year colleges. The for-profit and public 4-year colleges both have peaks on the lower end of tuition, while the private nonprofit colleges have a peak in the middle of the distribution at a much higher tuition level. Among the three groups, public 4-year colleges have the highest peak, indicating the greatest concentration of schools in a narrow tuition range, followed by for-profit colleges, with private nonprofit colleges having the lowest peak. Because these are density plots, the height of each curve reflects how concentrated the data are within certain tuition ranges, and the shape of the curve shows where most institutions fall.
+
+The density plots reveal distinct tuition patterns across the three types of 4year institutions. Public colleges have the lowest instate tuition, with most schools clustering around \$10,000 and relatively little variation, indicating that public tuition is generally affordable and fairly consistent nationwide. Forprofit colleges fall in the middle, with tuition centered near \$20,000 and a moderate spread, suggesting that many of these institutions charge similar amounts, although a few are more expensive.
+
+Private nonprofit colleges stand out as the most costly group, with a peak around \$35,000 and a wide distribution that extends to much higher tuition levels. This broad spread shows that private colleges vary substantially in price, with some moderately priced and others extremely expensive. Comparing the density curves by type of institution makes it clear that public colleges are the most affordable, forprofit colleges occupy a middle ground, and private nonprofit colleges are the most expensive and most variable in their tuition levels.
+:::
+
+### Homework for @sec-numerical-data
+
+1.  **Scottish Hill Races** Data was collected from record times for Scottish hill races in 1984.
+
+    a. Create a relative frequency distribution for race distance using the Freedman-Diaconis method.
+
+    b. Create a relative frequency distribution for race distance with 6 classes and a "nice" class width. Your lower class limits should be multiples of the class width.
+
+    c. Write a summary of your observations for both distributions.
+
+::: {tabindex="0" style="width:85%; margin:auto;"}
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [hills]{.data}.
+:::
+
+```{r, echo=FALSE}
+#| tbl-alt: "Table showing first 6 rows of sample from hills dataset"
+#| label: tbl-hills
+#| tbl-cap: "Head of Hills Dataset"
+
+knitr::kable(head(hills))
+
+```
+
+::: {#code-book-hills .callout-tip .codebook collapse="true"}
+## Code book for Dataset Hills
+
+**Description**: The record times in 1984 for 35 Scottish hill races.
+
+Format
+
+The components are:
+
+[dist]{.var}: Distance in miles (on the map).
+
+[climb]{.var}: Total height gained during the route, in feet.
+
+[time]{.var}: Record time in minutes.
+
+Source: A.C. Atkinson (1986) Comment: Aspects of diagnostic regression analysis. Statistical Science 1, 397–402.
+
+\[A.C. Atkinson (1988) Transformations unmasked. Technometrics 30, 311–318 “corrects” the time for Knock Hill from 78.65 to 18.65. It is unclear if this based on the original records.\]
+
+References: Venables, W. N. and Ripley, B. D. (2002) Modern Applied Statistics with S. Fourth edition. Springer.
+:::
+
+2.  **Weekly Median Incomes by Occupation** The first six rows of the weekly median incomes of males and females for specific occupations, are given in @tbl-wages (CPS News Releases. (n.d.). Retrieved July 8, 2019, from https://www.bls.gov/cps/). Create a density plot for males and females. Discuss any findings from the graph.
+
+::: {tabindex="0" style="width:85%; margin:auto;"}
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [tuition_4_year]{.data}.
+:::
+
+```{r wages-table,echo=FALSE}
+#| tbl-alt: "Table showing first 6 rows of Wages dataset"
+#| label: tbl-wages
+#| tbl-cap: "Head of Wages Dataset"
+Wages <- read.csv("FJK_datasets/wages.csv")
+knitr::kable(head(Wages))
+```
+
+::: {#code-book-wages .callout-tip .codebook collapse="true"}
+## Code book for Dataset Wages
+
+**Description** Median weekly earnings of full-time wage and salary workers by detailed occupation and sex. The Current Population Survey (CPS) is a monthly survey of households conducted by the Bureau of Census for the Bureau of Labor Statistics. It provides a comprehensive body of data on the labor force, employment, unemployment, persons not in the labor force, hours of work, earnings, and other demographic and labor force characteristics.
+
+Format
+
+This dataset contains the following columns:
+
+Occupation: Occupations of workers.
+
+[Numworkers]{.var}: The number of workers in each occupation (in thousands of workers)
+
+[median_wage]{.var}: Median weekly wage (\\\$)
+
+[male_worker]{.var}: number of male workers (in thousands of workers)
+
+[male_wage]{.var}: Median weekly wage of male workers (\\\$)
+
+[female_worker]{.var}: number of female workers (in thousands of workers)
+
+[female_wage]{.var}: Median weekly wage of female workers (\\\$)
+
+Source CPS News Releases. (n.d.). Retrieved July 8, 2019, from https://www.bls.gov/cps/
+
+References Current Population Survey (CPS) retrieved July 8, 2019.
+:::
+
+3.  **Population Density in Sub-Saharan Africa** The first 6 rows of the density of people per square kilometer for certain countries is in @tbl-Density (World Bank, 2019). Create density plot of density in 2018 for just Sub-Saharan Africa. Describe what story the graph tells.
+
+::: {tabindex="0" style="width:85%; margin:auto;"}
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [density]{.data}.
+:::
+
+```{r density-table,echo=FALSE}
+#| tbl-alt: "Table showing first 6 rows of Density dataset"
+#| label: tbl-Density
+#| tbl-cap: "Head of Density Dataset"
+Density <- read.csv("FJK_datasets/density.csv")
+knitr::kable(head(Density))
+```
+
+::: {#code-book-density .callout-tip .codebook collapse="true"}
+## Code book for Dataset Density
+
+**Description** Population density of all countries in the world
+
+Format
+
+This dataset contains the following columns:
+
+[Country_Name]{.var}: The name of countries or regions around the world
+
+[Country_Code]{.var}: The 3 letter code for a country or region
+
+[Region]{.var}: World Banks classification of where the country is in the world
+
+[Incomegroup]{.var}: World Banks classification of what income level the country is considered to be
+
+[y1961-y2018]{.var}: population density for the years 1961 through 2018, people per sq. km of land area, population density is midyear population divided by land area in square kilometers. Population is based on the de facto definition of population, which counts all residents regardless of legal status or citizenship--except for refugees not permanently settled in the country of asylum, who are generally considered part of the population of their country of origin. Land area is a country's total area, excluding area under inland water bodies, national claims to continental shelf, and exclusive economic zones. In most cases the definition of inland water bodies includes major rivers and lakes.
+
+Source Population density (people per sq. km of land area). (n.d.). Retrieved July 9, 2019, from https://data.worldbank.org/indicator/EN.POP.DNST
+
+References Food and Agriculture Organization and World Bank population estimates.
+:::
+
+```{r africa-filtering, warning=FALSE,echo=FALSE, eval=FALSE}
+#| tbl-alt: "Table showing first 6 rows of Africa dataset"
+#| label: tbl-Africa
+#| tbl-cap: "Head of Africa Dataset"
+Africa <- Density |>
+  filter(Region == "Sub-Saharan Africa")
+knitr::kable(head(Africa))
+```
+
+4.  **Health Insurance Premiums** The Affordable Care Act created a market place for individuals to purchase health care plans. The first six rows of the dataset showing the premiums for a 27 year old (in 2014) for the different levels health insurance are given in @tbl-Insurance (\\"Health insurance marketplace,\\" 2013). Create a density plot of bronze_lowest, then silver_lowest, and gold_lowest all on the same axes. 
+
+::: {tabindex="0" style="width:85%; margin:auto;"}
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [insurance]{.data}.
+:::
+
+```{r insurance-table,echo=FALSE}
+#| tbl-alt: "Table showing first 6 rows of Insurance dataset"
+#| label: tbl-Insurance
+#| tbl-cap: "Head of Insurance Dataset"
+Insurance <- read.csv("FJK_datasets/insurance.csv")
+knitr::kable(head(Insurance))
+```
+
+::: {#code-book-insurance .callout-tip .codebook collapse="true"}
+## Code book for Dataset Insurance
+
+**Description** The Affordable Care Act created a market place for individuals to purchase health care plans.The data is from 2014.
+
+Format
+
+This dataset contains the following columns:
+
+[state]{.var}: state of insured.
+
+[average_QHP]{.var}: The number of qualified health plans
+
+[bronze_lowest]{.var}: premium for the lowest bronze level of insurance for a single person (\\\$)
+
+[silver_lowest]{.var}: premium for the lowest silver level of insurance for a single person (\\\$)
+
+[gold_lowest]{.var}: premium for the lowest gold level of insurance for a single person (\\\$)
+
+[catastrophic]{.var}: premium for the catastrophic level of insurance for a single person (\\\$)
+
+[second_silver_pretax]{.var}: premium for the second silver level of insurance for a single person pretax (\\\$)
+
+[second_silver_posttax]{.var}: premium for the second silver level of insurance for a single person posttax (\\\$)
+
+[second_bronze_posttax]{.var}: premium for the lowest bronze level of insurance for a single person posttax (\\\$)
+
+[silver_family_pretax]{.var}: premium for the silver level of insurance for a family pretax (\\\$)
+
+[silver_family_posttax]{.var}: premium for the silver level of insurance for a family posttax (\\\$)
+
+[bronze_family_posttax]{.var}: premium for the bronze level of insurance for a family posttax (\\\$)
+
+Source Health Insurance Market Place Retrieved from website: http://aspe.hhs.gov/health/reports/2013/marketplacepremiums/ib_premiumslandscape.pdf premiums for 2014.
+
+References Department of Health and Human Services, ASPE. (2013). Health insurance marketplace
+:::
+
+5.  **First Test Grades I** Students in a statistics class took their first test. @tbl-first-test-1 shows the first six rows of the dataset. Create a density plot for grades. Describe the shape of the distribution.
+
+::: {tabindex="0" style="width:85%; margin:auto;"}
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [firsttest_1]{.data}.
+:::
+
+```{r test1-data,echo=FALSE}
+#| tbl-alt: "Table showing first 6 rows of first test 1 dataset"
+#| label: tbl-first-test-1
+#| tbl-cap: "Head of First Test Dataset"
+Firsttest_1 <- read.csv("FJK_datasets/firsttest_1.csv")
+knitr::kable(head(Firsttest_1))
+```
+
+6.  **First Test Grades II** Students in a statistics class took their first test. The scores they earned are in @tbl-first-test-2. Create a density plot for grades. Describe the shape of the distribution. Compare to the graph in question 4.
+
+::: {tabindex="0" style="width:85%; margin:auto;"}
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [firsttest_2]{.data}.
+:::
+
+```{r test1-grades-table,echo=FALSE}
+#| tbl-alt: "Table showing first 6 rows of first test 2 dataset"
+#| label: tbl-first-test-2
+#| tbl-cap: "Head of First Test Dataset"
+Firsttest_2 <- read.csv("FJK_datasets/firsttest_2.csv")
+knitr::kable(head(Firsttest_2))
+```
+
+## Other Graphical Representations of Data {#sec-other-data}
+
+There are many other types of graphs. Some of the more common ones are the scatterplot, and a time series plot. There are also many different graphs that have emerged lately for categorical and numerical data. Many are found in publications and websites.
+
+**Boxplots** are another graphical display for numerical data that allow us to compare the distributions of two or more groups. They summarize important features of the data, such as the median, variability, and potential outliers. Because boxplots are based on specific numerical summaries, we will develop those ideas in the next chapter before constructing and interpreting boxplots.
+
+### Scatterplots
+
+Sometimes you have two numerical variables, and you want to see if they are related. A scatterplot helps you visualize the relationship between the two variables. A scatterplot displays ordered pairs on a coordinate system, with one variable plotted on the horizontal (x) axis and the other on the vertical (y) axis.
+
+::: {#exm-scatter-plot}
+## Drawing a Scatterplot of Abrasion Loss and Hardness
+A study was conducted on tire rubber and recorded the abrasion loss, the hardness of the rubber, and tensile strength. Suppose you are interested in visualizing the relationship of the rubber abrasion loss versus the hardness of the rubber. Create a scatterplot of the variables [loss]{.var} and [hard]{.var}. Describe the relationship, if any exists.
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this example is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [Rubber]{.data}. @tbl-rubber displays the first five rows of the dataset. A complete description of the variables is provided in the [dataset code book](#code-book-rubber) that follows.
+:::
+
+```{r, echo=FALSE}
+#| tbl-alt: "Table showing first 6 rows of sample from rubber dataset"
+#| label: tbl-rubber
+#| tbl-cap: "Head of Rubber Dataset"
+
+knitr::kable(head(Rubber))
+
+```
+
+::: {#code-book-rubber .callout-tip .codebook collapse="true"}
+## Code book for Dataset Rubber
+
+**Description:** This dataset recorded data from accelerated testing of tire rubber.
+
+Format
+
+This dataset contains the following columns:
+
+[loss]{.var}: the abrasion loss in gm/hr.
+
+[hard]{.var}: the hardness in Shore units.
+
+[tens]{.var}: tensile strength in kg/sq m.
+
+Source O.L. Davies (1947) Statistical Methods in Research and Production. Oliver and Boyd, Table 6.1 p. 119.
+
+O.L. Davies and P.L. Goldsmith (1972) Statistical Methods in Research and Production. 4th edition, Longmans, Table 8.1 p. 239.
+
+References Venables, W. N. and Ripley, B. D. (1999) Modern Applied Statistics with S-PLUS. Third Edition. Springer.
+:::
+
+::::: {.callout-tip .solution-callout collapse="true" icon="false"}
+## 🔎 Solution
+
+In order to create a scatterplot, we need to determine which variable will be placed on the x-axis and which on the y-axis. Since tire hardness could influence abrasion loss, we will use [hardness]{.var} in Shore units on the x-axis and [loss]{.var} in grams per hour on the y-axis.
+
+Note: A Shore unit is a numerical measure of the hardness of materials such as rubber and plastics. It indicates how resistant a material is to being indented, with higher numbers representing harder materials and lower numbers representing softer ones.
+
+Click to expand the box below see how to create a scatterplot of [loss]{.var} versus [hardness]{.var}.
+
+:::: {.callout-note appearance="simple" collapse="true" icon="none" title="![](Rguroo_Icons/R_circle_logo.svg){width=22px style='vertical-align:middle;'} Creating Scatterplot in Rguroo"}
+**Before you begin:** Make sure you have already imported the [Rubber]{.data} dataset into your Rguroo account, as shown in [Importing Data to Rguroo](#Importing-Data-to-Rguroo-Chapter-2).
+
+1.  Open the **Plots** toolbox in Rguroo.\
+2.  Open the [Create Plot]{.dpd} dropdown, and select [Scatterplot]{.fun}. This opens the Scatterplot dialog.\
+3.  In the Scatterplot dialog, choose the [Rubber]{.data} dataset from the [Dataset]{.dpd} dropdown.\
+4.  Choose the [hardness]{.var} variable from the [Predictor (x)]{.dpd} dropdown.
+5.  Choose the [loss]{.var} variable from the [Response (y)]{.dpd} dropdown.
+6.  In the **Label** section of the dialog:
+    -   Enter [Scatterplot of Loss of Rubber versus Hardness of Rubber]{.typein} in the [Title]{.des} textbox.\
+    -   Enter [Hardness (in Shore units)]{.typein} in the [X-Axis]{.des} textbox.\
+    -   Enter [Loss (in grams/hour)]{.typein} in the [Y-Axis]{.des} textbox.\
+7.  Click the preview icon ![preview icon](Rguroo_Icons/preview_inline.png) to see a preview of the scatterplot.
+
+::: {.callout-tip .inner-callout appearance="simple" collapse="true" icon="none" title="Rguroo dialog: scatterplot of rubber loss versus hardness"}
+![Scatterplot dialog showing settings for creating a scatterplot of loss versus hardness.](Rguroo_dialogs/Graphical_Description_of_Data/dialog_scatterplot_rubber.png){width="500px" fig-alt="Rguroo Scatterplot dialog with the Rubber dataset, predictor (x) hard, response (y) loss, title 'Scatterplot of Loss of Rubber versus Hardness of Rubber', x-axis 'Hardness (in Shore units)', and y-axis 'Loss (in grams/hour)'."}
+:::
+::::
+
+```{r, echo=FALSE}
+#| fig-alt: "See the description of the graph below the graph"
+#| warning: FALSE
+#| label: fig-rubber
+#| fig-cap: "Loss versus Hardness"
+knitr::include_graphics(
+  "Rguroo_outputs/Graphical_Description_of_Data/scatterplot_rubber.svg"
+)
+```
+
+@fig-rubber shows the relationship between hardness (in Shore units) on the horizontal axis and abrasion loss (in grams per hour) on the vertical axis. The points are spread across hardness values from about 45 to 88 and loss values from roughly 30 to 370. As hardness increases, the abrasion loss generally decreases, forming a clear downward trend.
+
+This downward trend indicates a negative relationship between hardness and loss. Softer rubber (lower Shore values) tends to have higher loss, while harder rubber (higher Shore values) tends to have lower loss. Although the points are somewhat scattered and not perfectly aligned, the overall pattern is fairly consistent, suggesting a moderately strong negative relationship.
+:::::
+
+### **Time-Series Plot**
+
+A time series plot is a graph showing numerical data in chronological order. The horizontal axis represents time, and the vertical axis represents the measured variable. For example, a time series plot could be used to show housing prices over the last five years.
+
+The purpose of a time-series plot is to look for patterns or trends over time. However, we must be cautious when interpreting trends. For example, just because you observe an increase does not mean the increase will continue indefinitely. As an example, prior to 2007, many people noticed that housing prices were increasing. The belief at the time was that housing prices would continue to increase. However, the housing bubble burst in 2007, and many houses lost value.
+
+::: {#exm-time-series}
+## Creating a Time Series Plot
+
+Data was collected from a simulation study of motorcycle accidents designed to test crash helmets. The study recorded the acceleration of the rider’s head immediately after impact. Head acceleration measures how quickly the speed of the head changes during the crash and is measured in $g$ units where $1g = 9.8 m/s^2$ meters per second squared. Create a time series plot of the head acceleration versus time.
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this example is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [mcycle]{.data}. @tbl-mcycle displays the first five rows of the dataset. A complete description of the variables is provided in the [dataset code book](#code-book-mcycle) that follows.
+:::
+
+```{r, echo=FALSE}
+#| tbl-alt: "Table showing first 6 rows of sample from mcycle dataset"
+#| label: tbl-mcycle
+#| tbl-cap: "Head of mcycle Dataset"
+
+knitr::kable(head(mcycle))
+
+```
+
+::: {#code-book-mcycle .callout-tip .codebook collapse="true"}
+## Code book for Dataset Mcycle
+
+**Description:** A dataset giving a series of measurements of head acceleration in a simulated motorcycle accident, used to test crash helmets.
+
+Format
+
+This dataset contains the following columns:
+
+[times]{.var}: The time after impact measured in milliseconds.
+
+[accel]{.var}: Head acceleration measured in gravitational acceleration (g).
+
+Source Silverman, B. W. (1985) Some aspects of the spline smoothing approach to non-parametric curve fitting. Journal of the Royal Statistical Society series B 47, 1–52.
+
+References Venables, W. N. and Ripley, B. D. (1999) Modern Applied Statistics with S-PLUS. Third Edition. Springer.
+:::
+
+::::: {.callout-tip .solution-callout collapse="true" icon="false"}
+## 🔎 Solution
+
+First, we identify which variable will be placed on each axis. Time after impact (in milliseconds) will be placed on the horizontal axis because it moves forward in time and helps us see how things change. Head acceleration (in g’s) will be placed on the vertical axis because it is the value we are measuring at each moment after the impact. We can use the scatterplot graph to create the time series plot.
+
+Click to expand the box below see how to create a time series plot (using a scaterplot) of head acceleration versus time.
+
+:::: {.callout-note appearance="simple" collapse="true" icon="none" title="![](Rguroo_Icons/R_circle_logo.svg){width=22px style='vertical-align:middle;'} Creating Time Series Plot in Rguroo"}
+**Before you begin:** Make sure you have already imported the [mcycle]{.data} dataset into your Rguroo account, as shown in [Importing Data to Rguroo](#Importing-Data-to-Rguroo-Chapter-2).
+
+1.  Open the **Plots** toolbox in Rguroo.\
+2.  Open the [Create Plot]{.dpd} dropdown, and select [Scatterplot]{.fun}. This opens the Scatterplot dialog.\
+3.  In the Scatterplot dialog, choose the [mcycle]{.data} dataset from the [Dataset]{.dpd} dropdown.\
+4.  Choose the [times]{.var} variable from the [Predictor (x)]{.dpd} dropdown.
+5.  Choose the [accel]{.var} variable from the [Response (y)]{.dpd} dropdown.
+6.  In the **Label** section of the dialog:
+    -   Enter [Scatterplot of Head Acceleration vs. Time After Impact]{.typein} in the [Title]{.des} textbox.\
+    -   Enter [Time After Impact (milliseconds)]{.typein} in the [X-Axis]{.des} textbox.\
+    -   Enter [Head Acceleration (g)]{.typein} in the [Y-Axis]{.des} textbox.\
+7.  Click the preview icon ![preview icon](Rguroo_Icons/preview_inline.png) to see a preview of the scatterplot.
+
+::: {.callout-tip .inner-callout appearance="simple" collapse="true" icon="none" title="Rguroo dialog: time series plot of head acceleration"}
+![Scatterplot dialog showing settings for creating a time series plot of head acceleration versus time.](Rguroo_dialogs/Graphical_Description_of_Data/dialog_scatterplot_mycycle.png){width="500px" fig-alt="Rguroo Scatterplot dialog with the mcycle dataset, predictor (x) times, response (y) accel, title 'Scatterplot of Head Acceleration vs. Time After Impact', x-axis 'Time After Impact (milliseconds)', and y-axis 'Head Acceleration (g)'."}
+:::
+::::
+
+```{r weight-bp-sys-data, echo=FALSE}
+#| fig-alt: "See the description of the graph below the graph"
+#| warning: FALSE
+#| label: fig-mcycle
+#| fig-cap: "Time versus Head Acceleration"
+knitr::include_graphics(
+  "Rguroo_outputs/Graphical_Description_of_Data/scatterplot_mcycle.svg"
+)
+```
+
+@fig-mcycle shows how head acceleration changes after an impact. At first, the acceleration stays close to zero, meaning the head hasn’t begun to move yet. Around 20 milliseconds, there is a sudden and dramatic drop to about –120 g, indicating a rapid backward motion caused by the initial force of the impact. Immediately afterward, the acceleration rebounds sharply upward to more than +60 g, showing the head snapping forward. Following this, the acceleration values fluctuate between negative and positive g's, but gradually settle toward zero. This suggests that the head’s motion is slowing down and returning to a stable state. Overall, the pattern reflects a typical impact response: an initial delay, a strong backward acceleration, a forward rebound, and then diminishing movement over time.
+:::::
+
+### Homework for @sec-other-data
+
+1.  **Height and Metacarpal Length** When an anthropologist finds skeletal remains, they need to figure out the height of the person. The first 6 rows of a dataset recording the height of a person (in cm) and the length of one of their metacarpal bone (in cm) were collected and are in @tbl-Metacarpal (Prediction of height, 2013). Create a scatterplot of length and height and state if there is a relationship between the height of a person and the length of their metacarpal.
+
+::: {tabindex="0" style="width:85%; margin:auto;"}
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [height_vs_metacarp]{.data}.
+:::
+
+```{r metacarpal-table,echo=FALSE}
+#| tbl-alt: "Table showing first 6 rows of Metacarpal dataset"
+#| label: tbl-Metacarpal
+#| tbl-cap: "Head of Metacarpal Dataset"
+Metacarpal <- read.csv("FJK_datasets/metacarpal.csv")
+knitr::kable(head(Metacarpal))
+```
+
+::: {#code-book-metacarpal .callout-tip .codebook collapse="true"}
+## Code book for Dataset Metacarpal
+
+**Description** When anthropologists analyze human skeletal remains, an important piece of information is living stature. Since skeletons are commonly based on statistical methods that utilize measurements on small bones. The following data was presented in a paper in the American Journal of Physical Anthropology to validate one such method.
+
+Format
+
+This dataset contains the following columns:
+
+[length]{.var}: Length of Metacarpal I bone in mm
+
+[height]{.var}: Stature of skeleton in cm
+
+Source Prediction of Height from Metacarpal Bone Length. (n.d.). Retrieved July 9, 2019, from http://www.statsci.org/data/general/stature.html
+
+References Musgrave, J., and Harneja, N. (1978). The estimation of adult stature from metacarpal bone length. Amer. J. Phys. Anthropology 48, 113-120.
+
+Devore, J., and Peck, R. (1986). Statistics. The Exploration and Analysis of Data. West Publishing, St Paul, Minnesota.
+:::
+
+2.  **House Value and Rental Income** The first 6 rows of a dataset recording the value of the house and the amount of rental income in a year that the house brings in are in @tbl-House (Capital and rental 2013). Create a scatterplot and state if there is a relationship between the value of the house and the annual rental income.
+
+::: {tabindex="0" style="width:85%; margin:auto;"}
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [house]{.data}.
+:::
+
+```{r house-table,echo=FALSE}
+#| tbl-alt: "Table showing first 6 rows of House dataset"
+#| label: tbl-House
+#| tbl-cap: "Head of House Dataset"
+House <- read.csv("FJK_datasets/house.csv")
+knitr::kable(head(House))
+```
+
+::: {#code-book-house .callout-tip .codebook collapse="true"}
+## Code book for Dataset House
+
+**Description** The data show the capital value and annual rental value of domestic properties in Auckland in 1991.
+
+Format
+
+This dataset contains the following columns:
+
+[Capital]{.var}: Selling price of house in Australian dollar (AUD)
+
+[rental]{.var}: rental price of a house in Australian dollar (AUD)
+
+Source Capital and rental values of Auckland properties. (2013, September 26). Retrieved from http://www.statsci.org/data/oz/rentcap.html
+
+References Lee, A. (1994) Data Analysis: An introduction based on R. Auckland: Department of Statistics, University of Auckland. Data courtesy of Sage Consultants Ltd.
+:::
+
+3.  **Life Expectancy and Fertility Rate** The World Bank collects information on the life expectancy of a person in each country (\\"Life expectancy at,\\" 2013) and the fertility rate per woman in the country (\\"Fertility rate,\\" 2013). The first 6 rows for the data for countries in the year 2011 are in @tbl-Fertility. Create a scatter plot of the data and state if there appears to be a relationship between life expectancy and the number of births per woman in 2011.
+
+::: {tabindex="0" style="width:85%; margin:auto;"}
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [fertility]{.data}.
+:::
+
+```{r fertility-table, echo=FALSE}
+#| tbl-alt: "Table showing first 6 rows of Fertility dataset"
+#| label: tbl-Fertility
+#| tbl-cap: "Head of Fertility Dataset"
+Fertility <- read.csv("FJK_datasets/fertility.csv")
+knitr::kable(head(Fertility))
+```
+
+::: {#code-book-fertility .callout-tip .codebook collapse="true"}
+## Code book for Dataset Fertility
+
+**Description** Data is from the World Bank on the life expectancy of countries and the fertility rates in those countries.
+
+Format
+
+This dataset contains the following columns:
+
+Country: Countries in the World
+
+[lifexp_2011]{.var}: Life expectancy of a person born in 2011
+
+[fertilrate_2011]{.var}: Fertility rate in the country in 2011
+
+[lifexp_2000]{.var}: Life expectancy of a person born in 2000
+
+[fertilrate_2000]{.var}: Fertility rate in the country in 2000
+
+[lifexp_1990]{.var}: Life expectancy of a person born in 1990
+
+[fertilrate_1990]{.var}: Fertility rate in the country in 1990
+
+Source Life expectancy at birth. (2013, October 14). Retrieved from http://data.worldbank.org/indicator/SP.DYN.LE00.IN
+
+References Data from World Bank, Life expectancy at birth, total (years)
+:::
+
+4.  **Health Expenditures and Fertility Rate** The World Bank collected data on the percentage of gross domestic product (GDP) that a country spends on health expenditures (Current health expenditure (% of GDP), 2019), the fertility rate of the country (Fertility rate, total (births per woman), 2019), and the percentage of women receiving prenatal care (Pregnant women receiving prenatal care (%), 2019). The first 6 rows for the dataset containing the countries where this information is available in @tbl-Fert_prenatal. Create a scatter plot of the health expenditure and percentage of women receiving prenatal care in the year 2000, and state if there appears to be a relationship between percentage spent on health expenditure and the percentage of women receiving prenatal care.
+
+::: {tabindex="0" style="width:85%; margin:auto;"}
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [fertility_prenatal]{.data}.
+:::
+
+```{r prenatal-table, echo=FALSE}
+#| tbl-alt: "Table showing first 6 rows of Pert_prenatal dataset"
+#| label: tbl-Fert_prenatal
+#| tbl-cap: "Head of Fert_prenatal Dataset"
+Fert_prenatal <- read.csv(
+  "FJK_datasets/fertility_prenatal.csv"
+)
+knitr::kable(head(Fert_prenatal))
+```
+
+::: {#code-book-fertility-prenatal .callout-tip .codebook collapse="true"}
+## Code book for Dataset Fertility Prenatal
+
+**Description** Data is from the World Bank on money spent on expenditure of countries and the percentage of women receiving prenatal care in those countries.
+
+Format
+
+This dataset contains the following columns:
+
+[Country.Name]{.var}: Countries around the world
+
+[Country.Code]{.var}: Three letter country code for countries around the world
+
+[Region]{.var}: Location of a country around the world as classified by the World Bank
+
+[IncomeGroup]{.var}: The income level of a country as classified by the World Bank
+
+[f1960-f2017]{.var}: Fertility rate of a country from 1960-2017
+
+[p1986-p2018]{.var}: Percentage of women receiving prenatal care in the country in 1986-2018
+
+[e200-2016]{.var}: Expenditure amounts of the countries for medical care in 2000-2016 (% of GDP)
+
+Source Fertility rate, total (births per woman). (n.d.). Retrieved July 8, 2019, from https://data.worldbank.org/indicator/SP.DYN.TFRT.IN Pregnant women receiving prenatal care (%). (n.d.). Retrieved July 9, 2019, from https://data.worldbank.org/indicator/SH.STA.ANVC.ZS Current health expenditure (% of GDP). (n.d.). Retrieved July 9, 2019, from https://data.worldbank.org/indicator/SH.XPD.CHEX.GD.ZS
+
+References Data from World Bank, fertility rate, expenditure on health, and pregnant woman rate of prenatal care.
+:::
+
+5.  **Firearm Deaths in Australia** The Australian Institute of Criminology gathered data on the number of deaths (per 100,000 people) due to firearms during the period 1983 to 1997 (\\"Deaths from firearms,\\" 2013). The first 6 rows for the dataset is in @tbl-firearm. Create a time-series plot of the data and state any findings you can from the graph.
+
+::: {tabindex="0" style="width:85%; margin:auto;"}
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [rate]{.data}.
+:::
+
+```{r firearm-table, echo=FALSE}
+#| tbl-alt: "Table showing first 6 rows of Firearm dataset"
+#| label: tbl-firearm
+#| tbl-cap: "Head of Firearm Dataset"
+Firearm <- read.csv("FJK_datasets/rate.csv")
+knitr::kable(head(Firearm))
+```
+
+::: {#code-book-firearm-rate .callout-tip .codebook collapse="true"}
+## Code book for Dataset Firearm Rate
+
+**Description** The data give the number of deaths caused by firearms in Australia from 1983 to 1997, expressed as a rate per 100,000 of population.
+
+Format
+
+This dataset contains the following columns:
+
+[Year]{.var}: Years from 1983 to 1997
+
+[Rate]{.var}: Rate of deaths caused by firearms in Australia per 100,000 population
+
+Source Deaths from firearms. (2013, September 26). Retrieved from http://www.statsci.org/data/oz/firearms.html
+
+References Australian Institute of Criminology, 1999.The data was contributed by Rex Boggs, Glenmore State High School, Rockhampton, Queensland, Australia.
+:::
+
+6.  **Australia and the 2008 Economic Crisis** The economic crisis of 2008 affected many countries, though some more than others. Some people in Australia have claimed that Australia wasn't hurt that badly from the crisis. The first 6 rows for the dataset containing bank assets (in billions of Australia dollars (AUD)) of the Reserve Bank of Australia (RBA) for the time period of September 1 1969, through March 1 2019, are contained in @bl-Australian (Reserve Bank of Australia, 2019). Create a time-series plot of the assets of the RBA and interpret any findings.
+
+::: {tabindex="0" style="width:85%; margin:auto;"}
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [Australian_financial]{.data}.
+:::
+
+::: {#code-book-australian .callout-tip .codebook collapse="true"}
+## Code book for Dataset Australian
+
+**Description** The data is a range of economic and financial data produced by the Reserve Bank of Australia and other organizations.
+
+Format
+
+This dataset contains the following columns:
+
+[Date]{.var}: quarters from September 1, 1969, to March 1, 2019
+
+[Day]{.var}: The number of days since September 1, 1969, using 90 days between starts of a quarter. This column is to make it easier to graph in rStudio, and has no other purpose.
+
+[Assets_RBA]{.var}: The assets for the Royal Bank of Australia
+
+[Assets_ADIs_Banks]{.var}: The assets for Authorized Deposit-taking Institutions (ADIs), Banks
+
+[Assets_ADIs_Building]{.var}: The assets for Authorized Deposit-taking Institutions (ADIs), Building societies
+
+[Assets_ADIs_CU]{.var}: The assets for Authorized Deposit-taking Institutions (ADIs), Credit Unions
+
+[Assets_ADIs_Total]{.var}: The assets for Authorized Deposit-taking Institutions (ADIs), total
+
+[Assets_RFCs_MM]{.var}: The assets for Registered Financial Corporations (RFCs), Money Market Corporations
+
+[Assets_RFCs_Finance]{.var}: The assets for Registered Financial Corporations (RFCs), Finance companies and general financiers
+
+[Assets_RFCs_Total]{.var}: The assets for Registered Financial Corporations (RFCs) total
+
+[Assets_Life offices]{.var}: The Assets of Life offices and superannuation funds; Life insurance offices
+
+[Assets_Life_funds]{.var}: The Assets of Life offices and superannuation funds; Superannuation funds
+
+[Assets_Life_Total]{.var}: The Assets of Life offices and superannuation; Total
+
+[Assets_Other_Public_trusts]{.var}: The Assets of Other managed funds; Public unit trusts
+
+[Assets_Other_Cash_trusts]{.var}: The Assets of Other managed funds; Cash management trusts
+
+[Assets_Other_Common_funds]{.var}: The Assets of Other managed funds; Common funds
+
+[Assets_Others_Friendly]{.var}: The Assets of Other managed funds; Friendly societies
+
+\[Assets_Other_General_insurance: The Assets of Other financial institutions; General insurance offices
+
+[Assets_Other_vehicles]{.var}: The Assets Other financial institutions; Securitisation vehicles
+
+[Assets_Unconsolidated]{.var}: The Assets of Unconsolidated; Statutory funds of life insurance offices; Superannuation
+
+Source Reserve Bank of Australia. (2019, May 13). Statistical Tables. Retrieved July 10, 2019, from https://www.rba.gov.au/statistics/tables/
+
+References Reserve Bank of Australia and other organizations
+:::
+
+7.  **Consumer Price Index** The consumer price index (CPI) is a measure used by the U.S. government to describe the cost of living. The first 6 rows for the dataset containing the cost of living for the U.S. from the years 1913 through 2019, with the year 1982 being used as the year that all others are compared (Consumer Price Index Data from 1913 to 2019, 2019) is given in @tbl-CPI. Create a time-series plot of the Average Annual CPI and interpret.
+
+::: {tabindex="0" style="width:85%; margin:auto;"}
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [CPI_US]{.data}.
+:::
+
+```{r cpi-table, echo=FALSE}
+#| tbl-alt: "Table showing first 6 rows of CPI dataset"
+#| label: tbl-CPI
+#| tbl-cap: "Head of CPI Dataset"
+CPI <- read.csv("FJK_datasets/CPI_US.csv")
+knitr::kable(head(CPI))
+```
+
+::: {#code-book-cpi .callout-tip .codebook collapse="true"}
+## Code book for Dataset CPI
+
+**Description** This table of Consumer Price Index (CPI) data is based upon a 1982 base of 100.
+
+Format
+
+This dataset contains the following columns:
+
+[Year]{.var}: Year from 1913 to 2019
+
+[Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec]{.var}: CPI for a particular month
+
+[Average_Avg]{.var}: The average CPI for a particular year
+
+[PerDec_Dec]{.var}: Percent change from December to December
+
+[Per_Avg_Avg]{.var}: Percent change from Annual Average to Annual Average
+
+Source Consumer Price Index Data from 1913 to 2019. (2019, June 12). Retrieved July 10, 2019, from https://www.usinflationcalculator.com/inflation/consumer-price-index-and-annual-percent-changes-from-1913-to-2008/
+
+References US Inflation Calculator website, 2019.
+:::
+
+8.  **U.S. Mean and Median Income** The first 6 rows for the mean and median incomes income in current dollars is given in @tbl-US_income. Create a time-series plot and interpret.
+
+::: {tabindex="0" style="width:85%; margin:auto;"}
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [US_income]{.data}.
+:::
+
+```{r income-table, echo=FALSE}
+#| tbl-alt: "Table showing first 6 rows of US_income dataset"
+#| label: tbl-US_income
+#| tbl-cap: "Head of US_income Dataset"
+US_income <- read.csv("FJK_datasets/US_income.csv")
+knitr::kable(head(US_income))
+```
+
+::: {#code-book-us-income .callout-tip .codebook collapse="true"}
+## Code book for Dataset US Income
+
+**Description** This table is of US mean and median incomes in both current dollars and in 2017 dollars.
+
+Format
+
+This dataset contains the following columns:
+
+[Year]{.var}: Year from 1975 to 2017
+
+[number]{.var}: Households as of March of the following year. (in thousands)
+
+[med_income_current]{.var}: median income of a US household in current dollars
+
+[med_income_2017]{.var}: median income of a US household in 2017 CPI-U-RS adjusted dollars
+
+[mean_income_current]{.var}: mean income of a US household in current dollars
+
+[mean_income_2017]{.var}: mean income of a US household in 2017 CPI-U-RS adjusted dollars
+
+Source US Census Bureau. (2018, March 06). Data. Retrieved July 21, 2019, from https://www.census.gov/programs-surveys/cps/data-detail.html
+
+References U.S. Census Bureau, Current Population Survey, Annual Social and Economic Supplements.
+:::

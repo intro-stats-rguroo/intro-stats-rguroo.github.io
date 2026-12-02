@@ -1,0 +1,149 @@
+<!--
+  skip-to-content.html
+  1. Adds skip buttons as the very first things on every page: to the main
+     content, to the right-hand "On this page" contents, and to the Chapters list.
+     They are hidden until a keyboard user presses Tab, then appear at the top-left.
+     They are buttons, not links, because Safari's Tab key skips links unless
+     "Press Tab to highlight each item on a webpage" is turned on.
+  2. Makes in-page links (the table of contents, the skip link, cross-references)
+     move keyboard and screen-reader focus to where they point, not just scroll.
+     Focus lands on the section's heading, so VoiceOver/NVDA announce it and
+     continue reading from there. Without this, Safari + VoiceOver stay stuck
+     in the table of contents after choosing an entry.
+-->
+<style>
+  .skip-link {
+    position: absolute;
+    font: inherit;
+    cursor: pointer;
+    left: -9999px;
+    top: 0;
+    z-index: 10000;
+    padding: 0.6rem 1rem;
+    background: #ffffff;
+    color: #0b3d91;
+    border: 3px solid #0072B2;
+    border-radius: 4px;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+  .skip-link:focus {
+    left: 0.5rem;
+    top: 0.5rem;
+  }
+  /* Keep headings clear of the fixed header when we land on them. */
+  #quarto-document-content :is(h1, h2, h3, h4, h5, h6, section, div) {
+    scroll-margin-top: 4rem;
+  }
+  /* Headings that receive focus from a link: no box around mouse clicks,
+     a clear outline for keyboard users. */
+  .focus-target:focus { outline: none; }
+  .focus-target:focus-visible { outline: 3px solid #0072B2; outline-offset: 4px; }
+</style>
+<div class="skip-links">
+  <button type="button" class="skip-link" data-target="quarto-document-content">Skip to main content</button>
+  <button type="button" class="skip-link" data-target="TOC">Skip to "On this page" (table of contents)</button>
+  <button type="button" class="skip-link" data-target="quarto-sidebar">Skip to Chapters</button>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var skips = document.querySelector(".skip-links");
+  var main = document.getElementById("quarto-document-content");
+  if (!skips || !main) return;
+
+  // Quarto places this include inside the main area, after the menus,
+  // so move the skip links to be the first thing in the page.
+  document.body.prepend(skips);
+
+  // Offer a skip button only when its target is on screen (the side menus
+  // are hidden on narrow windows and on the cover page).
+  function updateSkipLinks() {
+    skips.querySelectorAll(".skip-link").forEach(function (b) {
+      var t = document.getElementById(b.dataset.target);
+      b.hidden = !t || t.getClientRects().length === 0;
+    });
+  }
+  updateSkipLinks();
+  window.addEventListener("resize", updateSkipLinks);
+
+  // Quarto marks the right-hand contents as role="doc-toc", which Safari and
+  // VoiceOver do not list as a landmark; make it a standard navigation landmark.
+  var toc = document.getElementById("TOC");
+  if (toc) toc.setAttribute("role", "navigation");
+
+  // Give each menu a name, so screen readers list them distinctly
+  // (VoiceOver Rotor > Landmarks) instead of several plain "navigation"s.
+  [["#quarto-sidebar", "Chapters"],
+   ["#TOC", "On this page"],
+   [".quarto-secondary-nav", "Menu bar"],
+   ["nav.page-navigation", "Previous and next chapter"]
+  ].forEach(function (pair) {
+    var el = document.querySelector(pair[0]);
+    if (el && !el.hasAttribute("aria-label")) el.setAttribute("aria-label", pair[1]);
+  });
+
+  // The element that should receive focus for a link target:
+  // the heading of a section, or the element itself.
+  function focusTargetFor(el) {
+    if (el.tagName === "NAV") {
+      // A menu: land on the current entry, or else the first one.
+      return el.querySelector("a.active[href]") || el.querySelector("a[href]") || el;
+    }
+    if (el === main) {
+      // First heading that is actually shown (the cover page hides its titles).
+      var shown = Array.prototype.find.call(main.querySelectorAll("h1, h2"),
+        function (h) { return h.getClientRects().length > 0; });
+      return shown || main;
+    }
+    if (/^H[1-6]$/.test(el.tagName)) return el;
+    var first = el.firstElementChild;
+    if (first && /^H[1-6]$/.test(first.tagName)) return first;
+    return el;
+  }
+
+  function moveFocusTo(el) {
+    var target = focusTargetFor(el);
+    if (!target.hasAttribute("tabindex")) {
+      target.setAttribute("tabindex", "-1");
+      target.classList.add("focus-target");
+    }
+    target.scrollIntoView({ block: "start" });
+    target.focus({ preventScroll: true });
+  }
+
+  // Skip buttons.
+  skips.addEventListener("click", function (e) {
+    var b = e.target.closest(".skip-link");
+    var el = b && document.getElementById(b.dataset.target);
+    if (el) moveFocusTo(el);
+  });
+
+  // Quarto shows a preview popup of a figure/table when its cross-reference
+  // link is hovered OR focused. On focus, VoiceOver reads the whole preview
+  // while you are only moving past the link. Keep the mouse preview, drop the
+  // keyboard trigger: keyboard and screen-reader users press Enter to go to
+  // the figure itself (focus moves there, see below) when they want it.
+  window.addEventListener("load", function () {
+    document.querySelectorAll("a").forEach(function (a) {
+      if (a._tippy) a._tippy.setProps({ trigger: "mouseenter" });
+    });
+  });
+
+  // Any link to a spot on this same page: table of contents,
+  // cross-references to sections, figures, tables and examples.
+  document.addEventListener("click", function (e) {
+    var link = e.target.closest && e.target.closest("a[href*='#']");
+    if (!link) return;
+    var url = new URL(link.href, window.location.href);
+    if (url.origin !== window.location.origin || url.pathname !== window.location.pathname) return;
+    var id = decodeURIComponent(url.hash.slice(1));
+    var el = id && document.getElementById(id);
+    if (!el) return;
+    e.preventDefault();
+    if (window.location.hash !== url.hash) {
+      history.pushState(null, "", url.hash);   // keep Back and shareable links working
+    }
+    moveFocusTo(el);
+  });
+});
+</script>

@@ -1,0 +1,135 @@
+<!--
+  pronunciation.html  (included after the page body)
+  Fixes how screen readers pronounce a few words, without changing what the
+  page looks like:
+    Rguroo        -> "Arguroo"  (one word: the letter R run into "guroo")
+    p0, p₀, H0    -> "p zero", "H zero"   (VoiceOver read "p0" as "page zero")
+  Visible text keeps its spelling; a hidden spoken version is placed next to
+  it and the visible word is hidden from screen readers. Image descriptions
+  (alt) and labels (aria-label) are rewritten directly, since nobody sees them.
+-->
+<script>
+(function () {
+  // How screen readers should say "Rguroo". Spelled phonetically so it is
+  // read as one word; change this one line to adjust the pronunciation.
+  var SAY_RGUROO = "Arguroo";
+
+  var RULES = [
+    [/\bRguroo\b/g, SAY_RGUROO],
+    [/\b([pPH])(?:0|₀)(?![\w.])/g, "$1 zero"],          // p0, p₀, H0, H₀
+    [/(μ|\bmu)(?:0|₀)(?![\w.])/g, "mu zero"]        // μ0, μ₀
+  ];
+  var TEST = /Rguroo|[pPH](?:0|₀)|(?:μ|mu)(?:0|₀)/;
+
+  function spoken(text) {
+    RULES.forEach(function (r) { text = text.replace(r[0], r[1]); });
+    return text;
+  }
+
+  // 1. Attributes only screen readers use.
+  function fixAttributes(root) {
+    root.querySelectorAll("img[alt], [aria-label]").forEach(function (el) {
+      ["alt", "aria-label"].forEach(function (name) {
+        var v = el.getAttribute(name);
+        if (v && TEST.test(v)) el.setAttribute(name, spoken(v));
+      });
+    });
+  }
+
+  // 2. Links, headings and buttons (table of contents, chapter list, titles):
+  //    Safari/VoiceOver name these from their visible text, so give them a
+  //    spoken name directly.
+  function readableText(el) {
+    var copy = el.cloneNode(true);
+    copy.querySelectorAll("[aria-hidden='true']").forEach(function (h) { h.remove(); });
+    return copy.textContent.replace(/\s+/g, " ").trim();
+  }
+  function fixNames(root) {
+    root.querySelectorAll("a, h1, h2, h3, h4, h5, h6, button, [role='button'], .sidebar-title")
+      .forEach(function (el) {
+        if (el.hasAttribute("aria-label")) return;
+        var text = readableText(el);
+        if (TEST.test(text)) el.setAttribute("aria-label", spoken(text));
+      });
+  }
+
+  // 3. Other visible text: show the original, speak the corrected version.
+  var SKIP = "script, style, code, pre, mjx-container, .visually-hidden, [aria-hidden='true'], title";
+  function fixText(root) {
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        if (!TEST.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
+        var p = n.parentElement;
+        if (!p || p.closest(SKIP)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (n) {
+      var text = n.nodeValue, frag = document.createDocumentFragment(), last = 0;
+      var re = /\bRguroo\b|\b[pPH](?:0|₀)(?![\w.])|(?:μ|\bmu)(?:0|₀)(?![\w.])/g, m;
+      while ((m = re.exec(text))) {
+        frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        var seen = document.createElement("span");
+        seen.setAttribute("aria-hidden", "true");
+        seen.textContent = m[0];
+        var heard = document.createElement("span");
+        heard.className = "visually-hidden";
+        heard.textContent = spoken(m[0]);
+        frag.appendChild(seen);
+        frag.appendChild(heard);
+        last = m.index + m[0].length;
+      }
+      frag.appendChild(document.createTextNode(text.slice(last)));
+      n.parentNode.replaceChild(frag, n);
+    });
+  }
+
+  // 4. Reading flow. Safari gives VoiceOver every differently styled piece of
+  //    a sentence (type-in text, field and dropdown names, variables, buttons,
+  //    formulas) as a separate item, so VO+arrow stops at each one. Mark such
+  //    sentences as one piece of text (role="text", used only by Safari and
+  //    VoiceOver). Links and buttons are kept outside these pieces so they
+  //    stay separately reachable; items with nested blocks are left alone.
+  var STYLED = "span[class], mjx-container";
+  var BLOCKS = "ul, ol, p, div, table, figure, pre";
+  var INTERACTIVE = "a, button, input, select, textarea, [tabindex]:not([tabindex='-1']), [role='button']";
+  function isInteractive(node) {
+    return node.nodeType === 1 && (node.matches(INTERACTIVE) || node.querySelector(INTERACTIVE));
+  }
+  // Wrap a run of sibling nodes in one role="text" span, if it has styled words.
+  function wrapRun(parent, nodes) {
+    var styled = nodes.some(function (n) {
+      return n.nodeType === 1 && (n.matches(STYLED) || n.querySelector(STYLED));
+    });
+    if (!styled || nodes.length < 2) return;
+    var wrap = document.createElement("span");
+    wrap.setAttribute("role", "text");
+    parent.insertBefore(wrap, nodes[0]);
+    nodes.forEach(function (n) { wrap.appendChild(n); });
+  }
+  function fixReadingFlow(root) {
+    root.querySelectorAll("main p, main li").forEach(function (el) {
+      if (el.querySelector("[role='text']") || el.querySelector(BLOCKS)) return;
+      if (!el.querySelector(STYLED)) return;
+      // Split at links/buttons: the text between them is read as one piece,
+      // and the links themselves stay separately reachable.
+      var run = [];
+      Array.prototype.slice.call(el.childNodes).forEach(function (n) {
+        if (isInteractive(n)) { wrapRun(el, run); run = []; }
+        else run.push(n);
+      });
+      wrapRun(el, run);
+    });
+  }
+
+  // Run after the other page scripts have set their labels.
+  window.addEventListener("load", function () {
+    fixAttributes(document);
+    fixNames(document);
+    fixText(document.body);
+    fixReadingFlow(document);
+  });
+})();
+</script>

@@ -1,0 +1,63 @@
+<!--
+  accessible-callouts.html
+  Makes Quarto's collapsible callouts usable by keyboard and screen readers.
+  For every collapsible callout header it:
+    1. turns the header into a real button that Tab can reach,
+    2. opens/closes it with Enter or Space (same as a mouse click),
+    3. names the button with the callout's own title instead of "Toggle callout",
+    4. marks icon images in the title as decorative (alt="").
+  Bootstrap already keeps aria-expanded (open/closed) up to date.
+-->
+<style>
+  .callout-header[role="button"]:focus-visible {
+    outline: 3px solid #0072B2;
+    outline-offset: 2px;
+  }
+</style>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  // Icons in every callout title (collapsible or not) are decorative.
+  document.querySelectorAll(".callout-header img:not([alt]), .callout-title-container img:not([alt])").forEach(function (img) {
+    img.setAttribute("alt", "");
+  });
+
+  document.querySelectorAll('.callout-header[data-bs-toggle="collapse"]').forEach(function (header) {
+    var titleEl = header.querySelector(".callout-title-container");
+    // Callout title, without emoji (screen readers read 🔎 aloud as "magnifying glass").
+    var title = titleEl ? titleEl.textContent
+      .replace(/[\p{Extended_Pictographic}️]/gu, "")
+      .replace(/\s+/g, " ").trim() : "";
+
+    // A solution callout is named after the example right before it,
+    // e.g. "Solution to Example 4.1", so each one is distinct.
+    var callout = header.closest(".callout");
+    if (callout && callout.classList.contains("solution-callout")) {
+      var prev = callout.previousElementSibling;
+      for (var n = 0; prev && n < 5; n++, prev = prev.previousElementSibling) {
+        if (prev.classList.contains("solution-callout")) break;
+        if (prev.classList.contains("example")) {
+          var t = prev.querySelector(".theorem-title");
+          var m = t && t.textContent.match(/Example\s+[\d.]+/);
+          if (m) title = (title || "Solution") + " to " + m[0];
+          break;
+        }
+      }
+    }
+
+    header.setAttribute("role", "button");
+    header.setAttribute("tabindex", "0");
+    header.setAttribute("aria-label", title || "Show or hide content");
+
+    header.querySelectorAll("img:not([alt])").forEach(function (img) {
+      img.setAttribute("alt", "");
+    });
+
+    header.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        header.click();
+      }
+    });
+  });
+});
+</script>

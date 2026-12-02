@@ -1,0 +1,31 @@
+# Mac system files
+.DS_Store
+**/.DS_Store
+Icon?
+
+# Quarto generated files
+.quarto/
+*_files/
+# ...but keep the rendered book's figure folders, which the published pages link to
+!Final_output/*_files/
+**/*.quarto_ipynb
+
+# LaTeX/PDF build files
+*.aux
+*.log
+*.toc
+
+# R files
+.Rhistory
+.RData
+.Rproj.user/
+
+# Generated outputs
+Final_output/book.pdf
+# Final_output/search.json and Final_output/styles.css are kept: the published
+# pages load them for the search box and the book's styling
+
+# Scripts/local files
+make-pdf.sh
+.luarc.json
+/.quarto/

@@ -1,0 +1,48 @@
+<!--
+  open-links-new-tab.html
+  Opens links to OTHER websites in a new tab, and tells screen-reader users so.
+  Links within the book (chapters, sections, figures, the skip link) open in the
+  same tab, so the browser's Back button works as readers expect.
+-->
+<style>
+  /* Small arrow after external links; hidden from screen readers, which hear
+     "(opens in a new tab)" instead. inline-block keeps it from being underlined. */
+  .new-tab-icon {
+    display: inline-block;
+    margin-left: 0.15em;
+    font-size: 0.8em;
+    text-decoration: none;
+  }
+</style>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("a[href]").forEach(function (link) {
+    var url;
+    try { url = new URL(link.getAttribute("href"), window.location.href); }
+    catch (e) { return; }
+
+    // Only web links that leave the book get a new tab.
+    if (!/^https?:$/.test(url.protocol) || url.origin === window.location.origin) return;
+
+    link.setAttribute("target", "_blank");
+    link.setAttribute("rel", "noopener noreferrer");
+
+    // Show a small arrow on screen (ignored by screen readers)...
+    if (!link.querySelector(".new-tab-icon")) {
+      var icon = document.createElement("span");
+      icon.className = "new-tab-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = "↗";   // ↗
+      link.appendChild(icon);
+    }
+
+    // ...and announce the new tab to screen readers (hidden on screen).
+    if (!link.querySelector(".new-tab-note")) {
+      var note = document.createElement("span");
+      note.className = "visually-hidden new-tab-note";
+      note.textContent = " (opens in a new tab)";
+      link.appendChild(note);
+    }
+  });
+});
+</script>

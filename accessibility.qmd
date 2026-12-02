@@ -1,0 +1,210 @@
+# Accessibility Guide {#sec-accessibility}
+
+This book is designed to be read with a keyboard, with a screen reader, or with the visual settings of your choice. This appendix explains how the online book is organized, how to move around it, and how to use it with the screen readers most students have: **VoiceOver** on a Mac and **NVDA**, **JAWS**, or **Narrator** on Windows.
+
+If you only want the essentials, read @sec-access-quick-start and the section for your computer: @sec-access-mac for a Mac, or @sec-access-windows for Windows.
+
+## Quick start {#sec-access-quick-start}
+
+- **Jump past the menus.** Press **Tab** once at the top of any page to reveal **Skip to main content**. Press **Tab** again for **Skip to "On this page"** (the list of sections in the current chapter), and once more for **Skip to Chapters** (the list of all chapters). Press **Enter** to go there.
+- **Open hidden boxes.** Solutions, Rguroo steps, and dataset code books are in collapsible boxes. Move to the box's title and press **Enter** or **Space** to open or close it.
+- **Formulas are read as words.** For example, $P(A \mid B)$ is read as "P of A given B" and $\bar{x}$ as "x bar".
+- **Go to a figure or table.** Choose a reference such as "Figure 4.1" and press **Enter**. You move to the figure itself. Use your browser's **Back** command to return.
+- **Links to other websites** are marked with a small arrow (↗), open in a new tab, and are announced as "opens in a new tab".
+- **Use the book online.** Some features (search and the spoken versions of formulas) need the book to be opened from its website rather than from a file on your computer, and formulas need an internet connection.
+
+## How each page is organized {#sec-access-layout}
+
+Every chapter page has the same layout. Screen readers list these areas as *landmarks* (also called *regions*), so you can jump straight to any of them.
+
+| Area | Where it is on screen | What it contains | Name announced by a screen reader |
+|------------------|------------------|------------------------|------------------|
+| Chapter list | Left side | Every chapter of the book | Chapters |
+| Chapter text | Center | The chapter itself | main |
+| Section list | Right side | The sections of the current chapter | On this page |
+| Chapter links | Bottom of the page | The previous and next chapters | Previous and next chapter |
+
+: The areas of each page {#tbl-access-layout tbl-alt="Table describing the four areas of each page: the Chapters list on the left, the main chapter text in the center, the On this page section list on the right, and the Previous and next chapter links at the bottom, with the name a screen reader announces for each."}
+
+On a narrow window or a phone, the two side lists are tucked away behind a menu button at the top of the page, and the "Skip to" buttons for them are hidden until the lists are shown again. Widen the window, or open the menu, to see them.
+
+The search box is at the top of the Chapters list. Type a word and choose a result from the list that appears.
+
+## Moving around with the keyboard {#sec-access-keyboard}
+
+You do not need a mouse to use this book. The keys below work in any browser, with or without a screen reader.
+
+| To do this | Press |
+|-------------------------------------------|-------------------------|
+| Move to the next link, button, or box title | Tab |
+| Move to the previous one | Shift + Tab |
+| Follow a link or press a button | Enter |
+| Open or close a collapsible box | Enter or Space |
+| Go back to where you were after following a link | Mac: Command + \[ · Windows: Alt + Left Arrow |
+| Scroll the page | Arrow keys, Page Up, Page Down, Space |
+| Make text larger or smaller | Mac: Command + plus / minus · Windows: Ctrl + plus / minus |
+
+: Keyboard commands for reading the book {#tbl-access-keyboard tbl-alt="Table of keyboard commands: Tab and Shift Tab move between links, buttons, and box titles; Enter follows a link; Enter or Space opens or closes a collapsible box; Command left bracket on a Mac or Alt left arrow on Windows goes back; arrow keys and Page Up and Page Down scroll; Command or Ctrl with plus or minus changes the text size."}
+
+When you choose a section in the **On this page** list, or a reference to a section, figure, table, or example, the keyboard focus moves to that place, so the next **Tab** continues from there. Formulas are not Tab stops, so Tab moves only between things you can act on.
+
+::: {.callout-note}
+## Safari on a Mac: let Tab reach links
+
+By default, Safari's **Tab** key skips links. The three "Skip to" buttons and the box titles still work, but to Tab through links as well, turn on this setting once: **Safari → Settings → Advanced → Press Tab to highlight each item on a webpage**. Without the setting, **Option + Tab** moves to the next link.
+:::
+
+## Collapsible boxes {#sec-access-boxes}
+
+Much of the book's supporting material is in boxes that start closed, so that you can try a problem before seeing its solution. Each box title says what is inside:
+
+- **Solutions** are titled with the example they belong to, for example "Solution to Example 4.1".
+- **Rguroo instructions** have titles such as "Importing Data to Rguroo" or "Finding the Regression Equation for the Beer Data". Inside are numbered steps.
+- **Rguroo dialog screenshots** have titles that begin "Rguroo dialog:", for example "Rguroo dialog: histogram of distance to campus".
+- **Code books**, which describe each variable in a dataset, have titles such as "Code book for Dataset GSS2024".
+
+A screen reader announces each title as a button, followed by "collapsed" or "expanded". Press **Enter** or **Space** to open a box. The box opens in place, and the reading position stays on its title; move forward (for example with the screen reader's *next item* command) to read what is inside.
+
+Some boxes contain a second, smaller box, such as a dialog screenshot inside a set of Rguroo steps. These work the same way.
+
+## Formulas {#sec-access-math}
+
+Formulas are displayed with a tool called MathJax. For screen readers, each formula is turned into words and read as part of its sentence, in a style designed for students (called *ClearSpeak*). A few readings you will hear often:
+
+| Written | Read as |
+|-----------------------------|---------------------------------------------|
+| $\bar{x}$, $\hat{p}$ | x bar, p hat |
+| $\mu$, $\sigma$, $\alpha$ | mu, sigma, alpha |
+| $p_0$, $H_0$, $H_a$ | p zero, H zero, H sub a |
+| $P(A \mid B)$ | P of A given B |
+| $A^c$ | A complement |
+| $A \cap B$, $A \cup B$ | A intersection B, A union B |
+| $X \sim N(\mu, \sigma)$ | X is distributed as N of mu comma sigma |
+| $\dfrac{a}{b}$ | a over b, or "the fraction with numerator a and denominator b" for longer fractions |
+| $\sqrt{n}$ | the square root of n |
+| $\leq$, $\geq$, $\neq$ | is less than or equal to, is greater than or equal to, is not equal to |
+
+: How common symbols are read aloud {#tbl-access-math tbl-alt="Table showing how common symbols are read aloud: x bar and p hat; mu, sigma, and alpha; p zero, H zero, and H sub a; P of A given B; A complement; A intersection B and A union B; X is distributed as N of mu comma sigma; a over b or the fraction with numerator a and denominator b; the square root of n; and is less than or equal to, is greater than or equal to, is not equal to."}
+
+To see a formula larger, or to copy it, right-click it (on a Mac trackpad, click with two fingers) to open the MathJax menu.
+
+The spoken versions are produced in your browser when a page loads, using MathJax's speech feature, which is downloaded from the internet. Without an internet connection, formulas are still displayed and your screen reader may still read them, but less clearly.
+
+## Figures, tables, and links {#sec-access-figures}
+
+**Images and screenshots.** Every image has a text description (*alternative text*). For a graph or diagram, the description explains what it shows. For an Rguroo screenshot, it names the dialog and lists the settings shown, so you can check your own work against it. Decorative images, such as the small Rguroo logo next to box titles, are skipped.
+
+**Tables.** Tables have column headings. With a screen reader, use its table commands to move cell by cell and hear the heading for each cell (see the sections for your computer below).
+
+**References to figures and tables.** A reference such as "Figure 4.1" or "Table 4.1" is a link. Press **Enter** to go to the figure or table, and your browser's Back command to return. If you use a mouse, hovering over the reference shows a preview instead.
+
+**Rguroo output.** Some results are shown as Rguroo output pages embedded in the chapter, for example a table of test results. Screen readers treat each one as a *frame*. NVDA and JAWS read into it as you move through the page; with VoiceOver, move to the frame and press **VO + Shift + Down Arrow** to go inside it, and **VO + Shift + Up Arrow** to come back out.
+
+**Links.** Links describe where they go, for example "Code book for Dataset GSS2024" or "Watch a video of how to create a table", so a list of a page's links makes sense on its own. Links to other websites open in a new tab and are marked with ↗; screen readers announce "opens in a new tab". Links within the book open in the same tab.
+
+**Videos.** Some instructions link to videos on YouTube. Use YouTube's **CC** button to turn on captions.
+
+## Text, color, and visual settings {#sec-access-visual}
+
+**Text size.** Zoom in with **Command + plus** (Mac) or **Ctrl + plus** (Windows). The page rearranges itself to fit, so you can zoom a long way without scrolling sideways.
+
+**Colors.** The colors in this book were chosen to be distinguishable by readers with common forms of color blindness, and colored text meets the WCAG contrast standard of at least 4.5 to 1. Color is never the only way information is given: in the Rguroo steps, each colored style also differs in font or weight, and the words themselves say what each item is (for example, "the Dataset dropdown").
+
+| Style in the Rguroo steps | Used for | How it looks besides color |
+|---------------------|-----------------------------|------------------------------|
+| [Text you type]{.typein} | Text you type into Rguroo | In a box, in a typewriter font |
+| [Button]{.button} | Buttons to click | Shaped like a small button |
+| [Tab]{.tab} | Tabs in a dialog | In a small box |
+| [Dialog name]{.dialog} | Names of dialogs | Bold |
+| [Menu item]{.fun} | Items to choose from a menu | Italic |
+| [Dropdown]{.dpd} | Dropdown menus and their choices | Italic |
+| [Field name]{.des} | Labels of fields and checkboxes | Plain text in color |
+| [Variable]{.var} | Variables in a dataset | Italic |
+| [Dataset]{.data} | Dataset names | Italic |
+
+: Text styles used in the Rguroo instructions {#tbl-access-styles tbl-alt="Table of the text styles used in the Rguroo instructions: text you type appears in a box in a typewriter font; buttons look like small buttons; tabs appear in a small box; dialog names are bold; menu items, dropdowns, variables, and dataset names are italic; field names are plain colored text."}
+
+**High-contrast modes.** If you use Windows high-contrast (Contrast themes) or a similar setting, the book follows your chosen colors, and boxes and buttons keep visible borders.
+
+## Using VoiceOver on a Mac {#sec-access-mac}
+
+VoiceOver is built into every Mac. It works best with **Safari**.
+
+**Turning it on and off.** Press **Command + F5**. (On some keyboards, hold **Fn** as well, or press the Touch ID button three times while holding Command.) To learn VoiceOver from the beginning, open the built-in tutorial: turn VoiceOver on, then press **Control + Option + Command + F5**.
+
+**The VO keys.** In VoiceOver instructions, "VO" means holding **Control + Option** together. For example, "VO + A" means: hold Control and Option, and press A. You can choose to use **Caps Lock** as the VO key instead: open **VoiceOver Utility → General** and select "Use Caps Lock as the VoiceOver modifier".
+
+| To do this | Press |
+|------------------------------------------|-------------------------|
+| Read from the current position onward | VO + A |
+| Stop reading | Control |
+| Read the next or previous item | VO + Right Arrow / VO + Left Arrow |
+| Jump to the next heading | VO + Command + H |
+| Open the Rotor (lists of headings, links, landmarks, tables) | VO + U, then Left / Right Arrow to change list |
+| Activate a link or button | VO + Space (or Enter) |
+| Go to the top of the page | VO + Home (or VO + Fn + Left Arrow) |
+| Enter or leave a table, frame, or group | VO + Shift + Down Arrow / VO + Shift + Up Arrow |
+| Move between cells in a table (after entering it) | VO + Arrow keys |
+| Go back to the previous page or position | Command + \[ |
+
+: Useful VoiceOver commands {#tbl-access-voiceover tbl-alt="Table of useful VoiceOver commands: VO A reads from the current position; Control stops reading; VO right or left arrow reads the next or previous item; VO Command H jumps to the next heading; VO U opens the Rotor; VO Space activates a link or button; VO Home goes to the top of the page; VO Shift down or up arrow enters or leaves a table, frame, or group; VO arrow keys move between table cells; Command left bracket goes back."}
+
+**Getting around this book with VoiceOver**
+
+1. Press **Tab** once to hear "Skip to main content", then **Enter**. VoiceOver announces the chapter title. Press **VO + A** to read the chapter.
+2. To go to a section, press **Tab** twice from the top of the page to reach **Skip to "On this page"**, press **Enter**, then use **VO + Right Arrow** to move down the list and **Enter** to choose a section. VoiceOver announces the section heading.
+3. To change chapter, use **Skip to Chapters** (press **Tab** three times from the top) in the same way.
+4. Alternatively, press **VO + U**, use the arrow keys to reach **Landmarks**, and choose **Chapters**, **On this page**, or **main**.
+5. For a collapsible box, move to its title (VoiceOver says, for example, "Solution to Example 4.1, collapsed, button"), press **VO + Space**, then **VO + Right Arrow** to read inside.
+
+## Using a screen reader on Windows {#sec-access-windows}
+
+On Windows, the most widely used screen readers are **NVDA** (free, from nvaccess.org), **JAWS** (commercial, from Freedom Scientific), and **Narrator** (built into Windows). NVDA works well with **Firefox**, **Chrome**, or **Edge**; JAWS with **Chrome** or **Edge**.
+
+Windows screen readers have two ways of working on a web page:
+
+- **Browse mode** (called *virtual cursor* in JAWS and *scan mode* in Narrator) is for reading. The arrow keys move through the text, and single letters jump between headings, links, and other parts of the page. This mode is on automatically when a page opens.
+- **Focus mode** (*forms mode* in JAWS) is for typing, for example into the search box. Screen readers usually switch into it on their own when you move into a text box.
+
+In the tables below, **NVDA** means the NVDA key and **Insert** means the JAWS or Narrator key; on most computers this is the **Insert** key, or **Caps Lock** if you have chosen that setting.
+
+| To do this | NVDA | JAWS | Narrator |
+|---------------------------|-------------|-------------|-------------|
+| Turn the screen reader on or off | Ctrl + Alt + N to start; NVDA + Q to quit | Start from the Start menu; Insert + F4 to quit | Ctrl + Windows + Enter |
+| Read from here onward | NVDA + Down Arrow | Insert + Down Arrow | Narrator + Down Arrow |
+| Stop reading | Ctrl | Ctrl | Ctrl |
+| Read the next or previous line | Down / Up Arrow | Down / Up Arrow | Down / Up Arrow |
+| Next / previous heading | H / Shift + H | H / Shift + H | H / Shift + H |
+| Heading of level 1 to 6 | 1 to 6 | 1 to 6 | 1 to 6 |
+| Next landmark (region) | D | R | D |
+| Next link | K | Tab or U | K |
+| Next button (box titles, skip buttons) | B | B | B |
+| Next table | T | T | T |
+| List of headings, links, and landmarks | NVDA + F7 | Insert + F6 (headings), Insert + F7 (links) | Narrator + F7 |
+| Switch between browse and focus mode | NVDA + Space | Enter / Esc in a form field | Narrator + Space |
+| Activate a link or button | Enter | Enter | Enter |
+| Go back to the previous page | Alt + Left Arrow | Alt + Left Arrow | Alt + Left Arrow |
+
+: Useful commands for NVDA, JAWS, and Narrator {#tbl-access-windows tbl-alt="Table of useful commands for NVDA, JAWS, and Narrator. Reading from here onward is NVDA or Insert or Narrator key plus down arrow; Control stops reading; H moves to the next heading in all three; landmarks are D in NVDA and Narrator and R in JAWS; K moves to the next link in NVDA and Narrator; B moves to the next button; T moves to the next table; NVDA F7, Insert F6 or F7, or Narrator F7 lists headings, links, and landmarks; NVDA Space or Narrator Space switches browse and focus mode; Enter activates; Alt left arrow goes back."}
+
+**Getting around this book on Windows**
+
+1. Press **Tab** once to reach **Skip to main content**, then **Enter**. The screen reader announces the chapter title. Press the *read from here* command (for example **NVDA + Down Arrow**) to read the chapter, or use **H** to jump from heading to heading.
+2. To go to a section, press **D** (NVDA, Narrator) or **R** (JAWS) until you hear **On this page**, then **K** or the Down Arrow to move through the section names and **Enter** to choose one. The screen reader announces the section heading.
+3. To change chapter, move to the **Chapters** landmark in the same way, or use **Skip to Chapters**.
+4. For a collapsible box, press **B** to move from one box title to the next (you will hear, for example, "Solution to Example 4.1, button, collapsed"), press **Enter** to open it, and then **Down Arrow** to read inside.
+5. In a table, use **Ctrl + Alt + Arrow keys** (NVDA, JAWS, and Narrator) to move cell by cell; the column heading is read as you move.
+
+## Using Rguroo with assistive technology {#sec-access-rguroo}
+
+Rguroo is a web application, so the same screen reader and browser you use for this book also work in Rguroo. Throughout the book, the step-by-step instructions name every dialog, dropdown, field, and button exactly as Rguroo labels it, so you can find each one by name, for example with your screen reader's list of buttons or form fields. Every dialog screenshot also has a text description listing the settings it shows, so you can compare your choices with the book's. Rguroo also provides written descriptions of the graphs it produces. For help with Rguroo itself, see the [Rguroo User Guide section of Getting Started](getting_started_with_rguroo.qmd#sec-user-guide).
+
+## Known limitations {#sec-access-limitations}
+
+- **Formula speech needs the internet** and the online book. If you open the book's files directly from your computer, or have no connection, formulas are read less clearly.
+- **Search needs the online book.** Opened directly from a file on your computer, the search box shows a message instead of results.
+- **The joined reading of sentences** that contain styled words (so that VoiceOver does not pause at each styled word) is a VoiceOver feature. NVDA, JAWS, and Narrator already read these sentences continuously in browse mode.
+- **Videos** are hosted on YouTube; caption quality depends on the video.
+- **A PDF version** of the book is planned; its accessibility will be described when it is available.
+
+If something in the book does not work with your screen reader or settings, please let the authors know. Mention the chapter, what you were trying to do, and the screen reader and browser you use.

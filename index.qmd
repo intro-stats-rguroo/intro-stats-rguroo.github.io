@@ -1,0 +1,29 @@
+---
+toc: false
+page-layout: full
+title-block-style: none
+---
+
+<style>
+#title-block-header {
+  display: none !important;
+}
+
+.cover-img,
+.cover-img img {
+  display: block;
+  max-height: 90vh;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+}
+
+h1.unnumbered {
+  display: none !important;
+}
+</style>
+
+# Cover {.unnumbered .unlisted}
+
+![](images/cover_page.jpg){.cover-img fig-alt="Book cover for Introductory Statistics: A Conceptual Approach Using Rguroo, with the Rguroo logo below the title. The lower half shows flowing blue and gold wave lines with scattered dots and translucent circles, suggesting data. Authors: Alicia Frost, Mortaza Jamshidian, and Jessica Kramer."}

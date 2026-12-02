@@ -1,0 +1,428 @@
+/* ===========================================================
+   Rguroo Book – Accessible Color-Blind-Friendly Styles
+   (Collapsibles now use Quarto callouts; no custom <details> needed)
+   =========================================================== */
+
+/* ---------- General Focus & Accessibility ---------- */
+:focus {
+  outline: 3px solid #56B4E9;
+  /* Sky blue */
+  outline-offset: 2px;
+}
+
+/* Links: a darker blue than Quarto's default (#0d6efd), so link text keeps
+   at least 4.5:1 contrast on the light grey of example and dataset boxes. */
+:root {
+  --bs-link-color: #0a58ca;
+  --bs-link-color-rgb: 10, 88, 202;
+  --bs-link-hover-color: #084298;
+  --bs-link-hover-color-rgb: 8, 66, 152;
+}
+
+a {
+  text-decoration: underline;
+}
+
+a:focus,
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .step {
+    border-color: #0072B2;
+  }
+}
+
+@media (forced-colors: active) {
+  .step {
+    background: Canvas;
+    border-color: CanvasText;
+  }
+
+  :focus {
+    outline: 2px solid Highlight;
+  }
+}
+
+@media print {
+  .step {
+    background: #fff;
+    border-color: #000;
+  }
+}
+
+/* ---------- Macro Classes (inline styling) ---------- */
+/* Okabe–Ito palette:
+   Blue #0072B2, Sky Blue #56B4E9, Bluish Green #009E73,
+   Orange #E69F00, Vermillion #D55E00, Reddish Purple #CC79A7, Black #000000
+   Text colours below are darker shades of these hues so they meet the WCAG
+   4.5:1 contrast minimum on white and on the light callout backgrounds. */
+.var {
+  color: #0072B2;
+  font-style: italic;
+}
+
+/* Variables */
+.def {
+  color: #B64584;   /* darker reddish purple (was #CC79A7, 3.1:1) */
+  font-style: italic;
+}
+
+/* Defined terms */
+.des {
+  color: #946700;   /* darker orange (was #E69F00, 2.3:1) */
+}
+
+/* Descriptors / UI labels */
+.data {
+  color: #3B3B98;
+  font-style: italic;
+}
+
+/* Datasets */
+.dpd {
+  color: #007F5D;   /* darker bluish green (was #009E73, 3.4:1) */
+  font-style: italic;
+}
+
+/* Dropdown selections */
+.fun {
+  color: #B65000;   /* darker vermillion (was #D55E00, 3.9:1) */
+  font-style: italic;
+}
+
+/* Functions */
+.dialog {
+  color: #0072B2;
+  font-weight: 700;
+}
+
+/* Dialog names */
+.repo {
+  color: #007F5D;   /* darker bluish green (was #009E73, 3.4:1) */
+  font-weight: 700;
+  font-style: italic;
+}
+
+/* Tabs */
+.tab {
+  background-color: #f0f0f0;
+  color: #000000;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid #999999;
+  font-family: sans-serif;
+  font-size: 0.9em;
+  white-space: nowrap;
+}
+
+/* Repositories */
+.ans {
+  color: #000000;
+  font-weight: 700;
+}
+
+/* Answers */
+
+/* Text typed into a textbox or input field (light blue + black text) */
+.typein {
+  color: #000000;
+  /* pure black for maximum contrast */
+  font-family: "Courier New", "Lucida Console", monospace;
+  font-weight: 500;
+  /* medium weight — readable but not heavy */
+  background-color: #FAFCFF;
+  /* extremely light blue background */
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid #E3F0FF;
+  /* subtle blue-gray border */
+}
+
+/* Inline button (very light gray, subtle, color-blind friendly) */
+.button {
+  display: inline-block;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 0.9rem;
+  line-height: 1;
+  font-weight: 500;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background-color: #F5F5F5;
+  /* very light gray background */
+  color: #333333;
+  /* dark gray text */
+  border: 1px solid #D0D0D0;
+  /* subtle soft-gray border */
+  text-decoration: none;
+}
+
+.button:hover,
+.button:focus {
+  background-color: #E8E8E8;
+  /* slightly darker on hover */
+  color: #1A1A1A;
+  outline: 2px solid #56B4E9;
+  /* visible focus outline (sky blue) */
+  outline-offset: 1px;
+}
+
+.button:active {
+  background-color: #DCDCDC;
+}
+
+/* High-contrast / forced-color adjustments */
+@media (prefers-contrast: more) {
+  .button {
+    border-width: 2px;
+  }
+}
+
+@media (forced-colors: active) {
+  .button {
+    forced-color-adjust: auto;
+    background: ButtonFace;
+    color: ButtonText;
+    border-color: ButtonText;
+  }
+}
+
+/* ---------- Step Box (HTML) ---------- */
+.step {
+  background-color: #F5FAFF;
+  /* very light sky */
+  border: 2px solid #B3D7FF;
+  /* sky border */
+  padding: 1rem;
+  border-radius: 10px;
+  margin: 1rem 0;
+}
+
+/* Allow keyboard focus on step boxes */
+.step:focus {
+  outline: 3px solid #56B4E9;
+}
+
+.step .step-title {
+  margin-top: 0;
+  font-weight: 700;
+  color: #0072B2;
+  /* blue */
+}
+
+/* Keep images tidy inside step boxes */
+.step img {
+  display: block;
+  margin: .5rem auto;
+  max-width: 95%;
+  height: auto;
+  border-radius: 6px;
+}
+
+/* ---------- Solution box (HTML) ---------- */
+.solution {
+  border: 1px solid #e3e6e8;
+  border-left: 4px solid #2F855A;
+  background-color: #f7f8f9;
+  padding: 1.2em 1.25em;
+  margin: 1.6em 0;
+  border-radius: 6px;
+}
+
+/* Inline header row */
+.solution::before {
+  content: "🔎  Solution";
+  display: block;
+  font-weight: 600;
+  font-size: 1.1em;
+  margin-bottom: 0.6em;
+  color: #000;
+}
+
+/* Make the icon larger and blue */
+.solution::before {
+  font-size: 1.1em;
+}
+
+.solution::before {
+  color: #000;
+}
+
+.solution::before {
+  font-weight: 600;
+}
+
+.solution::before {
+  letter-spacing: 0.2px;
+}
+.proof.solution > p:first-child > .proof-title { display: none; }
+
+/* ---------- Figures & Captions ---------- */
+/* Quarto emits <figure class="figure"> with <figcaption class="figure-caption"> */
+.figure,
+figure {
+  text-align: center;
+}
+
+.figure-caption,
+figcaption {
+  text-align: center;
+  font-style: italic;
+}
+
+/* Ensure images in Quarto figure wrappers don’t overflow */
+.quarto-figure img,
+figure img {
+  display: block;
+  margin: .5rem auto;
+  max-width: 100%;
+  height: auto;
+}
+
+/* ---------- Callouts ---------- */
+/* Light gray background with navy border for all callouts */
+.callout,
+.callout .callout-content {
+  background-color: #FBFBFB !important;
+  /* very light gray */
+  border: 2px solid #3286dbff !important;
+  /* navy-ish border */
+  border-radius: 8px !important;
+  padding: 0.75em 1em;
+}
+
+/* Slightly darker header */
+.callout-header {
+  background-color: #f2f2f2ff !important;
+  border-bottom: 1px solid #f2f2f2ff !important;
+}
+
+/* ---------- Specific Callout Types ---------- */
+/* Nested TIP callouts (if you use a tip inside another callout) */
+.callout .callout-tip .callout-content {
+  border-color: #E69F00 !important;
+  /* orange */
+}
+
+/* Inner callouts with custom border (add .inner-callout in QMD) */
+.callout.inner-callout,
+.callout.inner-callout .callout-content {
+  border: 2px solid #f6bc5fff !important;
+  /* reddish purple border */
+  background-color: #f2f5f6ff !important;
+  /* very light pink/purple tint */
+}
+
+/* ---------- Embedded Rguroo HTML output (iframe) ---------- */
+/* Wrapper for the embedded Rguroo HTML output */
+.rg-iframe-wrapper {
+  border: 2px solid #D0D7DF;
+  padding: 15px;
+  background-color: #F4F7FA;
+  margin: 10px 0;
+  border-radius: 5px;
+}
+
+/* Make the iframe fill the box nicely */
+.rg-iframe {
+  width: 100%;
+  height: 600px;
+  /* adjust as you like */
+  border: none;
+}
+
+/* ---------- Dataset Box ---------- */
+.datasetbox {
+  text-align: center;
+  border: 2px solid #1E3A8A;
+  /* navy border */
+  border-radius: 12px;
+  padding: 15px;
+  background-color: #F8FAFC;
+  /* light gray-blue */
+}
+
+/* put theorem title on its own line */
+.theorem.example .theorem-title {
+  display: block;
+  margin-bottom: 0.5em;
+}
+
+/* Style the Example block container */
+.theorem.example {
+  border: 1px solid #bfbfbf;
+  border-left: 4px solid #4f6fad;
+  background-color: #f8f9fc;
+  padding: 1em 1.25em;
+  margin: 1.5em 0;
+  border-radius: 4px;
+}
+
+/* Title styling */
+.theorem.example .theorem-title {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.75em;
+}
+
+/* Body spacing */
+.theorem.example .theorem-body {
+  margin-top: 0.5em;
+}
+
+/* Codebook callout: override the global callout !important styles */
+.callout.callout-tip.codebook,
+.callout.callout-tip.codebook .callout-content {
+  border: 2px solid #129985ff !important;
+  border-left: 2px solid #129985ff !important;
+  background-color: #f8f9fc !important;
+}
+.callout-tip.solution-callout {
+  border: 2px solid #2F855A !important;
+  border-radius: 6px;
+  background-color: #f7f8f9;
+  margin: 1.6em 0;
+  box-shadow: none;
+}
+
+.callout-tip.solution-callout .callout-header,
+.callout-tip.solution-callout .callout-body,
+.callout-tip.solution-callout .callout-body-container,
+.callout-tip.solution-callout .callout-content {
+  background: transparent !important;
+  border: none !important;
+}
+
+.callout-tip.solution-callout .callout-icon-container {
+  display: none;
+}
+
+.callout-tip.solution-callout .callout-title-container {
+  font-weight: 600;
+  font-size: 1.1em;
+  color: #000;
+}
+
+/* Red circled numbers for figure explanations */
+.circle-number {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+width: 26px;
+height: 26px;
+border: 2px solid #ff0000;
+border-radius: 50%;
+color: #E00000;   /* slightly darker red text (was #ff0000, 4.0:1) */
+font-weight: bold;
+font-size: 16px;
+line-height: 1;
+box-sizing: border-box;
+}

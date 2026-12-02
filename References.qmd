@@ -1,0 +1,193 @@
+---
+title: "References"
+format: html
+editor: visual
+---
+
+## Works Cited
+
+Jamshidian, M., & Jamshidian, P. (2026). Unraveling the mystery of equality in the null hypothesis: How using inequality enhances conceptual understanding of hypothesis testing for our introductory students. *Journal of Statistics and Data Science Education*, 1–11. <https://doi.org/10.1080/26939169.2025.2610942>
+
+## Data Sources
+
+### Articles, Books, and Reports
+
+American Statistical Association. (n.d.). *ASA calls time on "statistically significant" in science research*. Retrieved July 16, 2019, from <https://www.amstat.org/asa/News/ASA-Calls-Time-on-Statistically-Significant-in-Science-Research.aspx>
+
+Australian Human Rights Commission. (1996). *Indigenous deaths in custody 1989–1996*. <http://www.humanrights.gov.au/publications/indigenous-deaths-custody>
+
+Bhat, R., & Kushtagi, P. (2006). A re-look at the duration of human pregnancy. *Singapore Medical Journal*, *47*(12), 1044–1048. <http://www.ncbi.nlm.nih.gov/pubmed/17139400>
+
+Boyle, P., Flowerdew, R., & Williams, A. (1997). Evaluating the goodness of fit in models of sparse medical data: A simulation approach. *International Journal of Epidemiology*, *26*(3), 651–656. <http://ije.oxfordjournals.org/content/26/3/651.full.pdf>
+
+Centers for Disease Control and Prevention. (2012). *Autism and Developmental Disabilities Monitoring Network: 2012 community report*. <http://www.cdc.gov/ncbddd/autism/documents/ADDM-2012-Community-Report.pdf>
+
+College Board. (2012). *Total group profile report*. <http://media.collegeboard.com/digitalServices/pdf/research/TotalGroup-2012.pdf>
+
+11 little-known facts about left-handers. (2012, October 29). *HuffPost*. <http://www.huffingtonpost.com/2012/10/29/left-handed-facts-lefties_n_2005864.html>
+
+Federal Trade Commission. (2008). *Consumer fraud and identity theft complaint data: January–December 2007*. <http://www.ftc.gov/opa/2008/02/fraud.pdf>
+
+Flanagan, R., Rooney, C., & Griffiths, C. (2005). Fatal poisoning in childhood, England & Wales 1968–2000. *Forensic Science International*, *148*, 121–129. <http://www.cdc.gov/nchs/data/ice/fatal_poisoning_child.pdf>
+
+Gettler, L. T., McDade, T. W., Feranil, A. B., & Kuzawa, C. W. (2011). Longitudinal evidence that fatherhood decreases testosterone in human males. *Proceedings of the National Academy of Sciences*. <https://doi.org/10.1073/pnas.1105403108>
+
+Ho, P. M., Bryson, C. L., & Rumsfeld, J. S. (2009). Medication adherence. *Circulation*, *119*(23), 3028–3035. <http://circ.ahajournals.org/content/119/23/3028>
+
+Janssen, P. A., Thiessen, P., Klein, M. C., Whitfield, M. F., MacNab, Y. C., & Cullis-Kuhl, S. C. (2007). Standards for the measurement of birth weight, length and head circumference at term in neonates of European, Chinese and South Asian ancestry. *Open Medicine*, *1*(2), e74–e88. <http://www.ncbi.nlm.nih.gov/pmc/articles/PMC2802014/>
+
+Kuulasmaa, K., Hense, H., & Tolonen, H. (1998). *Quality assessment of data on blood pressure in the WHO MONICA Project* (ISSN 2242-1246). World Health Organization, WHO MONICA Project. <http://www.thl.fi/publications/monica/bp/bpqa.htm>
+
+Lange, T. L., Royals, H. E., & Connor, L. L. (1993). Influence of water chemistry on mercury concentration in largemouth bass from Florida lakes. *Transactions of the American Fisheries Society*, *122*, 74–84.
+
+Lawes, C., Hoorn, S., Law, M., & Rodgers, A. (2004). High cholesterol. In M. Ezzati, A. Lopez, A. Rodgers, & C. Murray (Eds.), *Comparative quantification of health risks* (Vol. 1, pp. 391–496). World Health Organization. <http://www.who.int/publications/cra/chapters/volume1/0391-0496.pdf>
+
+Lee, A. (1994). *Data analysis: An introduction based on R*. Auckland. <http://www.statsci.org/data/oz/nzrivers.html>
+
+Office of the Assistant Secretary for Planning and Evaluation. (2013). *Health insurance marketplace premiums for 2014* [Issue brief]. U.S. Department of Health and Human Services. <http://aspe.hhs.gov/health/reports/2013/marketplacepremiums/ib_premiumslandscape.pdf>
+
+Olson, K., & Hanson, J. (1997). Using Reiki to manage pain: A preliminary report. *Cancer Prevention & Control*, *1*(2), 108–113. <http://www.ncbi.nlm.nih.gov/pubmed/9765732>
+
+Ovegård, M., Berndt, K., & Lunneryd, S. (2012). Condition indices of Atlantic cod (*Gadus morhua*) biased by capturing method. *ICES Journal of Marine Science*. <https://doi.org/10.1093/icesjms/fss145>
+
+Saiki, M. K., Slotton, D. G., May, T. W., Ayers, S. M., & Alpers, C. N. (2004). *Summary of total mercury concentrations in fillets of selected sport fishes collected during 2000–2003 from Lake Natoma, Sacramento County, California* (Data Series 103). U.S. Geological Survey.
+
+Sanchez, Y. W. (2016, October 20). Poll: Arizona voters still favor legalizing marijuana. *The Arizona Republic*. <https://www.azcentral.com/story/news/politics/elections/2016/10/20/poll-arizona-marijuana-legalization-proposition-205/92417690/>
+
+Schultz, S. T., Klonoff-Cohen, H. S., Wingard, D. L., Akshoomoff, N. A., Macera, C. A., Ji, M., & Bacher, C. (2006). Breastfeeding, infant formula supplementation, and autistic disorder: The results of a parent survey. *International Breastfeeding Journal*, *1*, Article 16. <https://doi.org/10.1186/1746-4358-1-16>
+
+U.S. Census Bureau. (2012). *Households by age of householder and size of household: 1990 to 2010* (Statistical Abstract of the United States: 2012, Table 62). <http://www.census.gov/compendia/statab/2012/tables/12s0062.pdf>
+
+### Websites and Data Repositories
+
+*Aboriginal deaths in custody*. (n.d.). Retrieved September 26, 2013, from <http://www.statsci.org/data/oz/custody.html>
+
+*Activities of dolphin groups*. (n.d.). Retrieved July 12, 2019, from <http://www.statsci.org/data/general/dolpacti.html>
+
+*Annual maximums of daily rainfall in Sydney*. (n.d.). Retrieved September 25, 2013, from <http://www.statsci.org/data/oz/sydrain.html>
+
+*AP exam scores*. (n.d.). Retrieved November 20, 2013, from <http://wiki.stat.ucla.edu/socr/index.php/SOCR_Data_Dinov_030708_APExamScores>
+
+*Appliance life expectancy*. (n.d.). Retrieved November 8, 2013, from <http://www.mrappliance.com/expert/life-guide/>
+
+*The best kids' cereal*. (n.d.). Retrieved July 18, 2019, from <https://www.ranker.com/list/best-kids-cereal/ranker-food>
+
+*Brain2BodyWeight*. (n.d.). Retrieved November 16, 2013, from <http://wiki.stat.ucla.edu/socr/index.php/SOCR_Data_Brain2BodyWeight>
+
+*The breakfast cereal data set*. (n.d.). Retrieved July 18, 2019, from <https://www.idvbook.com/teaching-aid/data-sets/the-breakfast-cereal-data-set/>
+
+*Buy sushi grade fish online*. (n.d.). Retrieved November 20, 2013, from <http://www.catalinaop.com/>
+
+*Calories datafile*. (n.d.). Retrieved December 7, 2013, from <http://lib.stat.cmu.edu/DASL/Datafiles/Calories.html>
+
+*Cancer survival story*. (n.d.). Retrieved December 4, 2013, from <http://lib.stat.cmu.edu/DASL/Stories/CancerSurvival.html>
+
+*Capital and rental values of Auckland properties*. (n.d.). Retrieved September 26, 2013, from <http://www.statsci.org/data/oz/rentcap.html>
+
+*Car preferences*. (n.d.). Retrieved July 11, 2019, from <http://www.statsci.org/data/oz/carprefs.html>
+
+*CDC features: New data on autism spectrum disorders*. (n.d.). Retrieved November 26, 2013, from <http://www.cdc.gov/features/countingautism/>
+
+*CO2 emissions (metric tons per capita)*. (n.d.). Retrieved July 18, 2019, from <https://data.worldbank.org/indicator/EN.ATM.CO2E.PC>
+
+*Consumer Price Index data from 1913 to 2019*. (2019, June 12). Retrieved July 10, 2019, from <https://www.usinflationcalculator.com/inflation/consumer-price-index-and-annual-percent-changes-from-1913-to-2008/>
+
+*CPS news releases*. (n.d.). Retrieved July 8, 2019, from <https://www.bls.gov/cps/>
+
+*Cuckoo eggs in nest of other birds*. (n.d.). Retrieved December 4, 2013, from <http://lib.stat.cmu.edu/DASL/Stories/cuckoo.html>
+
+*Current health expenditure (% of GDP)*. (n.d.). Retrieved July 9, 2019, from <https://data.worldbank.org/indicator/SH.XPD.CHEX.GD.ZS>
+
+*Data and statistics: Autism spectrum disorders*. (n.d.). Retrieved October 21, 2013, from <http://www.cdc.gov/ncbddd/autism/data.html>
+
+*Deaths from firearms*. (n.d.). Retrieved September 26, 2013, from <http://www.statsci.org/data/oz/firearms.html>
+
+*Education by age datafile*. (n.d.). Retrieved December 5, 2013, from <http://lib.stat.cmu.edu/DASL/Datafiles/Educationbyage.html>
+
+*Encyclopedia Titanica*. (n.d.). Retrieved November 9, 2013, from <http://www.encyclopedia-titanica.org/>
+
+*Fertility rate, total (births per woman)*. (n.d.). Retrieved July 8, 2019, from <https://data.worldbank.org/indicator/SP.DYN.TFRT.IN>
+
+*Find out how many calories in beer?* (n.d.). Retrieved July 21, 2019, from <https://www.beer100.com/beer-calories/>
+
+*Friday the thirteenth data*. (n.d.). <https://www3.nd.edu/~busiforc/handouts/Data%20and%20Stories/t%20test/Friday%20The%20Thirteenth/Friday%20The%20Thirteenth%20Data.html>
+
+*Global Health Observatory data repository: African Region*. (n.d.). Retrieved October 9, 2013, from <http://apps.who.int/gho/athena/data/download.xsl?format=xml&target=GHO/MORT_400&profile=excel&filter=AGEGROUP:YEARS05-14;AGEGROUP:YEARS15-29;AGEGROUP:YEARS30-49;AGEGROUP:YEARS50-69;AGEGROUP:YEARS70+;MGHEREG:REG6_AFR;GHECAUSES:*;SEX:*>
+
+*Global Health Observatory data repository: European Region*. (n.d.). <http://apps.who.int/gho/athena/data/download.xsl?format=xml&target=GHO/WHOSIS_000001&profile=excel&filter=COUNTRY:*;SEX:*;REGION:EUR>
+
+*Helmet sizes for New Zealand Air Force*. (n.d.). Retrieved July 20, 2019, from <http://www.statsci.org/data/oz/nzhelmet.html>
+
+*Kiama blowhole eruptions*. (n.d.). Retrieved September 25, 2013, from <http://www.statsci.org/data/oz/kiama.html>
+
+Kozak, K. (2019). *Survey results from surveys collected in statistics class at Coconino Community College* [Unpublished raw data].
+
+*Labor force participation rate, female (% of female population ages 15+) (modeled ILO estimate)*. (n.d.). Retrieved July 20, 2019, from <https://data.worldbank.org/indicator/SL.TLF.CACT.FE.ZS>
+
+*Life expectancy at birth*. (n.d.). Retrieved October 14, 2013, from <http://data.worldbank.org/indicator/SP.DYN.LE00.IN>
+
+*Life expectancy in Southeast Asia*. (n.d.). Retrieved September 23, 2013, from <http://apps.who.int/gho/data/node.main.688>
+
+Madison, J. (2007, December 2). *M&M's color distribution analysis*. <https://joshmadison.com/2007/12/02/mms-color-distribution-analysis/>
+
+*Magazine ads readability*. (n.d.). Retrieved December 4, 2013, from <http://lib.stat.cmu.edu/DASL/Datafiles/magadsdat.html>
+
+*Maintaining balance while concentrating*. (n.d.). Retrieved July 19, 2019, from <http://www.statsci.org/data/general/balaconc.html>
+
+*MLB heights and weights*. (n.d.). Retrieved November 16, 2013, from <http://wiki.stat.ucla.edu/socr/index.php/SOCR_Data_MLB_HeightsWeights>
+
+National Weather Service. (2016, November 15). *1950 Oklahoma tornadoes*. <https://www.weather.gov/oun/tornadodata-ok-1950>
+
+*NISER 081107 ID data*. (n.d.). Retrieved July 18, 2019, from <http://wiki.stat.ucla.edu/socr/index.php/NISER_081107_ID_Data>
+
+*OECD economic development*. (n.d.). Retrieved December 4, 2013, from <http://lib.stat.cmu.edu/DASL/Datafiles/oecdat.html>
+
+*Popular kids datafile*. (n.d.). Retrieved December 5, 2013, from <http://lib.stat.cmu.edu/DASL/Datafiles/PopularKids.html>
+
+*Population density (people per sq. km of land area)*. (n.d.). Retrieved July 9, 2019, from <https://data.worldbank.org/indicator/EN.POP.DNST>
+
+Population Reference Bureau. (n.d.). *DataFinder: Rankings*. Retrieved October 8, 2013, from <http://www.prb.org/DataFinder/Topic/Rankings.aspx?ind=25>
+
+*Prediction of height from metacarpal bone length*. (n.d.). Retrieved July 9, 2019, from <http://www.statsci.org/data/general/stature.html>
+
+*Pregnant women receiving prenatal care (%)*. (n.d.). Retrieved July 9, 2019, from <https://data.worldbank.org/indicator/SH.STA.ANVC.ZS>
+
+*Pulse rates before and after exercise*. (n.d.). Retrieved September 25, 2013, from <http://www.statsci.org/data/oz/ms212.html>
+
+Reserve Bank of Australia. (2019, May 13). *Statistical tables*. Retrieved July 10, 2019, from <https://www.rba.gov.au/statistics/tables/>
+
+Ryan, B. F., Joiner, B. L., & Ryan, T. A., Jr. (1985). *Cholesterol levels after heart attack*. <http://www.statsci.org/data/general/cholest.html>
+
+*Seafood online*. (n.d.). Retrieved November 20, 2013, from <http://www.allfreshseafood.com/>
+
+*Smoking and cancer*. (n.d.). Retrieved December 4, 2013, from <http://lib.stat.cmu.edu/DASL/Datafiles/cigcancerdat.html>
+
+*SOCR 012708 ID data: Hot dogs*. (n.d.). Retrieved November 13, 2013, from <http://wiki.stat.ucla.edu/socr/index.php/SOCR_012708_ID_Data_HotDogs>
+
+*SOCR data 2008 world countries rankings*. (n.d.). Retrieved July 19, 2019, from <http://wiki.stat.ucla.edu/socr/index.php/SOCR_Data_2008_World_CountriesRankings#SOCR_Data_-_Ranking_of_the_top_100_Countries_based_on_Political.2C_Economic.2C_Health.2C_and_Quality-of-Life_Factors>
+
+*SOCR data NIPS infant vitamin K shot data*. (n.d.). Retrieved November 16, 2013, from <http://wiki.stat.ucla.edu/socr/index.php/SOCR_Data_NIPS_InfantVitK_ShotData>
+
+*SOCR data Oct2009 ID NI*. (n.d.). Retrieved November 16, 2013, from <http://wiki.stat.ucla.edu/socr/index.php/SOCR_Data_Oct2009_ID_NI>
+
+*Staff nurse – RN salary*. (n.d.). Retrieved November 8, 2013, from <http://www1.salary.com/Staff-Nurse-RN-salary.html>
+
+*Time between nerve pulses*. (n.d.). Retrieved July 3, 2019, from <http://www.statsci.org/data/general/nerve.html>
+
+*Time of passages of play in rugby*. (n.d.). Retrieved September 25, 2013, from <http://www.statsci.org/data/oz/rugby.html>
+
+Tuition and fees, 1998–99 through 2018–19. (2018, December 31). *The Chronicle of Higher Education*. <https://www.chronicle.com/interactives/tuition-and-fees>
+
+U.S. Census Bureau. (n.d.). *Current Population Survey, Annual Social and Economic Supplements*.
+
+U.S. Department of Agriculture, Agricultural Research Service. (2012). *What we eat in America*. <http://www.ars.usda.gov/Services/docs.htm?docid=18349>
+
+*UV radiation: Burden of disease by country*. (n.d.). Retrieved September 4, 2013, from <http://apps.who.int/gho/data/node.main.165?lang=en>
+
+*Waste run up*. (n.d.). Retrieved December 4, 2013, from <http://lib.stat.cmu.edu/DASL/Stories/wasterunup.html>
+
+*What percentage of people have green eyes?* (n.d.). Retrieved October 21, 2013, from <http://www.ask.com/question/what-percentage-of-people-have-green-eyes>
+
+## Data Notes
+
+Data from a company were provided by John Matic, who worked with the company. The company's name is fictitious, but the data are from an actual company.

@@ -1,0 +1,143 @@
+---
+filters:
+  - filters/class-to-macro.lua
+format:
+  html:
+    css: styles.css
+  pdf:
+    pdf-engine: xelatex
+    include-in-header: _preamble.tex
+    keep-tex: true
+---
+# Preface {.unnumbered}
+
+## Our Approach to Learning Statistics
+
+This book is written primarily for students taking introductory statistics at community colleges and universities. High school students enrolled in AP Statistics may also find it useful. It grew out of our many years of teaching statistics: two of us have taught at the community college level, and one of us teaches at the university level. Those experiences have shaped how we explain concepts and how we support students with a wide range of backgrounds and goals.
+
+Our approach is guided by the American Statistical Association's [GAISE College Report](https://www.amstat.org/education/gaise/GAISECollege_Recommendations.pdf), which recommends:
+
+* Teaching statistical thinking.
+* Focusing on conceptual understanding.
+* Integrating real data with context and purpose.
+* Fostering active learning.
+* Using technology to explore concepts and analyze data.
+* Using assessments to improve and evaluate student learning.
+
+These recommendations shape the book throughout. Our emphasis is on understanding statistical concepts and learning how to use them to explore data. Wherever possible, we build intuition before introducing formulas, so that students first understand the idea behind a method and the kinds of questions it can answer. Examples and homework problems use real data in context, giving students the chance to apply statistical ideas, interpret results, and think critically about what the data do, and do not, reveal.
+
+The book also makes extensive use of statistical software, particularly [Rguroo](https://www.rguroo.com/), for exploring data, creating visualizations, and carrying out computations. Rguroo requires no programming; its intuitive, point-and-click interface makes it easy for students to start using right away, so they can focus on the statistics rather than on learning the software. Letting technology handle the calculations means students spend less time on repetitive arithmetic and more time developing concepts, interpreting results, and thinking statistically.
+
+## How the Book Is Organized
+
+The book begins with an introduction to Rguroo, followed by the foundations of statistical thinking: what statistics is, how data are collected, and how variables and datasets are organized. Students then learn to describe data using tables, graphs, and numerical summaries. Together, these early chapters build the skills needed to explore a dataset and understand what it can tell us.
+
+The next chapters introduce probability and probability distributions. Students move from basic probability ideas to discrete and continuous random variables, including the binomial and normal distributions. The study of sampling distributions and the Central Limit Theorem then connects probability to the behavior of statistics calculated from samples.
+
+With this foundation in place, the book develops the central ideas of statistical inference. Students learn hypothesis tests and confidence intervals for population proportions and means. Later chapters broaden their toolkit: regression for examining relationships between variables, chi-square tests for analyzing categorical data, and one-way ANOVA for comparing several population means.
+
+Throughout, students return to the same broad process: ask a question, explore the data, choose an appropriate method, and interpret the results in context. Seeing this process repeated across many kinds of problems helps students recognize that statistics is a coherent way of reasoning, not a collection of unrelated procedures.
+
+## Using Rguroo
+
+This book uses [Rguroo](https://www.rguroo.com/) for data exploration, visualization, simulation, and statistical analysis. Rguroo is a browser-based, point-and-click application, so students can get started without installing software or learning a programming language. Its easy-to-use interface lets students focus on the statistical questions and concepts they are learning rather than on the mechanics of the software. Rguroo is also designed to meet WCAG 2.1 Level AA accessibility guidelines; details are available on the [Rguroo accessibility page](https://www.rguroo.com/accessibility/).
+
+Rguroo produces clear visualizations and detailed reports that help students follow each step of an analysis and interpret the results. It also supports interactive exploration and simulation, giving students ways to see how statistical ideas work and how results can vary from sample to sample.
+
+Examples throughout the book include step-by-step instructions for carrying out analyses in Rguroo. Students can follow along as they read, then use the same tools to explore data and complete the exercises.
+
+Rguroo is low-cost for students. Current access options and pricing are available on the [Rguroo pricing page](https://www.rguroo.com/pricing/).
+
+*Disclosure:* One of the authors is a co-developer of Rguroo.
+
+## Features of the Book
+
+Several features are designed to help students connect statistical ideas with data and practice applying what they learn.
+
+* **Learning objectives.** Each chapter opens with learning objectives that tell students what they should be able to do by the end of the chapter and help them focus their reading and study.
+
+* **Concepts before computation.** Explanations build intuition for a statistical idea before introducing formulas or procedures, with an emphasis on what a method does, when it is useful, and how to interpret its results.
+
+* **Visual exploration and simulation.** Graphs and simulations help students explore patterns, variability, probability, and sampling behavior, making abstract ideas more concrete.
+
+* **Real data in context.** Examples and homework problems use real datasets, often with multiple variables. Each dataset comes with a code book explaining what the variables represent and how their values are recorded, so students understand the data before analyzing them.
+
+* **Easy access to datasets.** All datasets used in the examples and homework are available in an Rguroo repository, where students can open them directly for their own analyses.
+
+* **Guided Rguroo instructions.** Examples include step-by-step directions for carrying out each analysis in Rguroo, so students can follow along and then apply the same methods to other data.
+
+* **Worked examples with click-to-reveal solutions.** In the online version, each example's solution is hidden in a callout box that students can open with a click. This encourages students to pause and work through the problem on their own before checking the solution.
+
+* **Practice throughout.** Homework problems are organized by section, giving students regular opportunities to revisit concepts, work with data, and interpret results in context.
+
+* **Accessibility.** We have worked to make the book usable by every student, including those who read with a screen reader, move through pages with a keyboard, or change how pages look. Every image and graph has a text description, formulas are read aloud as words (for example, $\bar{x}$ is read as "x bar"), solutions and Rguroo steps open and close from the keyboard, and links to other websites are clearly marked. Because the book is online, students can also use their browser's and device's own settings, such as larger text, zoom, or high contrast. @sec-accessibility explains how to move around the book with a keyboard and how to use it with VoiceOver on a Mac or with NVDA, JAWS, or Narrator on Windows. It also explains how to let us know if something does not work for you.
+
+Together, these features give students repeated opportunities to explore data, apply statistical methods, and explain what their results mean.
+
+## To the Student
+
+Welcome to the study of statistics. Statistics is everywhere: in news reports, medical studies, sports, business decisions, and the choices we make in everyday life. This book is designed to help you understand how statistics can answer questions about the world around you and how to evaluate the statistical claims you encounter.
+
+You do not need to master every formula at once. As you meet each new idea, ask yourself what it means, what question it can help answer, and how its results should be interpreted. Formulas and procedures will make much more sense once you understand the ideas behind them.
+
+Before reading a chapter, look over its learning objectives so you know what to focus on. When you finish, return to them and check whether you can do what each one describes. If not, revisit the related sections.
+
+Statistics is best learned through active practice. Work through the examples with pencil and paper or in Rguroo, and try each problem yourself before opening the solution callout. Then work the homework problems on your own. If you get stuck, return to a similar example or review the relevant concept, and give yourself another chance to work it out.
+
+When you work with a dataset, start by reading its code book so you know what each variable represents and how it is recorded. Understanding the data is the first step in any good analysis.
+
+As you use Rguroo, focus on the data and the reasoning behind your choices, not just on which buttons to click. Look at graphs, notice patterns, and ask what the results mean in context. The software handles many of the calculations, giving you more time to develop your statistical thinking.
+
+You will make mistakes as you learn new ideas; that is a normal part of the process. Take your time, stay curious, and keep asking questions, of yourself, your classmates, and your instructor. With practice, you will become more comfortable using data to make sense of the questions that matter to you.
+
+## To the Instructor
+
+This section highlights choices we made in the book that may affect how you plan your course.
+
+**Order of topics.** Chapter 8, "Foundations of Statistical Inference," introduces the core ideas of inference and should be taught before the inference chapters that follow. After that, the book offers some flexibility:
+
+* Chapter 9, "Inference for a Population Proportion," and Chapter 10, "Inference for a Population Mean," can be taught in either order.
+* Chapter 13, "Chi-Square Tests for Categorical Data," can be taught after Chapter 14, "Comparing Several Means: One-Way ANOVA."
+
+Within the inference material, hypothesis testing is introduced before confidence intervals.
+
+**Coverage and flexibility.** Some sections are marked optional. These sections offer additional mathematical rigor or further explanation of the ideas behind the material, and you may skip them without disrupting students' understanding of the remaining sections. In the chapter on inference for a population proportion, the book presents both the exact binomial method and large-sample methods. You may cover either approach or teach both, depending on your course goals.
+
+**Using Rguroo.** You may assign all of Chapter 0, "Getting Started with Rguroo," at the beginning of the course, or refer students to the relevant parts of the chapter as they are needed. Because Rguroo handles the computations, class time can focus on choosing appropriate methods, interpreting results, and drawing conclusions in context.
+
+**Adapting the book.** We encourage you to adapt the examples, datasets, and activities to the questions and interests of your students, and to use the technology to make room for discussion, exploration, and interpretation.
+
+We hope the book serves as a useful resource for your course.
+
+## Instructor Resources
+
+**Upcoming MyOpenMath course.** A [MyOpenMath](https://www.myopenmath.com/) course designed to accompany this book is in development. It will include class notes with accompanying videos, and algorithmically generated homework assignments with automatic grading.
+
+**Rguroo support.** Instructors can obtain a free, perpetual Rguroo license for free. Rguroo offers [video tutorials](https://www.rguroo.com/video-tutorials/) that walk through its features, which you can use yourself or share with students. Rguroo also provides one-on-one training for faculty upon request; you can [request a training session](https://www.rguroo.com/request-training/) on the Rguroo website.
+
+## About the Authors
+
+**Alicia Frost, Ed.D.,** is a full-time mathematics faculty member at Santiago Canyon College, where she has taught statistics and other mathematics courses for over 20 years. She holds a master's degree in mathematics and a doctorate in educational leadership. Her work centers on student success, which she supports through curriculum development, active and engaging instruction, and the purposeful use of educational technology. She is committed to making statistics relevant and approachable for a diverse community of learners and to helping students build confidence in quantitative reasoning and data literacy. Through this book, she hopes students will develop the statistical thinking they need to interpret data, ask informed questions, and make evidence-based decisions in their academic, professional, and personal lives.
+
+**Mortaza (Mori) Jamshidian** is a CNSM Distinguished Professor in the Department of Mathematics at California State University, Fullerton, where he directs the M.S. program in Statistics. He has taught statistics for more than 30 years. His teaching focuses on helping students understand statistical ideas and use them to reason about data, without the tedious computation that can distract from learning the concepts. This philosophy led him to co-found Rguroo, statistical software designed to support the teaching and learning of statistics. His research spans computational statistics and statistics education and has appeared in both major theoretical and applied statistics journals. He has also given workshops and talks on teaching statistics to college and university faculty.
+
+**Jessica Kramer, M.S.,** is a full-time mathematics faculty member at Santiago Canyon College, where she teaches statistics, calculus, data science, and a variety of other courses. She holds master's degrees in Statistics and in Mathematics with a Teaching Emphasis from California State University, Fullerton, a combination that reflects her belief that statistical expertise is most valuable when matched with thoughtful teaching. She helped build SCC's Data Science program, which gives students hands-on experience with real data and modern tools. In her classroom, students learn statistics by doing it: asking questions, exploring data, and interpreting what they find. She hopes this book helps students see statistics as a practical way to make sense of the world and gives them the confidence to reason with data in their courses, careers, and everyday lives.
+
+## Acknowledgments
+
+The text and instructional materials in this book are original work, written by Alicia Frost, Mori Jamshidian, and Jessica Kramer. The instructional framework and layout were developed specifically for this book.
+
+We are grateful to Mojgan Khatoonabadi (Los Angeles City College) for reviewing the text and offering helpful feedback. We also thank Shahram Zadeh (Soflytics Corp.) for his assistance with Rguroo software and for making the datasets available in the Rguroo repository. We are especially grateful to the many students who have taken our statistics courses over the years. Their questions and feedback have helped us improve both our teaching and this book.
+
+Selected datasets and data examples are adapted from Kathryn Kozak's *Statistics Using Technology*, 4th edition (2025), available from [Coconino Community College](https://www.coconino.edu/ccc-pages/statistics-using-technology/4th/) and licensed under the [Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0)](https://creativecommons.org/licenses/by-sa/4.0/). These adapted materials are shared under the same license.
+
+
+## License {.unnumbered}
+
+Copyright © 2026 A. Frost, M. Jamshidian, and J. Kramer.
+
+This work is licensed under the [Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0)](https://creativecommons.org/licenses/by-sa/4.0/).
+
+![](Creative_commons.png){fig-alt="Creative Commons Attribution-ShareAlike 4.0 International"}
+
+

@@ -1,0 +1,1649 @@
+---
+title: "Regression"
+
+number-sections: true
+---
+
+```{r chapter-10-setup, include= FALSE, echo=FALSE, warning=FALSE}
+library("mosaic") 
+library("NHANES")
+Metacarpal<- read.csv( "FJK_datasets/metacarpal.csv")
+House<- read.csv( "FJK_datasets/house.csv")
+Fertility<- read.csv( "FJK_datasets/fertility.csv") 
+Fert_prenatal<- read.csv( "FJK_datasets/fertility_prenatal.csv") 
+Hotdog<-read.csv( "FJK_datasets/hotdog_beef_poultry.csv") 
+```
+
+::: {.callout-note}
+## Chapter 11 Objectives
+
+By the end of Chapter 11, you should be able to:
+
+- Use a scatterplot to explore the relationship between a predictor variable and a response variable, and describe its form, direction, and strength.
+- Find and interpret the slope and intercept of the least-squares regression line using Rguroo, and use the line to make predictions while recognizing the risks of extrapolation.
+- Compute and interpret predicted values and residuals, and use a residual plot to assess the appropriateness of a linear model, including checking for patterns and nonconstant variability.
+- Compare the relationship between two variables across groups by fitting separate regression lines and interpreting differences in their slopes and intercepts.
+- Calculate and interpret the correlation coefficient $r$ and the coefficient of determination $R^2$, and explain why correlation does not imply causation, including the role of confounding variables.
+- Construct and interpret a prediction interval for an individual response.
+- Carry out a hypothesis test for the existence of a linear relationship between two variables by testing the population regression slope, and assess the independence, constant variance, and normality assumptions required for inference.
+:::
+
+**Before you begin, click to expand the box below to review the process for importing a dataset.**
+
+::: {#Importing-GSS2024-to-Rguroo .callout-note appearance="simple" collapse="true" icon="none" title="![](Rguroo_Icons/R_circle_logo.svg){width=22px style='vertical-align:middle;'}  Importing Data to Rguroo"} 
+
+1. Open the **Data** toolbox in Rguroo.
+2. From the [Data Import]{.dpd} dropdown, select [Dataset Repository]{.fun}.
+3. In the [Quick Filter]{.des} textbox, type [stats with rguroo]{.typein}, followed by a space. Then begin typing the dataset name. The results update as you type, so you can stop typing as soon as the dataset appears in the results panel.
+4. Select the dataset from the results panel.
+5. Click [Import]{.button} to import the dataset into your Rguroo account.
+6. Click [Close]{.button} to exit the dialog.
+7. To view the dataset, double-click its name in the **Data** toolbox list.
+:::
+
+
+The previous chapter focused on comparing populations to determine whether there is a difference between them. In this chapter, we shift our focus from comparing populations to examining **relationships between variables**. The variables do not need to measure the same or similar quantities. For example, we might investigate whether alcohol content is related to the number of calories in a beer or whether the value of a house is related to the rental income it generates.
+
+We will use **regression** to model relationships between variables and make predictions, and **correlation** to describe the strength and direction of those relationships. In this book, we focus on **linear relationships**, although other types of relationships can also be used to describe and model data.
+
+## Regression {#sec-Regression}
+
+### Exploring Relationships Between Variables
+
+Before we can study a relationship between two variables, we need to identify the role that each variable plays. The **response variable** is the variable whose variability we are trying to explain or whose value we want to predict. The variable used to help explain or predict the response variable is called the **explanatory variable** or **predictor variable**. More generally, variables used to explain changes in a response variable are also referred to as **predictors** or **covariates**.
+
+A useful first step in exploring the relationship between two quantitative variables is to construct a **scatterplot**. A scatterplot allows us to see whether the variables appear to be related and, in particular, whether the relationship appears to follow a linear pattern. We begin with an example involving the alcohol content and number of calories in beer.
+
+::: {#exm-determine-relationship}
+## Determining If There Is a Relationship
+The dataset [beer_data]{.data} contains information on 227 different 12-ounce beers, including alcohol content and number of calories for each beer. The data were obtained from the [Beer100](https://www.beer100.com/beer-calories/){target=”_blank” rel=“noopener”} website.
+
+a. Using the data in [beer_data]{.data}, construct a scatterplot with alcohol content as the predictor variable and number of calories as the response variable.
+
+b. Based on your plot, describe the relationship between alcohol content and calories. Do the points appear to follow a linear pattern? Explain.
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this example is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [beer_data]{.data}.
+Table @tbl-Beer displays the first six rows of the dataset. A complete description of the variables is provided in the  [dataset code book](#code-book-beer) that follows.
+
+:::
+
+```{r chapter-10-beer-data, echo=FALSE}
+#| tbl-alt: "Head of beer Dataset"
+#| label: tbl-Beer
+#| tbl-cap: "Alcohol and Calorie Content in Beer"
+Beer <- read.csv( 'Datasets Revised or New/beer_data.csv') 
+knitr::kable(head(Beer))
+```
+
+::: {#code-book-beer .callout-tip .codebook collapse="true"}
+
+## Code book for Dataset Beer
+
+**Description** This dataset contains a collection of popular beers from large breweries. For each beer, the data include the number of calories, grams of carbohydrates, and alcohol content for a 12-ounce serving. The collection includes both domestic and imported beers. For imported beers, the nutritional information has been standardized to a 12-ounce serving, even though many imported beers are typically sold in pint-sized containers.
+
+This dataset contains the following variables (columns):
+
+[beer]{.var}: the name of the beer.
+
+[brewery]{.var}: the brewery that brews the beer.
+
+[location]{.var}: whether the beer is brewed in the U.S. (domestic) or brewed in another country (import).
+
+[alcohol]{.var}: the percent alcohol content of the beer.
+
+[calories]{.var}: the number of calories in the beer.
+
+[carbs]{.var}: the amount of carbohydrates in the beer (g).
+
+[Source](https://www.beer100.com/beer-calories): Find Out How Many Calories in Beer? (n.d.). Retrieved July 21, 2019. (https://www.beer100.com/beer-calories)
+
+References: (Find Out How Many Calories in Beer?, 2019)
+
+:::
+
+::: {.callout-tip .solution-callout collapse="true" icon=false}
+## 🔎 Solution
+
+a\. To aid in figuring out if there is a relationship between the alcohol content and the number of calories, we draw a scatterplot of the data. First, it is helpful to clearly state the variables. Following the convention of algebra, we represent the predictor variable as $x$ and the response variable as $y$. In this example, $x$ = percent alcohol content in the beer; [alcohol]{.var}, and $y$ = number of calories in 12 ounce beer; [calories]{.var}
+
+
+:::: {#Creating-scatterplot-of-Calories-vs-Alcohol-Content-in-Rguroo .callout-note appearance="simple" collapse="true" icon="none" title="![](Rguroo_Icons/R_circle_logo.svg){width=22px style='vertical-align:middle;'} Creating scatterplot of Calories vs. Alcohol Content"}
+
+**Before you begin:** Make sure you have already imported the [beer_data]{.data} dataset into your Rguroo account, as shown in [Importing Data to Rguroo](#Importing-GSS2024-to-Rguroo).
+
+1. Open the **Plots** toolbox in Rguroo.  
+2. Open the [Create Plot]{.dpd} dropdown and select [scatterplot]{.fun}. This opens the scatterplot dialog.  
+3. In the scatterplot dialog, choose the [beer_data]{.data} dataset from the [Dataset]{.dpd} dropdown.  
+4. Choose the [alcohol]{.var} variable from the [Predictor (x)]{.dpd} dropdown.  
+5. Choose the [calories]{.var} variable from the [Response (y)]{.dpd} dropdown.  
+6. In the **Label** section of the dialog:  
+   - Enter [Calories versus Alcohol Content in Beer]{.typein} in the [Title]{.des} textbox.  
+   - Enter [Percent Alcohol Content]{.typein} in the [X-Axis]{.des} textbox.  
+   - Enter [Number of Calories]{.typein} in the [Y-Axis]{.des} textbox.  
+7. Click the preview icon ![preview icon](Rguroo_Icons/preview_inline.png) to see a preview of the scatterplot.
+8. In the ![Save as](Rguroo_Icons/save_as.png) textbox, enter the name [AlcoholCalorieScatter]{.typein} for the scatterplot.
+Click the button to save the scatterplot to your Rguroo account.
+
+::: {.callout-tip .inner-callout appearance="simple" collapse="true" icon="none" title="Rguroo dialog: scatterplot of calories versus alcohol content"}
+
+![scatterplot dialog showing settings for plotting alcohol content versus calories.
+](Rguroo_dialogs/Regression/scatterplot_dialog.png){width=500px fig-alt="Rguroo Scatterplot dialog with the beer_data dataset, predictor (x) alcohol and response (y) calories (both highlighted), title 'Calories versus Alcohol Content in Beer', x-axis 'Percent Alcohol Content', and y-axis 'Number of Calories'."}
+
+:::
+
+::::
+
+```{r,echo=FALSE}
+#| fig-alt: "scatterplot of alcohol content versus calories with dots following somewhat along a line"
+#| warning: FALSE
+#| label: fig-Beer-point
+#| fig-cap: "Calories versus Alcohol Content in Beer"
+#| out-width: "80%"
+knitr::include_graphics("Rguroo_outputs/Regression/AlcoholCalorieScatter.svg")
+```
+
+b\. The scatterplot, displayed in @fig-Beer-point, shows a clear upward trend in the data. As alcohol content increases, the number of calories also tends to increase. The points cluster around what appears to be a straight-line pattern, even though they are not perfectly aligned.
+
+This overall pattern suggests that a straight line would do a reasonable job of describing how calories change as alcohol content changes.
+
+:::
+
+### Finding the Regression Line
+
+To describe the linear relationship between two quantitative variables, we use a statistical method called **regression**. This method finds the straight line that best fits the data points on a scatterplot. The resulting line is called the **least squares line**. It is also commonly referred to as the **regression line**, and in this text we will use both terms. The equation of this line summarizes how the response variable changes as the predictor variable changes.
+
+To determine the least squares line, we imagine drawing a line through the data and measuring the vertical distance from each point to the line. These vertical distances are called **residuals**. The least squares line is the line that makes the sum of the squares of these residuals as small as possible. @fig-Beer-point-line displays this line on the scatterplot of Number of Calories versus Alcohol Content.
+
+```{r beer10-point-lm, echo=FALSE}
+#| fig-alt: "scatterplot with regression line on plot"
+#| warning: FALSE
+#| label: fig-Beer-point-line
+#| fig-cap: "Scatterplot of Beer Data with Regression Line"
+#| out-width: "80%"
+knitr::include_graphics("Rguroo_outputs/Regression/AlcoholCalorieScatterLS.svg")
+```
+
+To add a regression (least squares) line to the scatterplot in Rguroo, you simply select the checkbox [LS Line]{.des} in the **Superimpose** section of the [Scatterplot]{.dialog} dialog, as shown in @fig-scatterplot_dialog_LS. 
+
+```{r scatterplot_dialog_LS, echo=FALSE}
+#| fig-alt: "Rguroo Dialog Showing How to Add a Regression Line"
+#| warning: FALSE
+#| label: fig-scatterplot_dialog_LS
+#| fig-cap: "Rguroo Dialog Showing How to Add a Regression Line"
+#| out-width: "80%"
+knitr::include_graphics("Rguroo_dialogs/Regression/scatterplot_dialog_LS.png")
+```
+
+
+Given a collection of paired sample data, the regression equation is
+
+$$
+\hat{y}=b+mx,
+$$
+
+where $m$ is the **slope** of the line and the point $(0,b)$ is the **$y$-intercept**. Using the terminology introduced earlier, we let $x$ represent the **predictor variable** and $y$ represent the **response variable**. The quantity $\hat{y}$ (read *y-hat*) is called the **predicted value** or **fitted value** of the response variable for a given value of $x$.
+
+In our beer example, alcohol content is the predictor variable ($x$), and the number of calories is the response variable ($y$). Thus, the regression equation will allow us to predict the number of calories in a beer based on its alcohol content.
+
+The **residuals** are the difference between the actual observed values of the response and the corresponding estimated (predicted) values, namely 
+
+$$\text{residual} = y - \hat{y} = \mbox{observed value} − \mbox{predicted value}.$$
+
+As we will show, the [Linear Regression]{.fun} function in the **Analytics** toolbox is used in Rguroo to fit a linear model, producing both the equation of the regression line and the associated fitted values and residuals.
+
+### The Regression Equation and Prediction
+
+In this section, we learn how to find the equation of the regression line and use it to make predictions. The regression equation describes the relationship between the predictor variable and the response variable, allowing us to estimate the value of the response for a given value of the predictor variable.
+
+::: {#exm-find-regression-equation}
+## Find the Equation of the Regression Line
+
+Is there a relationship between the alcohol content and the number of calories in 12-ounce beer? To determine if there is one, we examine the sample of beer's alcohol content and calories, a portion of which is shown in @tbl-Beer.
+
+a. Find the regression equation between alcohol content and calories.
+
+b. Interpret the slope and the y-intercept in the context of the problem.
+
+c. Use the regression equation to find the number of calories when the alcohol content is 7%. This is the predicted value or the fitted value at $x=7$.
+
+d. Use the regression equation to find the number of calories when the alcohol content is 14%.This is the predicted value or the fitted value at $x=14$.
+:::
+
+::: {.callout-tip .solution-callout collapse="true" icon=false}
+## 🔎 Solution
+
+_a. Finding the regression equation_
+
+To find the regression equation between alcohol content and calories we first determine our $x$ and $y$ variables. As in @exm-determine-relationship,
+$x$ is the alcohol content and $y$ is the number of calories in a 12-ounce beer.
+
+Click to expand the box below to see how to obtain the regression equation.
+
+:::: {#Finding-the-Regression-Equation-in-Rguroo .callout-note appearance="simple" collapse="true" icon="none" title="![](Rguroo_Icons/R_circle_logo.svg){width=22px style='vertical-align:middle;'} Finding the Regression Equation for the Beer Data"}
+**Before you begin:** Make sure you have already imported the [beer_data]{.data} dataset into your Rguroo account, as shown in [Importing Data to Rguroo](#Importing-GSS2024-to-Rguroo).
+
+1. Open the **Analytics** toolbox in Rguroo.  
+2. Open the [Analysis]{.dpd} dropdown and select [Linear Regression]{.fun} → [Simple Regression]{.fun}. This opens the Simple Linear Regression dialog.  
+3. From the [Dataset]{.dpd} dropdown, choose the [beer_data]{.data} dataset.  
+4. From the [Predictor (x)]{.dpd} dropdown, choose the [alcohol]{.var} variable.  
+5. From the [Response (y)]{.dpd} dropdown, choose the [calories]{.var} variable.  
+6. Click the preview icon ![preview icon](Rguroo_Icons/preview_inline.png) to view a preview of the regression results.
+7. Click the ![Save as](Rguroo_Icons/save_as.png) button to save the regression results as [AlcoholCalorieRegress]{.typein}.
+
+::: {.callout-tip .inner-callout appearance="simple" collapse="true" icon="none" title="Rguroo dialog: regression of calories on alcohol content"}
+
+![Simple Linear Regression dialog in Rguroo](Rguroo_dialogs/Regression/AlcoholCalorieRegress_dialog.png){width=500px fig-alt="Rguroo Simple Linear Regression dialog with the beer_data dataset, predictor (x) alcohol, and response (y) calories, each marked with an arrow. The Test of Association tab shows significance level 0.05."}
+
+:::
+
+::: {.callout-tip .inner-callout collapse="true" title="Rguroo output: Linear Regression for Beer Data"}
+
+<div tabindex="0" class="rg-iframe-wrapper">
+  <iframe
+    src="Rguroo_html_output/RegressionHtmlOtput/AlcoholCalorieRegress_docx/AlcoholCalorieRegress.html"
+    class="rg-iframe"
+    title="Rguroo output: Linear Regression for Beer Data">
+  </iframe>
+</div>
+
+:::
+
+::::
+
+
+The following table shows a portion of the Rguroo output for this regression analysis.
+
+```{r AlcoholCalorieLSEstimates, echo=FALSE}
+#| label: tbl-Beer-lm-model
+#| tbl-cap: "Data and model summary for Alcohol Content versus Calories"
+#| out-width: "90%"
+#| fig-alt: "Regression output for alcohol content versus calories"
+#| warning: FALSE
+knitr::include_graphics("Rguroo_outputs/Regression/AlcoholCalorieLSEstimates.png")
+```
+
+The table provides summary information about the regression analysis. In particular, the last row, labeled "Equation of Least Squares Line," shows the equation of the least squares line, including the estimated slope and $y$-intercept. In the displayed equation, calories is written in place of $y$ and alcohol in place of $x$.
+
+From the output (rounding the values), the slope is 26.7 and the $y$-intercept is 14.5. Therefore, the regression equation is
+
+$$\hat{y} = 14.52 + 26.72\ x,$$
+
+where $x$ represents alcohol content and $\hat{y}$ represents the predicted number of calories for a given value of $x$.
+
+Remember, this equation that we calculated is only an estimate of the true relationship in the population. A different sample of beers would likely produce a slightly different regression equation.
+
+_b. Interpreting the slope and the intercept_
+
+The value of the slope in the equation of a line indicates the amount of change in $y$ for every one-unit increase in $x$. Therefore, in the context of our example, the slope of 26.7 indicates that for every 1% increase in alcohol content ($x$), the number of calories ($y$) increases by about 26.7.
+
+The value of the $y$-intercept indicates the value of $y$ when $x$ is equal to zero. In many cases, the $y$-intercept obtained from a regression equation is not meaningful in context. In this case, it suggests that if a drink has 0% alcohol content, then on average it would have about 14.5 calories, which may be a reasonable value.
+
+_c. Predicting calories when the alcohol content is 7%_
+
+To make a prediction, we substitute the given alcohol content (as a percent) into the regression equation and compute the corresponding fitted value. In this example, we want to predict the number of calories for a beer with 7% alcohol content. Therefore, we substitute 7 in for $x$ and perform the following calculation:
+$$
+\hat{y} =  14.52 + 26.72 \times 7  = 201.56.
+$$
+
+The value, 201.56, is the predicted number of calories for a beer whose alcohol content is 7\%. So, if you are drinking a beer that has 7\% alcohol content, then it probably has close to 202 calories.
+
+Considering all the data, the mean number of calories is 154.5. However, for beers with 7\% alcohol content, the predicted value of 201 calories is a more appropriate estimate because the beers in the dataset with 7\% alcohol all have between 160 and 231 calories. Thus, when estimating calories for a specific alcohol content, the regression equation provides a more relevant and accurate estimate than simply using the overall mean.
+
+_d. Predicting calories when the alcohol content is 14%_
+
+Again, to predict the number of calories for a beer with alcohol content of 14%, we substitute 14 in for $x$ in the regression equation.
+
+$$\hat{y} = 14.52 + 26.72 \times 14  = 388.6.$$
+
+Thus, based on our estimated regression equation, a beer with 14% alcohol content is predicted to have about 389 calories, on average.
+
+You can also use Rguroo to obtain predicted values for specified value of $x$. For example, to get the predicted values for alcohol contents of 7% and 14%, enter 7 and 14 (separated by a comma) in the textbox labeled [Predict at new x value(s)]{.des} in the [Simple Linear Regression]{.dialog} dialog as shown in @fig-AlcoholCalorieRegress_pred below. 
+
+```{r AlcoholCalorieRegress_pred, echo=FALSE}
+#| fig-alt: "Predicting calories for alcohol contents of 7% and 14% in Rguroo"
+#| warning: FALSE
+#| label: fig-AlcoholCalorieRegress_pred
+#| fig-cap: "Predicting Calories for Alcohol Contents of 7% and 14% in Rguroo"
+#| out-width: "80%"
+knitr::include_graphics(
+  "Rguroo_dialogs/Regression/AlcoholCalorieRegress_pred.png")
+```
+
+
+The predicted values from Rguroo are shown in @fig-AlcoholCaloriePredOutput below. These values are very close to the ones we calculated using the formula. The small differences are due to the fact that we rounded the slope and $y$-intercept to two decimal places, while Rguroo uses many more decimal places in its calculations.
+
+```{r AlcoholCaloriePredOutput, echo=FALSE}
+#| fig-alt: "Rguroo output showing predicted calories for alcohol contents of 7.00% and 14.00%"
+#| warning: FALSE
+#| label: fig-AlcoholCaloriePredOutput
+#| fig-cap: "Rguroo Output Showing Predicted Calories for Alcohol Contents of 7% and 14%"
+#| out-width: "90%"
+knitr::include_graphics(
+  "Rguroo_outputs/Regression/AlcoholCaloriePredOutput.png")
+```
+
+:::
+
+### Extrapolation and Interpolation
+
+If you are drinking a beer that is 14% alcohol content, our regression equation predicts that it would have about 388 calories. Since a 12% alcohol beer has about 330 calories on average, it makes sense that a 14% beer would be expected to have more calories. However, the highest alcohol content in our dataset is 12%, so a prediction at 14% is outside the range of the observed data in our dataset. The estimate for a 14% beer is therefore an example of **extrapolation**, because it is a prediction for an $x$-value outside the range of the data used to fit the model. It is not a good idea to predict values that fall far outside the range of the original data, because we cannot be sure that the regression relationship remains valid beyond the observed $x$-values.
+
+Notice that 7% alcohol falls within the values of alcohol content observed in the data. Predicting a value for an $x$-value inside the observed values is called **interpolation**. When you interpolate, you can usually feel confident that the predicted value will be close to the true value because the model was built using data from this set of alcohol content values and is meant to describe relationships for alcohol levels like these. When you extrapolate, however, you cannot be sure the prediction is close to the true value, because the relationship may change for $x$-values beyond those observed when the model was created.
+
+To see how extrapolation can lead to unreasonable results, consider the relationship between age and height. This relationship is approximately linear only during middle childhood, roughly between ages 2 and 10. During this age range, a reasonable linear model might be
+
+$$\hat{y} = 30 + 2.5\ x,$$
+
+where $x$ is age (in years) and $y$ is height (in inches).
+
+In this equation, the slope of 2.5 means that height increases by about 2.5 inches for each additional year of age, and the $y$-intercept of 30 represents the predicted height at age 0. While this equation may give reasonable predictions for children between ages 2 and 10, using it outside this range (for example, to predict the height of a 25-year-old) would give unrealistic results.
+
+For example, to predict the height of a child who is 6 years old
+(an interpolation because 6 is within the 2–10 range), we substitute the value of Age $x= 6$ into the equation:
+
+$$\hat y = 30 + 2.5 \times 6 = 45 \mbox{ inches.}$$
+
+However, using the same model to predict height at age 40 represents an
+extrapolation, since age 40 is far outside the range where the linear
+relationship holds. Substituting $x = 40$ gives
+
+$$\hat y = 30 + 2.5 × 40 = 130 \mbox{ inches.}$$
+
+Clearly a height of 130 inches (10 feet and 10 inches) is an unrealistic value. This illustrates why extrapolation can lead
+to misleading conclusions.
+
+It is interesting to note that this is an example where the $y$-intercept is not meaningful. The $y$-intercept is 30 inches, which would be the predicted height of a newborn baby (age 0). This is not a reasonable value since newborn babies are typically about 20 inches long. 
+
+### Understanding and Interpreting Residuals
+
+Let’s become more familiar with residuals. As defined earlier, a residual is the difference between an observed value and its predicted value from the regression equation:
+
+$$\mbox{residual} = y - \hat{y} = \mbox{observed value} - \mbox{predicted value}.$$
+
+To see what this means in context, consider beers with 7% alcohol content. Our regression model predicts 202 calories for a beer with 7% alcohol. In the dataset, however, beers with 7% alcohol have calorie counts ranging from 160 calories (Thos Cooper & Sons Real Ale) to 231 calories (Sierra Nevada India Pale Ale). For Thos Cooper & Sons Real Ale, the residual is approximately −42 calories ($160 - 202 = -42$), meaning the beer has about 42 fewer calories than predicted. For Sierra Nevada India Pale Ale, the residual is 29 calories ($231 - 202 = 29$), meaning it has 29 more calories than predicted. These differences between the observed and predicted values are the residuals.
+
+Residuals occur because there is natural variability in the response variable. Not every beer with the same alcohol content will have exactly the same number of calories. When residuals are small, the model’s predictions are close to the observed values for those observations. When residuals are large, the predictions are farther from the observed values, indicating that the model does not fit those observations as well.
+
+As we will see in @sec-assumption-validity-line, because residuals represent the unexplained variation in the response variable, examining them carefully helps us determine whether a linear regression model is appropriate.
+
+### Computing Predicted Values and Residuals in Rguroo
+
+Rguroo calculates $\hat y$, the fitted values and residuals for each observed data value. Continuing with the Rguroo instructions for fitting the regression equation to the beer data, shown in [Finding the Regression Equation](#Finding-the-Regression-Equation-in-Rguroo), selecting the checkbox [Predictions & Residuals]{.des} in the [Simple Linear Regression]{.dialog} dialog produces a table containing the predicted (fitted) values (column labeled Predicted Value) and the residuals (column labeled Residual Value). The dialog box used for this step is shown in @fig-AlcoholCalorieResidualsDialog, and the Rguroo output, containing the fitted values and residuals for the first 20 cases of the beer data is given in @tbl-Beer-residuals-rguroo. It is these values that are plotted in the residual-versus-fit plot @fig-Beer-resvsfit that we will use in @sec-assumption-validity-line to check validity of the regression model.
+
+```{r AlcoholCalorieResidualsDialog, echo=FALSE}
+#| fig-alt: "Simple Regression Dialog for Showing How to Obtain the Fitted Values and Residuals"
+#| warning: FALSE
+#| label: fig-AlcoholCalorieResidualsDialog
+#| fig-cap: "Simple Regression Dialog for Showing How to Obtain the Fitted Values and Residuals"
+#| out-width: "80%"
+knitr::include_graphics("Rguroo_dialogs/Regression/AlcoholCalorieResidualsDialog1.png")
+```
+
+```{r AlcoholCalorieResiduals, echo=FALSE}
+#| fig-alt: "Fitted Values and Residuals for the first 20 cases of the Beer Data"
+#| warning: FALSE
+#| label: tbl-Beer-residuals-rguroo
+#| fig-cap: "Fitted Values and Residuals for the first 20 cases of the Beer Data"
+#| out-width: "90%"
+
+knitr::include_graphics("Rguroo_outputs/Regression/AlcoholCalorieResiduals.png")
+```
+
+
+```{r chapter-10-beer-residuals, echo=FALSE, eval=FALSE}
+#| tbl-alt: "Residuals for Alcohol and Calorie Content in Beer"
+#| label: tbl-Beer-residuals
+#| tbl-cap: "Residuals for Alcohol and Calorie Content in Beer"
+lm_out_beer<-lm(calories~alcohol, data=Beer) 
+knitr::kable(residuals(lm_out_beer))
+```
+
+
+```{r Beer10-point-residuals, echo=FALSE, eval=FALSE}
+#| fig-alt: "Residual plot of beer data, looks random"
+#| warning: FALSE
+#| label: fig-Beer-residuals
+#| fig-cap: "Residual Plot of Beer Data"
+gf_point(residuals(lm_out_beer)~alcohol, data=Beer, title="Residuals for Calories in beer", xlab="Alcohol Content", ylab="Residuals for Number of Calories") 
+```
+
+
+### Checking Validity of the Regression Equation {#sec-assumption-validity-line}
+
+Before using a least squares regression equation to make predictions or draw conclusions, it is important to verify that the model is appropriate for the data. The regression equation is intended to describe the relationship in the population, not just the sample. To confidently generalize results and rely on the equation for prediction, certain assumptions must be satisfied.
+
+Two assumptions must hold for the least squares regression equation to be valid: **randomness** and **linearity**.
+
+**Randomness**
+
+For the linear regression model to be valid, the set of ordered pairs should be a random sample from the population of all such possible pairs.
+
+The assumption of randomness ensures that the data are representative of the population and that the observed relationship is not the result of a systematic bias in how the data were collected. If the data are not obtained randomly—for example, if certain observations are more likely to be included than others—then the regression results may not generalize beyond the observed data.
+
+For the beer data, do we have a random sample of alcohol content and calories? There is no guarantee that this was a random sample. The data was collected from a website, and the website does not explain how the data was obtained. However, the dataset consists primarily of popular beers from large breweries. Since the goal is to examine the relationship between alcohol content and calories, the lack of randomness may be less concerning for identifying an association. It mainly limits how broadly we can generalize the results to all beers.
+
+**Linearity**
+
+The assumption of linearity means that the relationship between the predictor variable and the response variable can be reasonably described by a straight line. In particular, for any given $x$-value, the average (mean) of the corresponding $y$-values should lie on, or very close to, the least squares regression line. This does not mean that all points fall on the line, but that the overall trend in the data follows a linear pattern.
+
+The assumption of linearity is essential. If the relationship between the two variables is not linear, then a regression line will not fit the data well. To check linearity, we look at the scatterplot: a roughly straight-line pattern suggests the assumption is reasonable, while a curved pattern suggests it is not. 
+
+@fig-Beer-point shows the scatterplot of calories versus alcohol content for the beer data. This graph is also shown as part of the default output of the [Linear Regression]{.fun} function in Rguroo. This scatterplot looks fairly linear, so this condition appears to be satisfied.
+
+A residual-versus-fit plot provides another way to check the linearity assumption. This plot displays the residual for each observed data point on the vertical axis and its corresponding predicted value (fit) on the horizontal axis. In other words, each point represents how far an observed value is from the regression line at a particular predicted value. This plot is especially useful when it is difficult to determine whether a linear relationship exists by simply examining the scatterplot of $y$ versus $x$.
+
+If, on a residual-versus-fit plot, the residuals are randomly scattered around the horizontal line at $y = 0$ with no clear pattern, then the linearity assumption is likely reasonable. However, if the residuals display a systematic pattern—such as a curved shape—this indicates that the relationship between the variables may not be linear and that the linearity assumption is likely violated.
+
+@fig-Beer-resvsfit shows the residual-versus-fit plot for the beer data, which is also part of the [Linear Regression]{.fun} function output in Rguroo. Each point represents one beer: its horizontal position is the predicted number of calories, and its vertical position is the residual (observed calories minus predicted calories). The points appear to be randomly scattered around the horizontal line at zero. The green curve in the plot is a smooth curve that follows the overall pattern of the residuals. The curve is mostly flat, although it bends slightly near the ends due to a few observations with larger residuals. Small deviations from a flat line that are caused by a few mild outliers are typically not a serious concern. There is no clear overall curved pattern in the plot, suggesting that the linearity condition is reasonably satisfied.
+
+```{r AlcoholCalorieResvsFit, echo=FALSE}
+#| fig-alt: "Residuals versus Fitted values plot looks random"
+#| warning: FALSE
+#| label: fig-Beer-resvsfit
+#| fig-cap: "Residuals versus Fitted Values Plot for Beer Data"
+#| out-width: "80%"
+knitr::include_graphics("Rguroo_outputs/Regression/AlcoholCalorieResvsFit.png")
+```
+
+### Regression with Groups
+
+In some situations, the relationship between a predictor variable and a response variable may differ across categories of a third variable. When we fit and compare regression models separately for different groups as separated by a categorical variable, this is called regression by group. This approach is useful when we want to determine whether the relationship between $x$ and $y$ differs depending on group membership—for example, whether the slope, intercept, or overall pattern differs across categories.
+
+As an example, in the beer dataset, we might wonder whether the relationship between calories and alcohol content differs for imported and domestic beers. The [location]{.var} variable has two values, _imported_ and _domestic_, indicating whether each beer is imported or domestic. This variable is a **covariate**, a third variable that may affect calorie content or the relationship between calories and alcohol content. A covariate that is categorical is referred to as a factor. You can create a scatterplot that displays the data separately for each category of this factor.
+
+Click to expand the box below to see how to create a scatterplot of calories vs. alcohol content separated by the factor [location]{.var}.
+
+:::: {#Creating-scatterplot-of-Calories-vs-Alcohol-location .callout-note appearance="simple" collapse="true" icon="none" title="![](Rguroo_Icons/R_circle_logo.svg){width=22px style='vertical-align:middle;'} Creating scatterplot of Calories vs. Alcohol Content by Location"}
+
+**Before you begin:** Make sure you have already imported the [beer_data]{.data} dataset into your Rguroo account, as shown in [Importing Data to Rguroo](#Importing-GSS2024-to-Rguroo).
+
+1. Open the **Plots** toolbox in Rguroo.  
+2. Open the [Create Plot]{.dpd} dropdown and select [scatterplot]{.fun}. This opens the scatterplot dialog.  
+3. In the scatterplot dialog, choose the [beer_data]{.data} dataset from the [Dataset]{.dpd} dropdown.  
+4. Choose the [alcohol]{.var} variable from the [Predictor (x)]{.dpd} dropdown.  
+5. Choose the [calories]{.var} variable from the [Response (y)]{.dpd} dropdown.
+6. Choose the [location]{.var} variable from the [Factor]{.dpd} dropdown.
+7. In the **superimpose** section of the dialog, select the checkbox [LS Line by Factor]{.des}.  
+8. In the **Label** section of the dialog:  
+   - Enter [Calories versus Alcohol Content in Beer by Location]{.typein} in the [Title]{.des} textbox.  
+   - Enter [Percent Alcohol Content]{.typein} in the [X-Axis]{.des} textbox.  
+   - Enter [Number of Calories]{.typein} in the [Y-Axis]{.des} textbox.  
+9. Click the preview icon ![preview icon](Rguroo_Icons/preview_inline.png) to see a preview of the scatterplot.
+10. In the ![Save as](Rguroo_Icons/save_as.png) textbox, enter the name [AlcoholCalorieLocationScatter]{.typein} for the scatterplot.
+Click the button to save the scatterplot to your Rguroo account.
+
+::: {.callout-tip .inner-callout appearance="simple" collapse="true" icon="none" title="Rguroo dialog: scatterplot of calories versus alcohol content by location"}
+
+![scatterplot dialog showing settings for plotting alcohol content versus calories by location, including least square lines.
+](Rguroo_dialogs/Regression/scatterplot_dialog_factor.png){width=500px fig-alt="Rguroo Scatterplot dialog with the beer_data dataset, predictor alcohol, response calories, and factor location, with Show Correlation and LS Equation and LS Line by Factor checked. The factor and LS Line by Factor are highlighted. Title 'Calories versus Alcohol Content in Beer by Location'."}
+
+:::
+
+::::
+
+
+```{r AlcoholCalorieLocationScatter, echo=FALSE}
+#| fig-alt: "scatterplot of Calories versus Alcohol Content of Beer separated by Location"
+#| warning: FALSE
+#| label: fig-AlcoholCalorieLocationScatter
+#| fig-cap: "Calories versus Alcohol Content of Beer separated by Location"
+#| out-width: "80%"
+knitr::include_graphics("Rguroo_outputs/Regression/AlcoholCalorieLocationScatter.svg")
+```
+
+@fig-AlcoholCalorieLocationScatter shows the scatterplot of calories versus alcohol content separated by location (imported versus domestic). The legend indicates that domestic beers are represented by circles with a dashed regression line, while imported beers are represented by triangles with a dashed regression line. Each group has its own least squares line shown on the plot.
+
+Looking at the scatterplot, there does not appear to be a substantial difference between domestic and imported beers in terms of the relationship between alcohol content and calories. This illustrates one of the strengths of scatterplots: they allow us to visually assess potential relationships and compare patterns across groups.
+
+We can also obtain the regression equation for each level of a factor separately in Rguroo. The quickest way to display these equations is to select the checkbox [Show Correlation and LS Equation]{.des} in the [Scatterplot]{.dialog} dialog, as shown in @fig-scatterplot_dialog_LS_factor.
+
+```{r scatterplot_dialog_LS_factor, echo=FALSE}
+#| fig-alt: "Rguroo Dialog Showing How to Get the L S Equations by Group"
+#| warning: FALSE
+#| label: fig-scatterplot_dialog_LS_factor
+#| fig-cap: "Rguroo Dialog Showing How to Get the LS Equations by Group"
+#| out-width: "80%"
+knitr::include_graphics("Rguroo_dialogs/Regression/scatterplot_dialog_LS_factor.png")
+```
+
+Using the options shown in the dialog above, we obtain the following regression equations, which appear at the top of the scatterplot for the domestic and imported beers:
+ 
+
+$$
+\begin{aligned}
+\text{\bf Least Squares Lines:}&\\
+\text{Domestic:} \quad \text{calories} &= 9.4053 + 27.505 \cdot \text{alcohol} \\
+\text{Import:} \quad \text{calories} &= 32.524 + 23.763 \cdot \text{alcohol}
+\end{aligned}
+$$
+
+The $y$-intercept for the imported beers is 32.5, which is larger than the $y$-intercept for domestic beers, 9.4. The slopes of the two lines are relatively close, with the slope for domestic beers equal to 27.5 and the slope for imported beers equal to 23.7.
+
+### Homework for @sec-Regression
+
+**For each problem, state the variables. The datasets in this section are also used in the homework for Sections [-@sec-correlation] and [-@sec-inference-regression].**
+
+1.  **Height and Metacarpal Length** When an anthropologist finds skeletal remains, one task is to estimate the person’s height. Data on height (in cm) and the length of metacarpal bone 1 (in mm) were collected and are shown in @tbl-Metacarpal (“Prediction of Height,” 2013).
+
+    a. Create a scatterplot with metacarpal length as the predictor and height as the response. Then draw the least squares regression line on the same graph so that you can see how well the line fits the data. Does the pattern look approximately linear.
+    
+    b. Determine the least squares regression equation relating height to metacarpal length.
+    
+    c. Use the regression equation to predict the height of a person with a metacarpal length of 45 mm and with a metacarpal length of 51 mm.
+    
+    d. In the dataset, locate the recorded heights corresponding to metacarpal lengths of 45 mm and 51 mm. Using these observed values, compute the residuals for both cases. Which of the two predicted heights do you think is closer to the person’s actual height? Explain your reasoning.
+
+<div tabindex="0" style="width:85%; margin:auto;">
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [height_vs_metacarp]{.data}.
+
+**Code book for Dataset Metacarpal is below @tbl-Metacarpal.**
+
+</div>
+
+2. **House Value and Rental Income** @tbl-House contains a portion of the dataset [house]{.data} that contains data on house value and the annual rental income each house generates (“Capital and Rental,” 2013).
+
+    a. Create a scatterplot of rental income versus house value, using house value as the predictor variable and annual rental income as the response variable. Label both variables clearly and determine whether the points appear to follow a linear pattern.
+
+    b. Determine the least squares regression equation relating rental income to house value. Write the equation in the form $\hat y = b + mx$.
+
+    c. Using the regression equation, compute the predicted rental income for houses valued at $214,000 and $325,000.
+    
+    d. Locate the corresponding observed rental incomes in [house]{.data} dataset and compute the residuals for both houses valued at $214,000 and $325,000. Which predicted rental income is closer to the actual rental income observed in the data? why?
+
+    e. Use the least squares regression equation to predict the annual rental income for a house worth $700,000. Compare $700,000 to the range of house values in the dataset. Do you think this prediction is reliable? Explain why or why not.
+
+    f. State the value of the slope. Interpret the slope in context by describing how much rental income changes, on average, for every $10,000 increase in house value.
+
+    g. Interpret the $y$-intercept in context. Is the $y$-intercept meaningful in this situation? Explain.
+
+<div tabindex="0" style="width:100%; margin:auto;">
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [house]{.data}.
+
+**Code book for Dataset House is below @tbl-House.**
+
+</div>
+
+3. **Fertility Rate and Life Expectancy** @tbl-Fertility contains a portion of the dataset [Life_exp_fert_rate]{.data} which contains data from 2011 on fertility rate (births per woman) and life expectancy (in years) for various countries (“Life Expectancy At,” 2013; “Fertility Rate,” 2013).
+
+    a. Create a scatterplot of life expectancy versus fertility rate, using fertility rate as the predictor variable and life expectancy as the response variable. Label both variables clearly, and determine whether the points appear to follow a linear pattern.
+
+    b. Determine the least squares regression equation relating life expectancy to fertility rate. Write the equation in the form $\hat y = b + mx$.
+
+    c. Use the regression equation to predict the life expectancy for a country with a fertility rate of 3 and for a country with a fertility rate of 8.1.
+
+    d. Compare the values 3 and 8.1 to the range of observed fertility rates in the dataset. Which prediction do you think is more reliable? Why?
+
+<div tabindex="0" style="width:85%; margin:auto;">
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [Life_exp_fert_rate]{.data}.
+
+**Code book for Dataset Fertility is below @tbl-Fertility.**
+
+</div>
+
+4. **Health Expenditures and Fertility Rate** The World Bank collected data on the percentage of gross domestic product (GDP) that a country spends on health expenditures (Current health expenditure (% of GDP), 2019), the fertility rate of the country (Fertility rate, total (births per woman), 2019), and the percentage of women receiving prenatal care (Pregnant women receiving prenatal care (%), 2019). The dataset for the countries where this information is available is [fertility_prenatal]{.data}, part of which is shown in @tbl-Fert_prenatal.
+
+    a. Create a scatterplot of the percentage of women receiving prenatal care versus the percentage of GDP spent on health expenditures, using health expenditure percentage as the predictor variable and prenatal care percentage as the response variable. Label both variables clearly, and determine whether the points appear to follow a linear pattern.
+
+    b. Determine the least squares regression equation relating prenatal care percentage to health expenditure percentage. Write the equation in the form $\hat y = b + mx$.
+
+    c. Use the regression equation to predict the percentage of women receiving prenatal care for a country that spends 5% of its GDP on health expenditures.
+
+    d. Use the regression equation to predict the percentage of women receiving prenatal care for a country that spends 12% of its GDP on health expenditures.
+
+    e. Compare 5% and 12% to the range of health expenditure percentages in the dataset. Which of the two predicted prenatal care percentages do you think is more reliable? Explain your reasoning.
+
+<div tabindex="0" style="width:85%; margin:auto;">
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [fertility_prenatal]{.data}.
+
+
+**Code book for Dataset Fert_prenatal is below @tbl-Fert_prenatal.**
+
+</div>
+
+5. **Baseball Players' Height and Weight** The height and weight of baseball players are given in [baseball]{.data} dataset, part of which is shown in @tbl-Baseball ("MLB heightsweights," 2013).
+
+    a. Create a scatterplot of weight versus height, using height (in inches) as the predictor variable and weight (in pounds) as the response variable. Label both variables clearly, and determine whether the points appear to follow a linear pattern.
+
+    b. Determine the least squares regression equation relating weight to height. Write the equation in the form $\hat y = b + mx$.
+
+    c. Use the regression equation to predict the weight of a baseball player who is 75 inches tall.
+
+    d. Use the regression equation to predict the weight of a baseball player who is 68 inches tall.
+
+    e. Compare 75 and 68 to the range of observed heights in the dataset. Which predicted weight do you think is closer to the true weight? Why?
+
+<div tabindex="0" style="width:85%; margin:auto;">
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [baseball]{.data}.
+
+</div>
+
+```{r chapter-10-baseball-data, echo=FALSE}
+#| tbl-alt: "Head of Heights and Weights of Baseball Players Dataset"
+#| label: tbl-Baseball
+#| tbl-cap: "Heights and Weights of Baseball Players"
+Baseball <- read.csv( "FJK_datasets/baseball.csv") 
+knitr::kable(head(Baseball))
+```
+
+
+::: {#code-book-baseball .callout-tip .codebook collapse="true"}
+## Code book for Dataset Baseball
+
+**Description**
+
+The heights and weights of MLB players.
+
+This Dataset contains the following columns:
+
+[Player]{.var}: Player in the sample
+
+[height]{.var}: height of baseball player (inches)
+
+[weight]{.var}: weight of baseball player (pounds)
+
+[Source](http://wiki.stat.ucla.edu/socr/index.php/SOCR_Data_MLB_HeightsWeights) MLB heightsweights. (2013, November 16).
+
+References SOCR Dataset of MLB Heights Weights from UCLA.
+
+:::
+
+6. **Body and Brain Weights** Data on body weights and brain weights are given in the dataset [body]{.data}, part of which is shown in @tbl-Body ("Brain2bodyweight," 2013).
+
+    a. Create a scatterplot of brain weight versus body weight, using body weight (in kg) as the predictor variable and brain weight (in g) as the response variable. Label both variables clearly, and determine whether the points appear to follow a linear pattern.
+
+    b. Determine the least squares regression equation relating brain weight to body weight. Write the equation in the form $\hat y = b + mx$.
+
+    c. Use the regression equation to predict the brain weight for a species that has a body weight of 62 kg.
+
+    d. Use the regression equation to predict the brain weight for a species that has a body weight of 180,000 kg.
+
+    e. Compare 62 and 180,000 to the range of observed body weights in the dataset. Which predicted brain weight do you think is closer to the true brain weight? Why?
+
+<div tabindex="0" style="width:85%; margin:auto;">
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [body]{.data}.
+
+</div>
+
+```{r Chapter-10-Body-data, echo=FALSE}
+#| tbl-alt: "Head of Body Weights and Brain Weights of Species"
+#| label: tbl-Body
+#| tbl-cap: "Body Weights and Brain Weights of Species"
+Body <- read.csv( "FJK_datasets/body.csv") 
+knitr::kable(head(Body))
+```
+
+::: {#code-book-body .callout-tip .codebook collapse="true"}
+## Code book for Dataset Body
+
+**Description**
+
+The body weight, brain weight, and brain/body proportion of different species of animals.
+
+Format
+
+This Dataset contains the following columns:
+
+[species]{.var}: species of animal
+
+[bodyweight]{.var}: the body weight of the species (kg)
+
+[brainweight]{.var}: the brain weight of the species (kg)
+
+[brainbodyproportion]{.var}: the ratio of brain weight to body weight of the species
+
+Source Brain2bodyweight. (2013, November 16). Retrieved from http://wiki.stat.ucla.edu/socr/index.php/SOCR_Data_Brain2BodyWeight
+
+References SOCR Data of species body weights and brain weights from UCLA.
+
+:::
+
+7. **Hot Dog Sodium and Calories** A sample of hot dogs was taken and the amount of sodium (in mg) and calories were measured and recorded in the dataset [hotdog]{.data} ("Data hotdogs," 2013). The first six rows of the dataset are shown in @tbl-Hotdog.
+
+    a. Create a scatterplot of sodium versus calories, using calories as the predictor variable and sodium as the response variable. Label both variables clearly, and determine whether the points appear to follow a linear pattern.
+
+    b. Determine the least squares regression equation relating sodium to calories. Write the equation in the form $\hat y = b + mx$.
+
+    c. Use the regression equation to predict the amount of sodium in a hot dog that has 170 calories.
+
+    d. Use the regression equation to predict the amount of sodium in a hot dog that has 120 calories.
+
+    e. Compare 170 and 120 to the range of observed calorie values in the dataset. Which predicted sodium level do you think is closer to the true sodium level? Why?
+
+    f. What is the slope of the regression equation? Interpret the slope in the context of the problem.
+
+    g. What is the $y$-intercept? Interpret the $y$-intercept in the context of the problem. Is your interpretation practically meaningful?
+
+<div tabindex="0" style="width:85%; margin:auto;">
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [hotdog]{.data}.
+
+
+</div>
+
+```{r Chapter10-Hotdog-data, echo=FALSE}
+#| tbl-alt: "Head of Body Weights and Brain Weights of Species"
+#| label: tbl-Hotdog
+#| tbl-cap: "Hotdog Dataset"
+Hotdog <- read.csv( "FJK_datasets/hotdog_beef_poultry.csv") 
+knitr::kable(head(Hotdog))
+```
+
+
+::: {#code-book-hotdogs .callout-tip .codebook collapse="true"}
+## Code book for Dataset hotdogs
+
+**Description**
+
+This dataset contains nutritional information for a sample of commercially available hot dogs. The data include calorie counts and sodium content for each hot dog, along with a categorical classification of the hot dog type. The dataset is commonly used to illustrate comparisons of quantitative variables across groups.
+
+Variables 
+
+[type]{.var}: categorical variable indicating the type of hot dog. Typical categories include Beef, Meat, and Poultry.
+
+[calories]{.var}: quantitative variable giving the number of calories per hot dog.
+
+[sodium]{.var}: quantitative variable giving the sodium content per hot dog, measured in milligrams.
+
+Source  
+The dataset is widely used in introductory statistics textbooks and examples and is often attributed to a Consumer Reports–style nutritional analysis of hot dog brands.
+:::
+
+
+8. **Income and Agricultural Labor** Per capita income in 1960 dollars for European countries and the percent of the labor force that works in agriculture in 1960 are given in the dataset [agriculture]{.data} ("OECD economic development," 2013). The first six rows of this dataset are shown in @tbl-Agriculture.
+
+    a. Create a scatterplot of per capita income versus percent of labor force in agriculture, using percent of labor force in agriculture as the predictor variable and per capita income (in 1960 dollars) as the response variable. Label both variables clearly, and determine whether the points appear to follow a linear pattern.
+
+    b. Determine the least squares regression equation relating per capita income to percent of labor force in agriculture. Write the equation in the form $\hat y = b + mx$.
+
+    c. Use the regression equation to predict the per capita income for a country in which 21 percent of the labor force works in agriculture.
+
+    d. Use the regression equation to predict the per capita income for a country in which 2 percent of the labor force works in agriculture.
+
+    e. Compare 21 and 2 to the range of observed percentages of labor force in agriculture in the dataset. Which predicted per capita income do you think is closer to the true income? Why?
+
+<div tabindex="0" style="width:85%; margin:auto;">
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [agriculture]{.data}.
+
+</div>
+
+
+```{r chapter-10-agricultue-data, echo=FALSE}
+#| tbl-alt: "Head of Percent of Labor in Agriculture and Per Capita Income for European Countries"
+#| label: tbl-Agriculture
+#| tbl-cap: "Percent of Labor in Agriculture and Per Capita Income for European Countries"
+Agriculture <- read.csv( "FJK_datasets/agriculture.csv") 
+knitr::kable(head(Agriculture))
+```
+
+::: {#code-book-agriculture .callout-tip .codebook collapse="true"}
+## Code book for Dataset Agriculture
+
+**Description**
+
+The per capita income and percent in different industries in European countries
+
+This Dataset contains the following columns:
+
+[country]{.var}: country in Europe
+
+[percapita]{.var}: per captia income
+
+[agriculture:]{.var} percentage of workforce in agriculture
+
+[industry]{.var}: percentage of workforce in industry
+
+[services]{.var}: percentage of workforce in services
+
+[Source](http://lib.stat.cmu.edu/DASL/Datafiles/oecdat.html) OECD economic development. (2013, December 04).
+
+Reference: Data And Story Library
+
+:::
+
+9. **Cigarettes and Bladder Cancer** Cigarette smoking and cancer have been linked. The number of deaths per one hundred thousand from bladder cancer and the number of cigarettes sold per capita in 1960 are given in the dataset [cancer_1]{.data} ("Smoking and cancer," 2013). The first six rows of the data are shown in @tbl-Cancerbladder.
+
+    a. Create a scatterplot of deaths from bladder cancer versus number of cigarettes sold per capita, using number of cigarettes sold per capita as the predictor variable and number of deaths per one hundred thousand from bladder cancer as the response variable. Label both variables clearly, and determine whether the points appear to follow a linear pattern.
+
+    b. Determine the least squares regression equation relating the number of deaths from bladder cancer to the number of cigarettes sold per capita. Write the equation in the form $\hat y = b + mx$.
+
+    c. Use the regression equation to predict the number of deaths per one hundred thousand from bladder cancer when cigarette sales were 20 per capita.
+
+    d. Use the regression equation to predict the number of deaths per one hundred thousand from bladder cancer when cigarette sales were 6 per capita.
+
+    e. Compare 20 and 6 to the range of observed cigarette sales per capita in the dataset. Which predicted number of deaths do you think is closer to the true number? Why?
+
+<div tabindex="0" style="width:85%; margin:auto;">
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [cancer_1]{.data}.
+
+</div>
+
+```{r chapter-10-cancer-data, echo=FALSE}
+#| tbl-alt: "Head of Number of Cigarettes and Number of Bladder Cancer Deaths"
+#| label: tbl-Cancerbladder
+#| tbl-cap: "Number of Cigarettes and Number of Bladder Cancer Deaths"
+Cancer <- read.csv( "FJK_datasets/cancer_1.csv") 
+knitr::kable(head(Cancer))
+```
+
+::: {#code-book-cancer .callout-tip .codebook collapse="true"}
+## Code book for Dataset Cancer
+
+**Description** This Dataset contains the number of cigarette sales (per Capita), number of cancer Deaths (per 100 Thousand) from bladder, lung, kidney, and leukemia.
+
+This Dataset contains the following columns:
+
+[state]{.var}: state in US
+
+[cig]{.var}: the number of cigarette sales (per capita)
+
+[bladder]{.var}: number of deaths per 100 thousand from bladder cancer
+
+[lung]{.var}: number of deaths per 100 thousand from lung cancer
+
+[kidney]{.var}: number of deaths per 100 thousand from kidney cancer
+
+[leukemia]{.var}: number of deaths per 100 thousand from leukemia
+
+[Source](http://lib.stat.cmu.edu/DASL/Datafiles/cigcancerdat.html) Smoking and cancer. (2013, December 04).
+
+Reference: Data And Story Library
+
+:::
+
+10. **Car Weight and Mileage** The weight of a car can influence the mileage that the car can obtain. A random sample of cars' weights and mileage was collected and reported in the dataset [cars]{.data}, with the first six rows shown in @tbl-Cars ("us auto mileage," 2019).
+
+    a. Create a scatterplot of mileage versus car weight, using car weight (in pounds) as the predictor variable and mileage (in miles per gallon) as the response variable. Label both variables clearly, and determine whether the points appear to follow a linear pattern.
+
+    b. Determine the least squares regression equation relating mileage to car weight. Write the equation in the form $\hat y = b + mx$.
+
+    c. Use the regression equation to predict the mileage for a car that weighs 3800 pounds.
+
+    d. Use the regression equation to predict the mileage for a car that weighs 2000 pounds.
+
+    e. Compare 3800 and 2000 to the range of observed car weights in the dataset. Which predicted mileage do you think is closer to the true mileage? Why?
+
+    f. What is the slope of the regression equation? Interpret the slope in the context of the problem.
+
+    g. What is the $y$-intercept? Interpret the $y$-intercept in the context of the problem. Is your interpretation practically meaningful?
+
+<div tabindex="0" style="width:85%; margin:auto;">
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [cars]{.data}.
+
+</div>
+
+```{r chapter-10-cars-data, echo=FALSE}
+#| tbl-alt: "Head of Weights and Mileages of Carss"
+#| label: tbl-Cars
+#| tbl-cap: "Weights and Mileages of Cars"
+Cars<- read.csv( "FJK_datasets/cars.csv") 
+knitr::kable(head(Cars))
+```
+
+::: {#code-book-cars .callout-tip .codebook collapse="true"}
+## Code book for Dataset Cars
+
+**Description** 
+
+Variation in gasoline mileage among makes and models of automobiles is influenced substantially by the weight and horsepower of the vehicles. When miles per gallon and horsepower are transformed to logarithms, the linearity of the regression is improved. A negative second order term is required to fit the logarithmic mileage to weight relation. If the logged variables are standardized, the coefficients of the first order terms indicate the standard units change in log mileage per one standard unit change in the predictor variable at the (logarithmic) mean. This change is constant in the case of mileage to horsepower, but not for mileage to weight. The coefficient of the second order weight term indicates the change in standardized slope associated with a one standard deviation increase in the logarithm of weight.
+
+This Dataset contains the following columns:
+
+[make]{.var}: the type of car
+
+[vol]{.var}: cubic feet of cab space
+
+[hp]{.var}: engine horsepower
+
+[npg]{.var}: the average mileage of the car
+
+[sp]{.var}: top speed (mph)
+
+[wt]{.var}: the weight of the car (100 pounds)
+
+Source (n.d.). Retrieved July 21, 2019, from https://www3.nd.edu/\~busiforc/handouts/Data and Stories/regression/us auto mileage/usautomileage.html
+
+References R.M. Heavenrich, J.D. Murrell, and K.H. Hellman, Light Duty Automotive Technology and Fuel Economy Trends Through 1991, U.S. Environmental Protection Agency, 1991 (EPA/AA/CTAB/91-02).
+
+:::
+
+## Correlation {#sec-correlation}
+
+In the previous section, we used regression to answer the question: Is there a relationship between two quantitative variables? We found a least squares line that summarizes the linear relationship in the data and allows us to make predictions.
+
+Now we turn to a second important question: How strong is that relationship?
+
+When a linear relationship exists between two quantitative variables, we often visualize it using a scatterplot and a regression line. In some scatterplots, the data points are tightly clustered around the regression line. In others, the points are more widely scattered. The closer the points lie to the line, the stronger the linear relationship appears to be.
+
+**Correlation** is a numerical measure that describes the strength of a linear relationship. This number is called the **correlation coefficient**. It measures how closely the data points cluster around a regression line. The correlation coefficient is also known as the **Pearson correlation coefficient**, after Karl Pearson who developed it.
+
+There are many types of patterns that can appear in data, such as linear, exponential, logarithmic, or periodic patterns. We use scatterplots to visualize these relationships. The correlation coefficient measures the strength of a linear relationship only. If the pattern in the data is not approximately linear, the value of the correlation coefficient is not meaningful and should not be interpreted. In this chapter, and generally in this course, we focus primarily on linear relationships.
+
+### Interpretation of the correlation coefficient
+
+The correlation coefficient, denoted by $r$, is a number between $-1$ and $1$. It describes both the direction of the relationship and the strength of the linear relationship between two quantitative variables.
+
+The sign of $r$ indicates the direction of the relationship.
+If $r$ is positive, the variables have a positive relationship, meaning that as one variable increases, the other variable tends to increase.
+If $r$ is negative, the variables have a negative relationship, meaning that as one variable increases, the other variable tends to decrease.
+
+The magnitude of $r$ (how close it is to $1$ or $-1$) indicates the strength of the linear relationship. Values of $r$ close to $1$ or $-1$ indicate a strong linear relationship, meaning the data points lie close to a straight line. Values of $r$ close to $0$ indicate a weak linear relationship, meaning the points are more widely scattered.
+
+A value of $r = 1$ represents a perfect positive linear relationship, and a value of $r = -1$ represents a perfect negative linear relationship. In either case, all of the data points lie exactly on a straight line. A value of $r = 0$ indicates that there is no linear relationship between the variables.
+
+In practice, there is no universal rule for what counts as “strong” or “weak.” However, as a general guideline, values of absolute value of $r$ ($|r|$) around 0.1 may be considered weak, around 0.3 moderate, and 0.5 or higher strong. These interpretations depend heavily on the subject area and the context of the data. In some fields, a correlation of 0.3 may be considered meaningful, while in others much stronger relationships are expected.
+
+@fig-correlation-image shows six scatterplots illustrating different values of the correlation coefficient $r$. The plots demonstrate how the sign of $r$ indicates the direction of the linear relationship, while the magnitude of $r$ reflects the strength of that relationship, ranging from no linear pattern to perfect positive or negative linear relationships.
+
+
+```{r correlation_images, echo=FALSE}
+#| fig-alt: "Six scatterplots arranged in a 2×3 grid labeled (a) through (f), illustrating different values of the correlation coefficient r. (a) Perfect positive correlation (r = 1): all points lie exactly on an upward-sloping straight line. (b) Strong positive correlation (r = 0.8): points cluster closely around an upward-sloping line. (c) No correlation (r = 0): points are randomly scattered with no clear linear pattern. (d) Weak negative correlation (r = -0.1): points show a very slight downward tendency with substantial scatter. (e) Strong negative correlation (r = -0.8): points cluster closely around a downward-sloping line. (f) Perfect negative correlation (r = -1): all points lie exactly on a downward-sloping straight line. Each subplot displays the value of r inside the graph area."
+#| warning: FALSE
+#| label: fig-correlation-image
+#| fig-cap: "Scatterplots illustrating different directions and strengths of linear relationships for selected values of the correlation coefficient $r$."
+#| out-width: "90%"
+knitr::include_graphics("Rguroo_outputs/Regression/correlation_images.png")
+```
+
+In plot (a), $r = 1$, and all points lie exactly on an upward-sloping straight line, representing a perfect positive linear relationship. In plot (b), $r = 0.8$, the points cluster closely around an upward-sloping line, indicating a strong positive linear relationship. In plot (c), $r = 0$, the points are scattered without any clear linear pattern, indicating no linear relationship. In plot (d), $r = -0.1$, the points show a very slight downward tendency with substantial scatter, representing a weak negative linear relationship. In plot (e), $r = -0.8$, the points cluster closely around a downward-sloping line, indicating a strong negative linear relationship. In plot (f), $r = -1$, all points lie exactly on a downward-sloping straight line, representing a perfect negative linear relationship.
+
+
+::: {#exm-correlation-interpretation}
+## Calculating the Linear Correlation Coefficient, $r$
+
+How strong is the linear relationship between alcohol content and the number of calories in a 12-ounce beer? To answer this question, use Rguroo and the [beer]{.data} dataset to calculate the correlation coefficient between alcohol content and calories. The first six rows of this dataset are shown in @tbl-Beer. Interpret the value of $r$ in context.
+:::
+
+::: {.callout-tip .solution-callout collapse="true" icon=false}
+## 🔎 Solution
+
+You can obtain the correlation coefficient, $r$, in Rguroo from the output of the [Linear Regression]{.fun} function. To find this value for the beer example, follow the [steps for creating a linear regression model](#Finding-the-Regression-Equation-in-Rguroo).
+
+For these data, the correlation coefficient between alcohol content and calories is 0.9036. This value appears in the **Data and Model Summary** table of Rguroo's regression output in the row labeled [Pearson Correlation (r)]{.des}; see @tbl-Beer-lm-model. Since $r = 0.9036$ is close to 1, it indicates a strong positive linear relationship between alcohol content and calories. Because $r$ is positive, the direction of the relationship is positive: as alcohol content increases, the number of calories tends to increase.
+
+:::
+
+
+### Coefficient of Determination, $R^2$ {#sec-coef-determination}
+
+While the correlation coefficient tells us the strength and direction of a linear relationship, it does not directly tell us how much of the variability in the response variable is explained by the predictor variable. The variability in a response variable can be due to many factors. Some of this variability is explained by the predictor variable, and some is due to other factors.
+
+For example, in the beer data, some of the variability in calories is explained by alcohol content, while some is due to other factors such as the amount of carbohydrates, added sugars, or differences in brewing methods. We can measure how much of the variability in the response variable is explained by the predictor variable using a quantity called the **coefficient of determination**, denoted by $R^2$ (read “**R-squared**”). The value of $R^2$ is equal to the square of the correlation coefficient.
+
+Thus, $R^2$ represents the proportion of the variability in the response variable that is explained by the linear relationship with the predictor variable.
+
+As an example, using the beer data, we want to understand how much of the variability in calories is explained by alcohol content and how much is due to other factors, such as ingredients. For instance, two beers can have the same alcohol content but different numbers of calories because they contain different amounts of carbohydrates or sugars.
+
+A linear regression of calories on alcohol content explains the portion of the variability in calories that is associated with alcohol content. The remaining variability is due to other factors and random differences between beers and is not explained by the regression model. Together, these two parts account for all of the variability in calories:
+
+$$
+\text{Total variability}
+=
+\text{Explained variability}
++
+\text{Unexplained variability}
+$$
+
+The proportion of the total variability that is explained by the model is
+
+$$
+R^2 =
+\frac{\text{Explained variability}}
+{\text{Total variability}}
+$$
+
+This quantity is called the **coefficient of determination**.
+
+:::{#exm-coefficient-determination}
+## Calculating the Coefficient of Determination, $R^2$
+
+How well does the alcohol content of a beer explain the variability in the number of calories in a 12-ounce beer? To answer this question, use the sample of beer's alcohol content and calories in the [beer]{.data} dataset. The first six rows of this dataset is shown in @tbl-Beer.
+:::
+
+::: {.callout-tip .solution-callout collapse="true" icon=false}
+## 🔎 Solution
+
+You can obtain the coefficient of determination, $R^2$, in Rguroo from the output of the [Linear Regression]{.fun} function. To find the coefficient of determination for the beer example, follow the [steps for creating a linear regression model](#Finding-the-Regression-Equation-in-Rguroo).
+
+For these data, the coefficient of determination between alcohol content and calories is 0.8164. This value appears in the **Data and Model Summary** table of Rguroo's regression output in the row labeled [Coefficient of Determination (R-squared)]{.des}; see @tbl-Beer-lm-model. Here, $R^2 = 0.8164$, meaning that 81.64% of the variability in calories is explained by alcohol content, while 18.36% is not explained by the model.
+
+:::
+
+There is a relationship between correlation coefficient $r$ and the coefficient of determination $R^2$, namely $r = \pm\sqrt{R^2}$.
+The question is which sign, plus ($+$) or minus ($-$), should be used. If the relationship is positive (that is, the slope of the regression line is positive), use the $+$ sign. If the relationship is negative (the slope is negative), use the $-$ sign. In other words, assign to $r$ the same sign as the slope of the linear regression line.
+
+
+### Causation, Correlation, and Confounding
+
+One common mistake is to assume that if two variables are correlated, then one causes the other. This is not necessarily true. For example, it would be incorrect to say that the alcohol content of a beer causes it to have a certain number of calories. In reality, the amount of sugar used during fermentation affects both the alcohol content and the number of calories. In this case, sugar is a third variable that influences both variables we observe. A variable like this is called a **confounding** variable. Confounding occurs when a third variable influences both of the variables being studied, making it appear that there is a direct relationship between them.
+
+Correlation alone does not establish causation. To demonstrate that one variable causes another, researchers must rule out alternative explanations and control for other possible factors. Establishing causation is a careful and often difficult process, typically requiring well-designed experiments or extensive scientific evidence. Therefore, causation should never be assumed based solely on a correlation.
+
+When two variables are correlated, there are several possible explanations for the relationship. In general, one of the following situations may occur:
+
+1.	Direct causation: One variable truly causes changes in the other.
+2.	Reverse causation: The direction of cause and effect is opposite of what is assumed.
+3. A third (confounding) variable: A separate variable influences both variables, creating the observed relationship.
+
+The following three examples are illustrations of confounding variables.
+
+**Example 1**: Beer consumption and teachers’ salaries  
+A study showed a strong linear correlation between per capita beer consumption and teachers’ salaries. Does giving teachers a raise cause people to buy more beer? Does buying more beer cause teachers to receive raises?
+
+Most likely, neither variable causes the other. Instead, an improvement in overall economic conditions may explain both. When the economy improves, school districts may have more funding available and can give teachers raises. At the same time, individuals may have more disposable income, leading to increased beer consumption. In this case, the economic situation is a third variable that influences both teacher salaries and beer consumption.
+
+**Example 2**: Ice cream sales and drowning incidents  
+Data show a positive correlation between ice cream sales and drowning incidents. Does eating ice cream cause drowning?
+
+It is unlikely that ice cream consumption directly causes drowning. Both ice cream sales and drowning incidents tend to increase during the summer months. Warmer weather is a third variable that increases swimming activity and ice cream consumption at the same time. In this case, temperature explains the relationship between the two variables.
+
+**Example 3**: Firefighters and fire damage  
+Data show a strong correlation between the number of firefighters at a fire and the amount of damage caused. Does the presence of more firefighters cause greater damage?
+
+It would be incorrect to conclude that firefighters cause more damage. Larger fires require more firefighters and also result in greater damage. The size of the fire is a third variable that explains both the number of firefighters and the amount of damage.
+
+These examples reinforce an important principle: correlation indicates an association between two variables, but it does not by itself establish a cause-and-effect relationship.
+
+### Homework for @sec-correlation
+
+**For each problem, state the random variables. The datasets in this section are in the homework for @sec-Regression and will be used in the homework for @sec-inference-regression.**
+
+1. **Height and Metacarpal Length** When an anthropologist finds skeletal remains, they often estimate the height of the person using measurements of certain bones. The height of a person (in cm) and the length of their first metacarpal bone (in mm) were collected. The data are in the [height_vs_metacarp]{.data} dataset, and the first six rows are shown in @tbl-Metacarpal ("Prediction of height," 2013).
+
+    a. Compute the correlation coefficient $r$ and the coefficient of determination $R^2$ using Rguroo.
+
+    b. Based on the value of $r$, state whether the relationship between height and metacarpal length is positive or negative.
+
+    c. Based on the value of $r$, would you describe the linear relationship as strong, moderate, or weak? Explain briefly.
+
+    d. Interpret the value of $R^2$ in context.
+
+
+<div tabindex="0" style="width:85%; margin:auto;">
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [height_vs_metacarp]{.data}.
+
+
+**Code book for Dataset Metacarpal is below** @tbl-Metacarpal.
+
+</div>
+
+2. **House Value and Rental Income** @tbl-House contains the first six observations of house price and the annual rental income the house generates ("Capital and rental," 2013). Use the [house]{.data} dataset to analyze the relationship between house price and annual rental income.
+
+    a. Compute the correlation coefficient $r$ and the coefficient of determination $R^2$ using Rguroo.
+
+    b. Based on the value of $r$, state whether the relationship between house price and annual rental income is positive or negative.
+
+    c. Based on the value of $r$, would you describe the linear relationship as strong, moderate, or weak? Explain briefly.
+
+    d. Interpret the value of $R^2$ in context.
+
+<div tabindex="0" style="width:85%; margin:auto;">
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [house]{.data}.
+
+
+**Code book for Dataset House is below @tbl-House.**
+
+</div>
+
+3. **Fertility Rate and Life Expectancy** The World Bank collects information on life expectancy at birth ("Life expectancy at," 2013) and the fertility rate per woman ("Fertility rate," 2013) for countries around the world. The first six rows of the [Life_exp_fert_rate]{.data} dataset for the year 2011 are shown in @tbl-Fertility. Use this dataset to analyze the relationship between life expectancy and fertility rate.
+
+    a. Compute the correlation coefficient $r$ and the coefficient of determination $R^2$ using Rguroo.
+
+    b. Based on the value of $r$, state whether the relationship between life expectancy and fertility rate is positive or negative.
+
+    c. Based on the value of $r$, would you describe the linear relationship as strong, moderate, or weak? Explain briefly.
+
+    d. Interpret the value of $R^2$ in context.
+
+<div tabindex="0" style="width:85%; margin:auto;">
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [Life_exp_fert_rate]{.data}.
+
+**Code book for Dataset Fertility is below @tbl-Fertility.**
+
+</div>
+
+
+4. **Health Expenditures and Fertility Rate** The World Bank collected data on the percentage of gross domestic product (GDP) that a country spends on health expenditures (Current health expenditure (% of GDP), 2019), the fertility rate (Fertility rate, total (births per woman), 2019), and the percentage of women receiving prenatal care (Pregnant women receiving prenatal care (%), 2019). The data for the countries where this information is available are in the [fertility_prenatal]{.data} dataset, and the first six rows are shown in @tbl-Fert_prenatal. 
+
+   Use this dataset to analyze the relationship between the percentage spent on health expenditures and the percentage of women receiving prenatal care.
+
+    a. Compute the correlation coefficient $r$ and the coefficient of determination $R^2$ using Rguroo.
+
+    b. Based on the value of $r$, state whether the relationship between health expenditures (as a percentage of GDP) and the percentage of women receiving prenatal care is positive or negative.
+
+    c. Based on the value of $r$, would you describe the linear relationship as strong, moderate, or weak? Explain briefly.
+
+    d. Interpret the value of $R^2$ in context.
+
+<div tabindex="0" style="width:85%; margin:auto;">
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [fertility_prenatal]{.data}.
+
+
+**Code book for Dataset Fert_prenatal is below @tbl-Fert_prenatal.**
+
+</div>
+
+5. **Baseball Players' Height and Weight** The height and weight of baseball players are recorded in the [baseball]{.data} dataset, and the first six rows are shown in @tbl-Baseball ("MLB heightsweights," 2013). Use this dataset to analyze the relationship between height and weight.
+
+    a. Compute the correlation coefficient $r$ and the coefficient of determination $R^2$ using Rguroo.
+
+    b. Based on the value of $r$, state whether the relationship between height and weight is positive or negative.
+
+    c. Based on the value of $r$, would you describe the linear relationship as strong, moderate, or weak? Explain briefly.
+
+    d. Interpret the value of $R^2$ in context.
+
+<div tabindex="0" style="width:85%; margin:auto;">
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [baseball]{.data}.
+
+**Code book for Dataset Baseball is below @tbl-Baseball.**
+
+</div>
+
+6. **Body and Brain Weights** Different species have different body weights and brain weights. The [body]{.data} dataset contains measurements of these two variables, and the first six rows are shown in @tbl-Body ("Brain2bodyweight," 2013). Use this dataset to analyze the relationship between body weight and brain weight.
+
+    a. Compute the correlation coefficient $r$ and the coefficient of determination $R^2$ using Rguroo.
+
+    b. Based on the value of $r$, state whether the relationship between body weight and brain weight is positive or negative.
+
+    c. Based on the value of $r$, would you describe the linear relationship as strong, moderate, or weak? Explain briefly.
+
+    d. Interpret the value of $R^2$ in context.
+
+<div tabindex="0" style="width:85%; margin:auto;">
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [body]{.data}.
+
+**Code book for Dataset Body is below @tbl-Body.**
+
+</div>
+
+7. **Hot Dog Sodium and Calories** A sample of hot dogs was taken, and the amount of sodium (in mg) and the number of calories were measured ("Data hotdogs," 2013). The data are in the [hotdog]{.data} dataset, and the first six rows are shown in @tbl-Hotdog. Use this dataset to analyze the relationship between sodium content and calories.
+
+    a. Compute the correlation coefficient $r$ and the coefficient of determination $R^2$ using Rguroo.
+
+    b. Based on the value of $r$, state whether the relationship between sodium content and calories is positive or negative.
+
+    c. Based on the value of $r$, would you describe the linear relationship as strong, moderate, or weak? Explain briefly.
+
+    d. Interpret the value of $R^2$ in context.
+
+    e. Can additional sodium cause higher calories? Explain.
+
+<div tabindex="0" style="width:85%; margin:auto;">
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [hotdog]{.data}.
+
+**Code book for Dataset Hotdog is below @tbl-Hotdog.**
+
+</div>
+
+8. **Income and Agricultural Labor** Per capita income (in 1960 dollars) for European countries and the percentage of the labor force working in agriculture in 1960 are recorded in the [agriculture]{.data} dataset. The first six rows are shown in @tbl-Agriculture ("OECD economic development," 2013). Use this dataset to analyze the relationship between per capita income and the percentage of the labor force in agriculture.
+
+    a. Compute the correlation coefficient $r$ and the coefficient of determination $R^2$ using Rguroo.
+
+    b. Based on the value of $r$, state whether the relationship between per capita income and the percentage of the labor force in agriculture is positive or negative.
+
+    c. Based on the value of $r$, would you describe the linear relationship as strong, moderate, or weak? Explain briefly.
+
+    d. Interpret the value of $R^2$ in context.
+
+    e. Does this relationship imply that changes in per capita income cause changes in the percentage of the labor force working in agriculture? Explain your reasoning.
+
+
+<div tabindex="0" style="width:85%; margin:auto;">
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [agriculture]{.data}.
+
+**Code book for Dataset Agriculture is @tbl-Agriculture.**
+
+</div>
+
+9. **Cigarettes and Bladder Cancer** Cigarette smoking and cancer have been linked. The number of deaths per one hundred thousand people from bladder cancer and the number of cigarettes sold per capita in 1960 are recorded in the [cancer_1]{.data} dataset. The first six rows are shown in @tbl-Cancerbladder ("Smoking and cancer," 2013). Use this dataset to analyze the relationship between cigarette sales per capita and bladder cancer death rates.
+
+    a. Compute the correlation coefficient $r$ and the coefficient of determination $R^2$ using Rguroo.
+
+    b. Based on the value of $r$, state whether the relationship between cigarette sales per capita and bladder cancer death rates is positive or negative.
+
+    c. Based on the value of $r$, would you describe the linear relationship as strong, moderate, or weak? Explain briefly.
+
+    d. Interpret the value of $R^2$ in context.
+
+    e. Does this relationship imply that cigarette consumption causes bladder cancer? Explain your reasoning.
+
+<div tabindex="0" style="width:85%; margin:auto;">
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [cancer_1]{.data}.
+
+</div>
+
+The code book for the dataset [cancer](#code-book-cancer) is given below @tbl-Cancerbladder.
+
+
+10. **Car Weight and Mileage** The weight of a car may influence the mileage the car obtains. A random sample of car weights and mileage values was collected and is recorded in the [cars]{.data} dataset. The first six rows are shown in @tbl-Cars ("us auto mileage," 2019). Use this dataset to analyze the relationship between car weight and mileage.
+
+    a. Compute the correlation coefficient $r$ and the coefficient of determination $R^2$ using Rguroo.
+
+    b. Based on the value of $r$, state whether the relationship between car weight and mileage is positive or negative.
+
+    c. Based on the value of $r$, would you describe the linear relationship as strong, moderate, or weak? Explain briefly.
+
+    d. Interpret the value of $R^2$ in context.
+
+    e. Does this relationship imply that car weight causes changes in mileage? Explain your reasoning.
+
+<div tabindex="0" style="width:85%; margin:auto;">
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [cars]{.data}.
+
+**Code book for Dataset Cars is below @tbl-Cars.**
+
+</div>
+
+11.	**Fertilizer and Plant Growth** A researcher measures the effect of fertilizer on plant growth by randomly assigning identical plants to receive either no fertilizer or a specific amount of fertilizer. After six weeks, the plants that received fertilizer are, on average, taller than those that did not. Does this study provide evidence that fertilizer causes increased plant growth? Explain your answer.
+
+12. **Caffeine and Reaction Time** In a laboratory experiment, participants are randomly assigned to consume either a caffeinated beverage or a caffeine-free beverage that looks and tastes the same. After 30 minutes, reaction times are measured. Participants who consumed caffeine had faster reaction times on average. Does this study provide evidence that caffeine causes faster reaction times? Explain your answer.
+
+13. **Police Spending and Crime** There is a correlation between police expenditure and crime rate. Does this mean that spending more money on police causes the crime rate to decrease? Explain your answer. If you believe another variable may be influencing both, identify a possible confounding variable.
+
+14.	**Tobacco and Alcohol Sales** There is a correlation between tobacco sales and alcohol sales. Does this mean that using tobacco causes a person to also drink alcohol? Explain your answer. If a third variable could help explain the relationship, describe a possible confounding variable.
+
+15.	**Temperature and Breast Cancer** There is a correlation between the average temperature in a location and the mortality rate from breast cancer. Does this mean that higher temperatures cause more women to die of breast cancer? Explain your answer. Identify a possible confounding variable, if one exists.
+
+16.	**Polishing Time and Price** There is a correlation between the length of time a tableware company polishes a dish and the price of the dish. Does this mean that the time a plate is polished determines the price of the dish? Explain your answer. If appropriate, suggest a possible confounding variable that could explain the relationship.
+
+## Inference for Regression and Correlation {#sec-inference-regression}
+
+### Prediction Interval
+
+The idea behind regression is to find an equation that relates the response variable to the predictor variables, and then use that equation to predict values of the response variable from values of the predictor variables. But how do you know how good that estimate is?
+
+When we use a regression equation to make a prediction, the predicted value is only a single number. For example, using the regression equation, we can predict the number of calories from the alcohol content of a beer. However, this calculation produces just one value. In practice, there is almost always some uncertainty in that prediction. Even if we knew the true relationship between the variables, individual observations would still vary around that relationship due to natural randomness and factors not included in the model. This means that beers with the same alcohol content may still differ slightly in calories.
+
+Because of this variability, it is usually more informative to give a range of plausible values for the response variable rather than a single predicted value. A **prediction interval** provides such a range. It gives an interval of values that is likely to contain the response value for a new observation with specified predictor variable values, along with a stated level of confidence.
+
+::: {#exm-find-pred-interval}
+## Obtaining a Prediction Interval
+
+The [beer]{.data} dataset contains information on the alcohol content and number of calories for a sample of 12-ounce beers. The first six rows of this dataset are shown in @tbl-Beer.
+
+Is there a linear relationship between alcohol content and the number of calories in a 12-ounce beer? Using this dataset, find a 95% prediction interval for the number of calories when the alcohol content is 7%, and interpret the interval in context.
+:::
+
+::: {.callout-tip .solution-callout collapse="true" icon=false}
+## 🔎 Solution
+
+To obtain the prediction interval for the beer example, follow the [steps for creating a linear regression model](#Finding-the-Regression-Equation-in-Rguroo). Additionally, in the [Linear Regression]{.fun} dialog box, enter the value of alcohol content 7 in the textbox labeled [Predict at new x value(s)]{.des}. Then open the tab labeled [Prediction Interval]{.button} and select the checkboxes labeled [Prediction Interval]{.des} inside the tab. Additionally, in the **Methods** section select [Theory Based]{.des}; These steps are shown in @fig-AlcoholCalorieRegress_pred_interval. 
+
+```{r AlcoholCalorieRegress_pred_interval, echo=FALSE}
+#| fig-alt: "Rguroo dialog for obtaining prediction interval for calories from alcohol content"
+#| warning: FALSE
+#| label: fig-AlcoholCalorieRegress_pred_interval
+#| fig-cap: "Rguroo dialog for obtaining prediction interval for calories from alcohol content"
+#| out-width: "80%"
+knitr::include_graphics(
+  "Rguroo_dialogs/Regression/AlcoholCalorieRegress_pred_interval.png")
+```
+
+The output containing the prediction interval is shown in @fig-Beer-pred-interval.
+
+```{r Beer-pred-interval, echo=FALSE}
+#| fig-alt: "Rguroo output showing prediction interval for calories from alcohol content"
+#| warning: FALSE
+#| label: fig-Beer-pred-interval
+#| fig-cap: "Rguroo output showing prediction interval for calories from alcohol content"
+#| out-width: "85%"
+knitr::include_graphics(
+  "Rguroo_outputs/Regression/Beer-pred-interval.png")  
+```
+
+
+The value 201.592 is the model’s predicted number of calories for a beer with 7% alcohol. Of course, this single number is only an estimate, and individual beers with 7% alcohol may have somewhat more or fewer calories. To account for this natural variability, we use a prediction interval. The prediction interval is shown in the columns labeled **Lower Pred Limit (2.5%)** and **Upper Pred Limit (97.5%)**. These values indicate that we can be 95% confident that the actual number of calories for a beer with 7% alcohol lies between 166.7 and 236.5. This range is called a 95% prediction interval.
+
+:::
+
+You can obtain prediction intervals for other alcohol contents by entering different values in the textbox labeled [Predict at new x value(s)]{.des} in the [Linear Regression]{.fun} dialog box. You can also change the confidence level using the textbox labeled [Confidence Level]{.des} in the [Confidence Interval]{.des} tab.
+
+
+It is important to check the assumptions under which a prediction interval is valid. These assumptions are given in @sec-assumption-validity-inference (Assumptions for Validity of Inference).
+
+### Hypothesis Test for Correlation or Slope
+
+How do we decide whether there is really a correlation or a linear relationship between two variables? Can we test whether such a relationship exists? The answer is yes. We can test for correlation, or we can test whether the slope of the regression line is zero. 
+These two tests are equivalent. If there is a correlation between the variables, then the slope of the regression line is not zero. Likewise, if the slope of the regression line is not zero, then there is a correlation between the variables. For this reason, testing for correlation and testing for slope lead to the same conclusion.
+
+The null and alternative hypotheses that we will be testing are
+
+$$
+\left\{
+\begin{aligned}
+H_0 &: \text{there is no correlation} \\
+H_a &: \text{there is a correlation}
+\end{aligned}
+\right.
+\quad \text{or equivalently} \quad
+\left\{
+\begin{aligned}
+H_0 &: \text{the slope is } 0 \\
+H_a &: \text{the slope is not } 0
+\end{aligned}
+\right.
+$$
+
+As in the other hypothesis tests we have performed, we first choose a significance level, $\alpha$, and then compute a $p$-value. The $p$-value measures the strength of the evidence against the null hypothesis. If the $p$-value is less than the chosen significance level, we reject the null hypothesis and conclude that there is sufficient evidence of a linear correlation between the two variables.
+
+It is important to check conditions where such a test is valid. These conditions are given in @sec-assumption-validity-inference (Assumptions for Validity of Inference).
+
+:::{#exm-correlation-test}
+## Testing a Claim of Existence of a Correlation
+
+The [beer]{.data} dataset contains information on the alcohol content and number of calories for a sample of 12-ounce beers. The first six rows of this dataset are shown in @tbl-Beer.  
+
+Is there a linear relationship between alcohol content and the number of calories in a 12-ounce beer? Using this dataset, test at the 5% significance level whether a correlation exists.
+
+:::
+
+::: {.callout-tip .solution-callout collapse="true" icon=false}
+## 🔎 Solution
+
+The variables that we are considering are $x$ = alcohol content in the beer and $y$ = calories in 12-ounce beer, and the null and alternative hypotheses are
+
+$$
+\left\{
+\begin{aligned}
+H_0 &: \text{there is not a correlation between alcohol content and calories} \\
+H_a &: \text{there is a correlation}
+\end{aligned}
+\right.
+$$
+
+To obtain the test statistic and $p$-value for testing the significance of the linear relationship, follow these steps:
+
+1. Create a linear regression model as described in [Finding the Regression Equation](#Finding-the-Regression-Equation-in-Rguroo).
+
+2. In the [Linear Regression]{.fun} dialog box, select the [Test of Association]{.button} tab.
+
+3. Check the box labeled [Slope]{.des} (or equivalently, [Correlation]{.des}).
+
+4. Under the **Method** section, choose [Theoretical t-statistic]{.des}.
+
+These steps are illustrated in @fig-AlcoholCalorieRegress_test.
+
+The default significance level is 0.05, so you do not need to change. If a significance level other than 5% is required, enter the desired value as a decimal in the box labeled [Significance Level]{.des}.
+
+```{r AlcoholCalorieRegress_test, echo=FALSE}
+#| fig-alt: "Rguroo dialog for testing slope for calories from alcohol content"
+#| warning: FALSE
+#| label: fig-AlcoholCalorieRegress_test
+#| fig-cap: "Rguroo dialog for testing slope for calories from alcohol content"
+#| out-width: "80%"
+knitr::include_graphics(
+  "Rguroo_dialogs/Regression/AlcoholCalorieRegress_test.png")
+
+```
+
+The output containing the results of the test is shown in @fig-AlcoholCalorieRegress_test_out. Because we selected both [Slope]{.des} and [Correlation]{.des}, the output reports results for both tests.
+
+```{r AlcoholCalorieRegress_test_out, echo=FALSE}
+#| fig-alt: "Result of Rguroo hypothesis test for slope for calories from alcohol content"
+#| warning: FALSE
+#| label: fig-AlcoholCalorieRegress_test_out
+#| fig-cap: "Test of correlation between beer's alcohol content and calories"
+#| out-width: "90%"
+knitr::include_graphics(
+  "Rguroo_outputs/Regression/AlcoholCalorieRegress_test_out.png")
+  
+```
+
+The test statistic is the $t$-value shown in the column labeled **Obs t Stat**. In this case, the test statistic is $t = 31.634$, and the corresponding $p$-value is $8.84 \times 10^{-85}$.
+
+Notice that the $t$-statistics and $p$-values reported for the slope and correlation tests are identical. This is expected because testing whether the slope equals zero is mathematically equivalent to testing whether the correlation equals zero. As a result, both tests produce the same test statistic and the same $p$-value.
+
+Here, the $p$-value of $8.84 \times 10^{-85}$ is far smaller than the significance level of 0.05 (5%). Therefore, we reject the null hypothesis and conclude that there is sufficient evidence of a linear correlation between alcohol content and the number of calories in a 12-ounce bottle of beer.
+
+:::
+
+### Checking Assumptions for Confidence Intervals and Tests {#sec-assumption-validity-inference} 
+
+In @sec-assumption-validity-line, we described the assumptions required for the validity of the least squares regression equation. These same assumptions are also necessary for constructing prediction intervals and performing hypothesis tests about the slope or correlation.
+
+In addition, two further conditions are required for these inferential procedures to be valid: **constant variance** and **normality**. These assumptions ensure that the test statistics and intervals we compute have the stated confidence levels and significance levels.
+
+**Constant Variance**
+
+The assumption of constant variance is a requirement that the variance of the $y$-values should be the same across all $x$-values. 
+
+To check the constant variance assumption, we examine the residual-versus-fit plot: if the residuals are scattered with roughly the same vertical spread around the horizontal line $y = 0$ across all fitted-values, the assumption is reasonable. A funnel-shaped pattern suggests unequal variances. 
+
+@fig-inference-check shows four common patterns in a residual-versus-fitted plot. In panel (a), the residuals are evenly scattered above and below the horizontal line at 0 with roughly the same vertical spread across the fitted values, which is consistent with constant variance. Panels (b) and (c) show fan-shaped patterns, where the spread of the residuals changes as the fitted values change; these patterns suggest non-constant variance. Panel (d) shows a curved pattern in the residuals, which suggests that a straight-line model is not appropriate. In other words, it indicates possible nonlinearity, a violation of the linearity assumption discussed earlier.
+
+
+```{r inference-check, echo=FALSE}
+#| fig-alt: "Various Patterns for Residual Versus Fitted Values"
+#| warning: FALSE
+#| label: fig-inference-check
+#| fig-cap: "Various Patterns for Residual Versus Fitted Values"
+#| out-width: "90%"
+
+knitr::include_graphics("Rguroo_outputs/Regression/Inference_check.png")
+```
+
+
+Looking again at the residual-versus-fit plot @fig-Beer-resvsfit for the beer data, the vertical spread of the residuals appears to be roughly the same across all fitted-values. There does not appear to be a funnel-shaped pattern, so this condition appears to be satisfied.
+
+**Normality**  
+
+The normality assumption means that for any fixed value of $x$, the distribution of the corresponding $y$-values is approximately normal. In practice, this means the residuals at each $x$-value should be roughly symmetric and bell-shaped. 
+
+To check normality, we look at a histogram or a *normal probability plot* of the residuals. The histogram should appear bell-shaped, and in a normal probability plot the residuals should fall roughly along a straight line; pronounced curvature or outliers indicate that the normality assumption may not be satisfied.
+
+To check this assumption for the beer data, we examine the normal probability plot of the residuals shown in @fig-Beer-QQ. This plot is also part of the [Linear Regression]{.fun} function output in Rguroo. In this plot, the residuals fall roughly along a straight line, so this condition appears to be satisfied. More specifically, all points lie within the confidence bands (shown as red dotted curves), and there is no pronounced curvature or outliers.
+
+```{r AlcoholCalorieQQ, echo=FALSE}
+#| fig-alt: "Normal probability plots. The points seem to be roughly linear."
+#| warning: FALSE
+#| label: fig-Beer-QQ
+#| fig-cap: "Normal Probability Plot for Beer Data"
+#| out-width: "80%"
+knitr::include_graphics("Rguroo_outputs/Regression/AlcoholCalorieQQ.png")
+```
+
+Finally, when examining a residual-versus-fit plot or a normal probability plot, it is important to look for clear patterns or systematic departures from the assumptions. However, a few mild outliers or small deviations from the pattern can often be tolerated. In practice, real data rarely follow model assumptions perfectly. What matters is whether the overall pattern supports the assumptions of linearity, constant variance, and approximate normality. If the plots show no strong curvature, no clear funnel shape, and the points in the normal probability plot fall reasonably close to a straight line, then a small number of unusual observations can typically be ignored without seriously affecting the validity of the regression results.
+
+### Homework for @sec-inference-regression
+
+**For each problem, state the random variables. The datasets in this section are in the homework for @sec-Regression and were also used in the homework for @sec-correlation.**
+
+1.  **Height and Metacarpal Length** When an anthropologist finds skeletal remains, they need to estimate the height of the person. The height of a person (in cm) and the length of their metacarpal bone 1 (in mm) were collected. The data are in the [height_vs_metacarp]{.data} dataset, and the first six rows of the data are shown in @tbl-Metacarpal ("Prediction of height," 2013).
+
+    a. Compute and interpret a 99% prediction interval for the height of a person with a metacarpal length of 44 mm.
+
+    b. Conduct a hypothesis test to determine whether there is a linear relationship between the length of metacarpal bone 1 and the height of a person. Write the null and alternative hypotheses in the context of this problem, test at the 1% significance level, and state your conclusion in context.
+
+    c. Examine the residual-versus-fit plot from your fitted linear regression model. Does the plot suggest that the assumption of constant variance is satisfied? Explain.
+
+    d. Examine the normal probability plot for the residuals. Does the plot suggest that the assumption of normality of the errors is satisfied? Explain.
+
+<div tabindex="0" style="width:85%; margin:auto;">
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [height_vs_metacarp]{.data}.
+
+**Code book for Dataset Metacarpal is below @tbl-Metacarpal.**
+</div>
+
+2.  **House Value and Rental Income** @tbl-House contains the first six values of house price and the amount of rental income per year that the house generates. The full dataset is available in [house_vs_rent]{.data}.
+
+    a. Compute and interpret a 95% prediction interval for the annual rental income on a house worth $230,000.
+
+    b. Conduct a hypothesis test to determine whether there is a linear relationship between house value and annual rental income. Write the null and alternative hypotheses in the context of this problem, test at the 5% significance level, and state your conclusion in context.
+
+    c. Examine the residual-versus-fit plot from your fitted linear regression model. Does the plot suggest that the assumption of constant variance is satisfied? Explain.
+
+    d. Examine the normal probability plot for the residuals. Does the plot suggest that the assumption of normality of the errors is satisfied? Explain.
+
+<div tabindex="0" style="width:85%; margin:auto;">
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [house]{.data}.
+
+**Code book for Dataset House is below @tbl-House.**
+
+</div>
+
+3.  **Fertility Rate and Life Expectancy** The World Bank collects information on life expectancy for each country and the fertility rate per woman in each country ("Fertility rate," 2013). The first six rows of the [Life_exp_fert_rate]{.data} dataset for the year 2011 are shown in @tbl-Fertility.
+
+    a. Compute and interpret a 99% prediction interval for the life expectancy of a country with a fertility rate of 2.7.
+
+    b. Conduct a hypothesis test to determine whether there is a linear relationship between fertility rate and life expectancy. Write the null and alternative hypotheses in the context of this problem, test at the 1% significance level, and state your conclusion in context.
+
+    c. Examine the residual-versus-fit plot from your fitted linear regression model. Does the plot suggest that the assumption of constant variance is satisfied? Explain.
+
+    d. Examine the normal probability plot for the residuals. Does the plot suggest that the assumption of normality of the errors is satisfied? Explain.
+
+<div tabindex="0" style="width:85%; margin:auto;">
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [Life_exp_fert_rate]{.data}.
+
+**Code book for Dataset Fertility is below @tbl-Fertility.**
+
+</div>
+
+4.  **Health Expenditures and Fertility Rate** The World Bank collected data on the percentage of gross domestic product (GDP) that a country spends on health expenditures (Current health expenditure (% of GDP), 2019), the fertility rate of the country (Fertility rate, total (births per woman), 2019), and the percentage of women receiving prenatal care (Pregnant women receiving prenatal care (%), 2019). The data for the countries where this information is available are in the [fertility_prenatal]{.data} dataset, and the first six rows are shown in @tbl-Fert_prenatal.
+
+    a. Compute and interpret a 95% prediction interval for the percentage of women receiving prenatal care for a country that spends 5.0% of GDP on health expenditures.
+
+    b. Conduct a hypothesis test to determine whether there is a linear relationship between the percentage of GDP spent on health expenditures and the percentage of women receiving prenatal care. Write the null and alternative hypotheses in the context of this problem, test at the 5% significance level, and state your conclusion in context.
+
+    c. Examine the residual-versus-fit plot from your fitted linear regression model. Does the plot suggest that the assumption of constant variance is satisfied? Explain.
+
+    d. Examine the normal probability plot for the residuals. Does the plot suggest that the assumption of normality of the errors is satisfied? Explain.
+
+<div tabindex="0" style="width:85%; margin:auto;">
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [fertility_prenatal]{.data}.
+
+
+**Code book for Dataset Fert_prenatal is below @tbl-Fert_prenatal.**
+
+</div>
+
+5.  **Baseball Players' Height and Weight** The height and weight of baseball players are in the [baseball]{.data} dataset, and the first six rows of the data are shown in @tbl-Baseball.
+
+    a. Compute and interpret a 95% prediction interval for the weight of a baseball player who is 75 inches tall.
+
+    b. Conduct a hypothesis test to determine whether there is a linear relationship between height and weight of baseball players. Write the null and alternative hypotheses in the context of this problem, test at the 5% significance level, and state your conclusion in context.
+
+    c. Examine the residual-versus-fit plot from your fitted linear regression model. Does the plot suggest that the assumption of constant variance is satisfied? Explain.
+
+    d. Examine the normal probability plot for the residuals. Does the plot suggest that the assumption of normality of the errors is satisfied? Explain.
+
+<div tabindex="0" style="width:85%; margin:auto;">
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [baseball]{.data}.
+
+**Code book for Dataset Baseball is below @tbl-Baseball.**
+
+</div>
+
+6.  **Body and Brain Weights** Different species have different body weights and brain weights. The [body]{.data} dataset contains data on these two variables, and the first six rows are shown in @tbl-Body.
+
+    a. Compute and interpret a 99% prediction interval for the brain weight of a species that has a body weight of 62 kg.
+
+    b. Conduct a hypothesis test to determine whether there is a linear relationship between body weight and brain weight. Write the null and alternative hypotheses in the context of this problem, test at the 1% significance level, and state your conclusion in context.
+
+    c. Examine the residual-versus-fit plot from your fitted linear regression model. Does the plot suggest that the assumption of constant variance is satisfied? Explain.
+
+    d. Examine the normal probability plot for the residuals. Does the plot suggest that the assumption of normality of the errors is satisfied? Explain.
+
+<div tabindex="0" style="width:85%; margin:auto;">
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [body]{.data}.
+
+**Code book for Dataset Body is below @tbl-Body.**
+
+</div>
+
+7.  **Hot Dog Sodium and Calories** A sample of hot dogs was taken, and the amount of sodium (in mg) and calories were measured ("Data hotdogs," 2013). The data are in the [hotdog]{.data} dataset, and the first six rows are shown in @tbl-Hotdog.
+
+    a. Compute and interpret a 95% prediction interval for the amount of sodium in a beef hot dog that contains 170 calories.
+
+    b. Conduct a hypothesis test to determine whether there is a linear relationship between the amount of calories and the amount of sodium in hot dogs. Write the null and alternative hypotheses in the context of this problem, test at the 5% significance level, and state your conclusion in context.
+
+    c. Examine the residual-versus-fit plot from your fitted linear regression model. Does the plot suggest that the assumption of constant variance is satisfied? Explain.
+
+    d. Examine the normal probability plot for the residuals. Does the plot suggest that the assumption of normality of the errors is satisfied? Explain.
+
+<div tabindex="0" style="width:85%; margin:auto;">
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [hotdog]{.data}.
+
+**Code book for Dataset Hotdog is below @tbl-Hotdog.**
+
+</div>
+
+8.  **Income and Agricultural Labor** Per capita income (in 1960 dollars) for European countries and the percent of the labor force working in agriculture in 1960 are in the [agriculture]{.data} dataset. The first six rows are shown in @tbl-Agriculture ("OECD economic development," 2013).
+
+    a. Compute and interpret a 90% prediction interval for the per capita income of a country that has 21% of its labor force working in agriculture.
+
+    b. Conduct a hypothesis test to determine whether there is a linear relationship between the percent of the labor force working in agriculture and per capita income. Write the null and alternative hypotheses in the context of this problem, test at the 5% significance level, and state your conclusion in context.
+
+    c. Examine the residual-versus-fit plot from your fitted linear regression model. Does the plot suggest that the assumption of constant variance is satisfied? Explain.
+
+    d. Examine the normal probability plot for the residuals. Does the plot suggest that the assumption of normality of the errors is satisfied? Explain.
+
+<div tabindex="0" style="width:85%; margin:auto;">
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [agriculture]{.data}.
+
+**Code book for Dataset Agriculture is below @tbl-Agriculture.**
+
+</div>
+
+9.  **Cigarettes and Bladder Cancer** Cigarette smoking and cancer have been linked. The number of deaths per one hundred thousand from bladder cancer and the number of cigarettes sold per capita in 1960 are given in the [cancer_1]{.data} dataset, with the first six rows shown in @tbl-Cancerbladder ("Smoking and cancer," 2013).
+
+    a. Compute and interpret a 99% prediction interval for the number of deaths from bladder cancer when cigarette sales were 20 per capita.
+
+    b. Conduct a hypothesis test to determine whether there is a linear relationship between the number of cigarettes sold per capita and the number of deaths from bladder cancer. Write the null and alternative hypotheses in the context of this problem, test at the 1% significance level, and state your conclusion in context.
+
+    c. Examine the residual-versus-fit plot from your fitted linear regression model. Does the plot suggest that the assumption of constant variance is satisfied? Explain.
+
+    d. Examine the normal probability plot for the residuals. Does the plot suggest that the assumption of normality of the errors is satisfied? Explain.
+
+<div tabindex="0" style="width:85%; margin:auto;">
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [cancer_1]{.data}.
+
+
+See the [code book for the cancer dataset](#code-book-cancer)
+
+</div>
+
+10. **Car Weight and Mileage** The weight of a car can influence the mileage that the car can obtain. A random sample of car weights and mileage values is given in the [cars]{.data} dataset. The first six rows of the data are shown in @tbl-Cars ("us auto mileage," 2019).
+
+    a. Compute and interpret a 95% prediction interval for the mileage of a car that weighs 3800 pounds.
+
+    b. Conduct a hypothesis test to determine whether there is a linear relationship between car weight and mileage. Write the null and alternative hypotheses in the context of this problem, test at the 5% significance level, and state your conclusion in context.
+
+    c. Examine the residual-versus-fit plot from your fitted linear regression model. Does the plot suggest that the assumption of constant variance is satisfied? Explain.
+
+    d. Examine the normal probability plot for the residuals. Does the plot suggest that the assumption of normality of the errors is satisfied? Explain.
+
+<div tabindex="0" style="width:85%; margin:auto;">
+
+![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [cars]{.data}.
+
+**Code book for Dataset Cars is below @tbl-Cars.**
+
+</div>
