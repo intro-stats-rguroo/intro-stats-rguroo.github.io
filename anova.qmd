@@ -1,5 +1,5 @@
 ---
-title: "Comparing Several Means: One-Way ANOVA"
+title: "Comparing Several Means -- One-Way ANOVA"
 
 number-sections: true
 ---

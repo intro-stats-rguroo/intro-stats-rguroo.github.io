@@ -1224,7 +1224,7 @@ The IQR tells us how spread out the central portion of the data is. A large IQR 
 
 ### Identifying Outliers Using the IQR
 
-The IQR can also help us identify **outliers** -- data values that are unusually far from the rest of the data. To do identify potential outliers using the IQR, we create boundaries called **fences**:
+The IQR can also help us identify **outliers** -- data values that are unusually far from the rest of the data. To identify potential outliers using the IQR, we create boundaries called **fences**:
 
 -   **Lower fence** = $Q_1 - 1.5 \times IQR$
 -   **Upper fence** = $Q_3 + 1.5 \times IQR$

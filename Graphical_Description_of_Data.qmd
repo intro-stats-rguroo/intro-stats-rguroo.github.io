@@ -1530,7 +1530,7 @@ Source Deaths from firearms. (2013, September 26). Retrieved from http://www.sta
 References Australian Institute of Criminology, 1999.The data was contributed by Rex Boggs, Glenmore State High School, Rockhampton, Queensland, Australia.
 :::
 
-6.  **Australia and the 2008 Economic Crisis** The economic crisis of 2008 affected many countries, though some more than others. Some people in Australia have claimed that Australia wasn't hurt that badly from the crisis. The first 6 rows for the dataset containing bank assets (in billions of Australia dollars (AUD)) of the Reserve Bank of Australia (RBA) for the time period of September 1 1969, through March 1 2019, are contained in @bl-Australian (Reserve Bank of Australia, 2019). Create a time-series plot of the assets of the RBA and interpret any findings.
+6.  **Australia and the 2008 Economic Crisis** The economic crisis of 2008 affected many countries, though some more than others. Some people in Australia have claimed that Australia wasn't hurt that badly from the crisis. The first 6 rows for the dataset containing bank assets (in billions of Australia dollars (AUD)) of the Reserve Bank of Australia (RBA) for the time period of September 1 1969, through March 1 2019, are contained in the [Australian]{.data} dataset (Reserve Bank of Australia, 2019). Create a time-series plot of the assets of the RBA and interpret any findings.
 
 ::: {tabindex="0" style="width:85%; margin:auto;"}
 ![Rguroo dataset logo](Rguroo_Icons/Rguroo_repo_logo.png) The dataset for this exercise is available in the Rguroo dataset repository [Intro to Statistics using Rguroo]{.repo}, with the dataset name [Australian_financial]{.data}.
@@ -1579,7 +1579,7 @@ This dataset contains the following columns:
 
 [Assets_Others_Friendly]{.var}: The Assets of Other managed funds; Friendly societies
 
-\[Assets_Other_General_insurance: The Assets of Other financial institutions; General insurance offices
+[Assets_Other_General_insurance]{.var}: The Assets of Other financial institutions; General insurance offices
 
 [Assets_Other_vehicles]{.var}: The Assets Other financial institutions; Securitisation vehicles
 

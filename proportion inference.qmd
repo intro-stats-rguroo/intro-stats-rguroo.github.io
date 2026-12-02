@@ -197,15 +197,15 @@ a. The response variable and its possible categories
 
 b. The success category of the response variable
 
-a. The population of interest
+c. The population of interest
 
-b. The parameter of interest $p$
+d. The parameter of interest $p$
 
-c. The sample
+e. The sample
 
-d. The statistic $X$ and its observed value $x_{\text{obs}}$
+f. The statistic $X$ and its observed value $x_{\text{obs}}$
 
-e. The observed sample proportion $\hat{p}_{\text{obs}}$ that is an estimate of $p$
+g. The observed sample proportion $\hat{p}_{\text{obs}}$ that is an estimate of $p$
 
 :::
 
@@ -216,15 +216,15 @@ a\. The response variable is regarding how students get their news, We call the 
 
 b\. The success category is "Yes".
 
-a\. The population of interest is all students at the university.
+c\. The population of interest is all students at the university.
 
-b\. The parameter of interest $p$ is the proportion of students at the university who get most of their news from social media.
+d\. The parameter of interest $p$ is the proportion of students at the university who get most of their news from social media.
 
-c\. The sample is the 15 students who were randomly selected and surveyed about their primary news source.
+e\. The sample is the 15 students who were randomly selected and surveyed about their primary news source.
 
-d\. The statistic $X$ is the number of students in a sample of size $n=15$ who get most of their news from social media, and its observed value is $x_{\text{obs}} = 9.$
+f\. The statistic $X$ is the number of students in a sample of size $n=15$ who get most of their news from social media, and its observed value is $x_{\text{obs}} = 9.$
 
-e\. The observed sample proportion (an estimate of $p$) is
+g\. The observed sample proportion (an estimate of $p$) is
 
 $$\hat{p}_{\text{obs}} = \frac{x_{\text{obs}}}{n}=\frac{9}{15} = 0.60.$$
 
@@ -1316,6 +1316,7 @@ d. Carry out the test using the **critical region (rejection region) approach**:
 &nbsp;&nbsp;&nbsp;&nbsp;(ii) Identify $x_{\text{obs}}$ and determine whether you reject or fail to reject $H_0.$
 
 e. State your conclusion in the context of the problem.
+
 ---
 
 1. **Arizona Marijuana Legalization**
@@ -2182,6 +2183,7 @@ d. Carry out the test using the **critical region (rejection region) approach** 
 &nbsp;&nbsp;&nbsp;&nbsp;(ii) Identify $x_{\text{obs}}$ and determine whether you reject or fail to reject $H_0.$
 
 e. State your conclusion in the context of the problem.
+
 ---
 
 1. **Airport Security Screening**: An airport reports that 5% of randomly selected passengers require additional security screening. In a random sample of $n = 40$ passengers at a particular terminal, $x_{\text{obs}} = 5$ required additional screening. Is there evidence that the proportion of passengers requiring additional screening at this terminal is greater than 5%? Use $\alpha = 0.05.$
@@ -2656,8 +2658,8 @@ knitr::include_graphics("Rguroo_outputs/Proportion_Inference/social_rejection.pn
 
 The decision rule $X \leq 2$ or $X \geq 9$ exceeds our 
 significance level of $\alpha = 0.05.$ Moving one step further in each tail, the decision rule $X \leq 1$ or $X \geq 10$ satisfies our significance level since 
-$$P(X \leq 1) + P(X \geq 10) = 0.01168 + 0.01545 = 0.02713 \leq 0.05.$
- Therefore, the critical region at significance level $\alpha = 0.05$ is $$X \leq 1 \quad \text{or} \quad X \geq 10.$$
+$$P(X \leq 1) + P(X \geq 10) = 0.01168 + 0.01545 = 0.02713 \leq 0.05.$$
+Therefore, the critical region at significance level $\alpha = 0.05$ is $$X \leq 1 \quad \text{or} \quad X \geq 10.$$
 That is, if we observe 1 or fewer, or 10 or more students in our sample of 
 $n = 15$ who use social media as their primary news source, we reject $H_0$ 
 in favor of $H_a: p \neq 0.36.$

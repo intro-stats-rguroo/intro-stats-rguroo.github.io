@@ -96,8 +96,8 @@ This section highlights choices we made in the book that may affect how you plan
 
 **Order of topics.** Chapter 8, "Foundations of Statistical Inference," introduces the core ideas of inference and should be taught before the inference chapters that follow. After that, the book offers some flexibility:
 
-* Chapter 9, "Inference for a Population Proportion," and Chapter 10, "Inference for a Population Mean," can be taught in either order.
-* Chapter 13, "Chi-Square Tests for Categorical Data," can be taught after Chapter 14, "Comparing Several Means: One-Way ANOVA."
+* Chapter 9, "Inference for Population Proportions," and Chapter 10, "Inference for Population Means," can be taught in either order.
+* Chapter 12, "Chi-Square Tests for Categorical Data," can be taught after Chapter 13, "Comparing Several Means -- One-Way ANOVA."
 
 Within the inference material, hypothesis testing is introduced before confidence intervals.
 

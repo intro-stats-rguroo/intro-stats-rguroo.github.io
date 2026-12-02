@@ -371,7 +371,7 @@ Rguroo provides several options for importing existing data, making it easy to b
 
 **Rguroo Repository**
 
-The Rguroo Repository provides access to public datasets that are already available within Rguroo. Rather than creating a dataset from scratch or importing one from an external source, you can browse the repository, select a dataset, and add it to your Data Workspace. This is a convenient way to explore existing datasets and quickly begin working with data for statistical analysis. Faculty can create their own private dataset repository to share data with students. For more information on creating your private dataset repository see <span style="background-color: yellow;">Need to link to instructor dashboard section when sections are done</span>. Follow the steps below to import a dataset from the Rguroo repository.
+The Rguroo Repository provides access to public datasets that are already available within Rguroo. Rather than creating a dataset from scratch or importing one from an external source, you can browse the repository, select a dataset, and add it to your Data Workspace. This is a convenient way to explore existing datasets and quickly begin working with data for statistical analysis. Faculty can create their own private dataset repository to share data with students. For more information on creating your private dataset repository see [Rguroo Dashboard User Guide](http://files.rguroo.com/guides/quick_userguide_dashboard.html#creating-and-managing-dataset-repositories). Follow the steps below to import a dataset from the Rguroo repository.
 
 1.  Open the **Data** toolbox located on the left-hand side of the Rguroo application window.
 2.  Click on the [Data Import]{.dpd} dropdown and select the [Dataset Repository]{.fun} option. This will open the [Rguroo Dataset Repository]{.fun} dialog box.
@@ -895,7 +895,7 @@ knitr::include_graphics("Rguroo_outputs/Chapter_0/filter-tab.png")
 
 Use the [SleepStudy]{.data} dataset to sort [GPA]{.var} in descending order. Then filter to show only females.
 
-**Let's Sort and Filter:** Open the [SleepStudy]{.data} dataset. To sort [GPA]{.var} in descending order, click on [GPA]{.var} twice. Now that we have sorted the variable, we want to filter to show only females.  Remember that the [Code book for Dataset SleepStudy] (#code-book-sleep) defined 0 as male and 1 as female. To only show females (1), click the filter menu on the left of the dataset workspace. Then click [Gender]{.var}. This will open the options of what is visible. Click 0 to unselect males. The dataset should now be sorted by [GPA]{.var} and only include females.
+**Let's Sort and Filter:** Open the [SleepStudy]{.data} dataset. To sort [GPA]{.var} in descending order, click on [GPA]{.var} twice. Now that we have sorted the variable, we want to filter to show only females.  Remember that the [Code book for Dataset SleepStudy](#code-book-sleep) defined 0 as male and 1 as female. To only show females (1), click the filter menu on the left of the dataset workspace. Then click [Gender]{.var}. This will open the options of what is visible. Click 0 to unselect males. The dataset should now be sorted by [GPA]{.var} and only include females.
 
 ```{r, echo=FALSE}
 #| label: fig-sort-filter
@@ -916,7 +916,7 @@ Import the [Tuition_4_year]{.data} dataset. Open the Dataset Summaries box and m
 
 ![Try It](Rguroo_Icons/try_it.png){width=45px} **Try It: Reclassify a Variable**
 
-Use the [SleepStudy]{.data} to reclassify the variable [AllNighter]{.var} to a categorical variable. Review the [Code book for Dataset SleepStudy] (#code-book-sleep) to determine the definitions of 0 and 1.
+Use the [SleepStudy]{.data} to reclassify the variable [AllNighter]{.var} to a categorical variable. Review the [Code book for Dataset SleepStudy](#code-book-sleep) to determine the definitions of 0 and 1.
 
 ![Try It](Rguroo_Icons/try_it.png){width=45px} **Try It: Sort and Filter Data**
 

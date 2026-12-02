@@ -29,3 +29,11 @@ Final_output/book.pdf
 make-pdf.sh
 .luarc.json
 /.quarto/
+
+# PDF version (built with: quarto render --profile pdf --to typst)
+Final_pdf/
+index.typ
+_q.typ
+# leftover figure folders that some builds recreate; no page uses them
+Final_output/Regression_files/
+Final_output/foundations_of_inference_files/

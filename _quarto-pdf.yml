@@ -1,0 +1,59 @@
+# PDF version of the book (Typst engine).
+# Used only when the "pdf" profile is active, so the website is unaffected:
+#
+#   quarto render --profile pdf --to typst
+#
+# Output goes to Final_pdf/ (the website stays in Final_output/).
+
+project:
+  output-dir: Final_pdf
+
+# PILOT: Chapter 9 only. Replace with the full chapter list when the pilot
+# is approved.
+book:
+  chapters:
+    - index.qmd
+    - "proportion inference.qmd"
+  appendices: []
+
+format:
+  typst:
+    papersize: us-letter
+    margin:
+      x: 1in
+      y: 1in
+    fontsize: 11pt
+    toc: true
+    toc-depth: 2
+    number-sections: true
+    # Typst tags the PDF by default (headings, lists, tables, figure
+    # descriptions, reading order, language). The strict PDF/UA-1 check
+    # (pdf-standard: ua-1) is off for now: Quarto's book template
+    # ("orange-book") draws its outlines in a way PDF/UA does not allow.
+    keep-typ: true
+    theorem-appearance: rainbow   # examples: coloured left border, upright text
+    callout-icon: false            # box icons need a font that is not installed
+    include-before-body:
+      - text: |
+          #set math.equation(numbering: none)
+          #set par(first-line-indent: 0pt, spacing: 0.8em)
+          // Examples: left-aligned (Typst centres figure-like content by default)
+          #show figure.where(kind: "example"): set align(start)
+          // Boxes (solutions, Rguroo steps, code books) may continue onto the
+          // next page; the template's boxes cannot, so long ones were cut off.
+          #let callout(body: [], title: "Callout", background_color: rgb("#dddddd"), icon: none, icon_color: black, body_background_color: white) = {
+            block(breakable: true, fill: background_color,
+              stroke: (paint: icon_color, thickness: 0.5pt, cap: "round"),
+              width: 100%, radius: 2pt, inset: 1pt, {
+                block(fill: background_color, width: 100%, inset: 8pt, below: 1pt, sticky: true)[#title]
+                if body != [] {
+                  block(fill: body_background_color, width: 100%, inset: 8pt, breakable: true, body)
+                }
+              })
+          }
+    filters:
+      - path: filters/pdf-rguroo-outputs.lua
+        at: pre-ast
+      - path: filters/pdf-labels.lua
+        at: pre-ast
+      - filters/pdf-book.lua

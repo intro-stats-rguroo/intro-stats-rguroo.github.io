@@ -18,6 +18,11 @@ format:
     toc-depth: 3
     toc-expand: 3          # ADDED: shows subsections in the right-hand TOC by default
     css: styles.css
+    # Keep MathJax 3: math-speech.html (spoken formulas) is built for it.
+    # Quarto 1.6+ defaults to MathJax 4, which drops our spoken versions.
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js"
     include-in-header: math-speech.html   # spoken versions of formulas for screen readers
     include-before-body: skip-to-content.html   # "Skip to main content" link for keyboard users
     include-after-body:

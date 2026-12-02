@@ -23,6 +23,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
   document.querySelectorAll('.callout-header[data-bs-toggle="collapse"]').forEach(function (header) {
     var titleEl = header.querySelector(".callout-title-container");
+    // Leave out Quarto's hidden type label ("Tip", "Note"), which would
+    // otherwise run into the title ("TipSolution").
+    if (titleEl) {
+      titleEl = titleEl.cloneNode(true);
+      titleEl.querySelectorAll(".screen-reader-only").forEach(function (s) { s.remove(); });
+    }
     // Callout title, without emoji (screen readers read 🔎 aloud as "magnifying glass").
     var title = titleEl ? titleEl.textContent
       .replace(/[\p{Extended_Pictographic}️]/gu, "")
